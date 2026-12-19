@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday, Jade</title>
+<script src="reg.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --a:#ff4ecd; --b:#7c5cff; --c:#2de2e6; --d:#ffb86b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: #0a0614; color: #fff;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+  body.quake main { animation: quake .5s linear; }
+  @keyframes quake { 0%,100% { transform: none; } 20% { transform: translate(-9px, 4px) rotate(-1deg); } 40% { transform: translate(8px, -6px) rotate(1deg); } 60% { transform: translate(-6px, -3px); } 80% { transform: translate(5px, 5px) rotate(.5deg); } }
+
+  /* animated colour blobs, slowly changing hue */
+  .blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; animation: hue 14s linear infinite; }
+  @keyframes hue { to { filter: hue-rotate(360deg); } }
+  .blobs i { position: absolute; border-radius: 50%; filter: blur(100px); opacity: .55; animation: drift 16s ease-in-out infinite alternate; }
+  .blobs i:nth-child(1) { width: 55vmax; height: 55vmax; background: var(--b); top: -20vmax; left: -15vmax; }
+  .blobs i:nth-child(2) { width: 45vmax; height: 45vmax; background: var(--a); bottom: -18vmax; right: -10vmax; animation-delay: -7s; }
+  .blobs i:nth-child(3) { width: 30vmax; height: 30vmax; background: var(--c); top: 30%; left: 45%; opacity: .3; animation-delay: -13s; }
+  .blobs i:nth-child(4) { width: 22vmax; height: 22vmax; background: var(--d); top: 5%; right: 15%; opacity: .3; animation-delay: -3s; }
+  @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.2) rotate(40deg); } }
+  .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .07;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  canvas#confetti { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+
+  /* balloons */
+  .balloon { position: fixed; bottom: -90px; z-index: 2; font-size: 46px; pointer-events: none; animation: rise linear forwards; }
+  .balloon i { display: block; font-style: normal; animation: sway 2.6s ease-in-out infinite alternate; }
+  @keyframes rise { to { transform: translateY(calc(-100vh - 160px)); } }
+  @keyframes sway { from { transform: translateX(-18px) rotate(-8deg); } to { transform: translateX(18px) rotate(8deg); } }
+
+  main { position: relative; z-index: 4; min-height: 100vh; display: grid; align-content: center; padding: 9vh 6vw 12vh; }
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 5vw; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .pill { display: inline-flex; gap: .5rem; align-items: center; padding: .45rem .9rem; border-radius: 99px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(12px);
+    font-size: .85rem; letter-spacing: .04em; }
+  .pill b { width: .5rem; height: .5rem; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 12px #ff3b3b; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { to { opacity: .15; } }
+  h1 { font-family: "Bricolage Grotesque", Inter, sans-serif; font-weight: 800; line-height: .92; letter-spacing: -.035em;
+    font-size: clamp(3.2rem, 9.5vw, 8rem); margin: 1.2rem 0 1rem; position: relative; }
+  h1 > span { display: block; }
+  h1 .l { display: inline-block; animation: wob 1.6s ease-in-out infinite; }
+  @keyframes wob { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-.09em) rotate(-6deg); } 75% { transform: translateY(.05em) rotate(5deg); } }
+  h1 .l:hover { animation: boing .5s; color: var(--c); }
+  @keyframes boing { 50% { transform: scale(1.6, .6) translateY(.1em); } }
+  .grad { background: linear-gradient(100deg, var(--d), var(--a) 35%, var(--b) 65%, var(--c)); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 3s linear infinite, pulse 1.2s ease-in-out infinite; transform-origin: left center; }
+  @keyframes shine { to { background-position: -220% 0; } }
+  @keyframes pulse { 50% { transform: scale(1.07) rotate(-2deg); } }
+  h1.glitch { animation: glitch .35s steps(3) 1; }
+  @keyframes glitch { 0% { text-shadow: 6px 0 #ff004c, -6px 0 #00fff9; transform: skewX(-12deg); } 50% { text-shadow: -8px 2px #ff004c, 8px -2px #00fff9; transform: skewX(10deg) translateX(10px); } 100% { text-shadow: none; transform: none; } }
+  .sub { font-size: clamp(1rem, 1.6vw, 1.25rem); color: rgba(255,255,255,.78); max-width: 34ch; line-height: 1.5; margin: 0 0 2.2rem; }
+  .sub s { color: rgba(255,255,255,.45); }
+
+  .enters { display: flex; flex-wrap: wrap; gap: .9rem; align-items: center; position: relative; transition: transform .28s cubic-bezier(.2,1.6,.4,1); }
+  .enter { position: relative; display: inline-flex; align-items: center; gap: .8rem; padding: 1.05rem 1.9rem; border: 0; border-radius: 99px; cursor: pointer;
+    font: 600 1.1rem Inter, sans-serif; color: #12091f; background: linear-gradient(100deg, #fff, #ffe3f7);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 12px 40px -8px var(--a), 0 0 60px -10px var(--b);
+    transition: transform .25s cubic-bezier(.2,.9,.3,1.4), box-shadow .25s; }
+  .enter:hover { transform: translateY(-3px) scale(1.06) rotate(-2deg); box-shadow: 0 0 0 1px #fff, 0 18px 60px -6px var(--a), 0 0 90px -5px var(--c); }
+  .enter:active { transform: scale(.97); }
+  .enter svg { transition: transform .25s; }
+  .enter:hover svg { transform: translateX(5px); }
+  .enter::after { content:""; position:absolute; inset:-6px; border-radius:99px; border:2px solid rgba(255,255,255,.35); animation: ping 2.2s ease-out infinite; }
+  @keyframes ping { from { opacity:.8; transform: scale(.96);} to { opacity:0; transform: scale(1.18);} }
+  .taunt { position: absolute; left: 100%; top: -1.6rem; margin-left: .4rem; white-space: nowrap; font-weight: 800; font-family: "Bricolage Grotesque", sans-serif;
+    color: var(--d); transform: rotate(-8deg); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .taunt.on { opacity: 1; }
+  @media (max-width: 820px) { .enters { justify-content: center; } .taunt { left: 50%; top: -2rem; } }
+
+  /* caricature frame */
+  .frame-wrap { perspective: 1000px; justify-self: center; width: min(100%, 420px); }
+  .frame { position: relative; aspect-ratio: 4/5; border-radius: 32px; padding: 4px; transform-style: preserve-3d; transition: transform .15s ease-out;
+    background: conic-gradient(from var(--ang, 0deg), var(--a), var(--b), var(--c), var(--d), var(--a)); animation: spin 2.5s linear infinite;
+    box-shadow: 0 40px 100px -30px rgba(124,92,255,.8), 0 0 80px -20px var(--a); }
+  @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spin { to { --ang: 360deg; } }
+  .frame .inner { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #150d28; display: grid; place-items: center; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+  .ph { text-align: center; padding: 1.5rem; color: rgba(255,255,255,.65); font-size: .95rem; line-height: 1.5;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 14px, transparent 14px 28px); width: 100%; height: 100%; display: grid; place-content: center; gap: .6rem; }
+  .ph .ico { font-size: 3rem; }
+  .ph code { font-size: .8rem; color: var(--c); }
+  .chip { position: absolute; z-index: 3; padding: .5rem .9rem; border-radius: 14px; font-weight: 600; font-size: .9rem; white-space: nowrap;
+    background: rgba(20,12,40,.75); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); animation: bob 3s ease-in-out infinite alternate; }
+  .chip.one { top: 7%; left: -9%; transform: translateZ(60px) rotate(-6deg); }
+  .chip.two { bottom: 9%; right: -8%; transform: translateZ(60px) rotate(5deg); animation-delay: -1s; }
+  .chip.three { top: 38%; right: -14%; transform: translateZ(80px) rotate(9deg); animation-delay: -2s; color: var(--d); }
+  .chip.four { bottom: 30%; left: -13%; transform: translateZ(70px) rotate(-10deg); animation-delay: -.5s; color: var(--c); }
+  .chip.five { top: -5%; right: 8%; transform: translateZ(90px) rotate(4deg); animation-delay: -1.7s; background: #ff3b3b; border-color: #fff; }
+  @keyframes bob { to { translate: 0 -12px; } }
+
+  .marquee { position: fixed; left: -5vw; right: -5vw; z-index: 3; overflow: hidden; white-space: nowrap; padding: .8rem 0;
+    border-block: 1px solid rgba(255,255,255,.14); background: rgba(10,6,20,.6); backdrop-filter: blur(14px); }
+  .marquee.bot { bottom: 0; }
+  .marquee.top { top: 0; transform: rotate(-1.2deg) translateY(-6px); background: rgba(255,78,205,.85); padding: .45rem 0; }
+  .marquee div { display: inline-block; animation: slide 26s linear infinite; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .marquee.top div { animation-direction: reverse; animation-duration: 20s; color: #12091f; font-size: .85rem; }
+  .marquee span { margin: 0 1.4rem; } .marquee em { font-style: normal; color: var(--a); } .marquee.top em { color: #fff; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  /* 1990s furniture */
+  .counter { position: fixed; top: 2.6rem; right: 1rem; z-index: 5; font: 11px Tahoma, Arial, sans-serif; color: #ccc; text-align: center; }
+  .counter b { display: block; margin-top: 3px; font: bold 18px "Courier New", monospace; letter-spacing: 3px; color: #6dff9a; background: #000; border: 2px inset #888; padding: 1px 6px; }
+  .badge { position: fixed; bottom: 4.2rem; left: 1rem; z-index: 5; font: 10px/1.25 Tahoma, Arial, sans-serif; color: #000; background: #c0c0c0; border: 2px outset #fff; padding: 3px 6px; transform: rotate(-3deg); }
+  .badge b { color: #000080; }
+  .pop98 { position: fixed; z-index: 40; width: min(290px, 86vw); background: #c0c0c0; border: 2px outset #fff; box-shadow: 3px 3px 0 #000; font: 12px Tahoma, "MS Sans Serif", Arial, sans-serif; color: #000; animation: popin .25s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes popin { from { transform: scale(.3); opacity: 0; } }
+  .pop98 .tb { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold; padding: 3px 5px; display: flex; justify-content: space-between; align-items: center; }
+  .pop98 .tb i { font-style: normal; background: #c0c0c0; color: #000; border: 2px outset #fff; width: 16px; height: 14px; line-height: 10px; text-align: center; cursor: pointer; }
+  .pop98 .bd { padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
+  .pop98 .bd span { font-size: 26px; line-height: 1; }
+  .pop98 .bt { text-align: center; padding: 0 0 9px; } .pop98 button { font: 12px Tahoma; border: 2px outset #fff; background: #c0c0c0; padding: 2px 18px; cursor: pointer; }
+
+  /* dial-up overlay */
+  #dial { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: #05030b; }
+  #dial.on { display: grid; animation: fade .4s; }
+  @keyframes fade { from { opacity: 0; } }
+  #dial pre { margin: 0 0 1.2rem; font: 1rem/1.7 "Courier New", monospace; color: #6dff9a; min-height: 8.5em; }
+  #dial .bar { height: 14px; width: min(80vw, 420px); border: 2px solid #6dff9a; padding: 2px; }
+  #dial .bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #6dff9a 0 10px, transparent 10px 13px); }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .sub { margin-inline: auto; } .frame-wrap { order: -1; width: min(52vw, 220px); margin-top: 1.5rem; }
+    main { padding-top: 5vh; } h1 { margin: .8rem 0; font-size: clamp(2.8rem, 14vw, 4.5rem); }
+    .sub { margin-bottom: 1.4rem; }
+    .chip { font-size: .7rem; padding: .35rem .6rem; }
+    .chip.one { left: -14%; } .chip.two { right: -14%; } .chip.three { right: -30%; } .chip.four { left: -30%; } .chip.five { right: -10%; }
+    .counter { top: 2.4rem; right: .5rem; transform: scale(.8); transform-origin: top right; } .badge { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i><i></i></div>
+<div class="grain"></div>
+<canvas id="confetti"></canvas>
+
+<div class="marquee top"><div id="mq2"></div></div>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="pill"><b></b> LIVE: a very important day</div>
+      <h1 id="h1"><span class="wob">Happy</span><span class="wob">Birthday,</span><span class="grad">Jade!</span></h1>
+      <p class="sub">I made you a little something. It is <s>slightly</s> extremely unhinged. Press the button. <s>Or don't.</s> Press the button.</p>
+      <div class="enters" id="enters">
+        <button class="enter" data-t="2">Enter
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <span class="taunt" id="taunt"></span>
+      </div>
+    </div>
+
+    <div class="frame-wrap">
+      <div class="frame" id="frame">
+        <span class="chip one">&#127874; Official Birthday Girl</span>
+        <span class="chip two">&#10024; Certified Legend</span>
+        <span class="chip three">&#127891; UoA's finest</span>
+        <span class="chip four">&#128008; 9/10 electric cats agree</span>
+        <span class="chip five">&#9888;&#65039; DO NOT PRESS ENTER</span>
+        <div class="inner">
+          <div class="ph"><div class="ico">&#127912;</div>
+            AI caricature of Jade goes here<br><code>assets/caricature.jpg</code></div>
+          <img src="assets/caricature.jpg" alt="Caricature of Jade" onerror="this.remove()">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="counter">YOU ARE VISITOR<b id="ctr">0000000</b></div>
+<div class="badge">Best viewed in <b>Netscape Navigator 3.0</b><br>at 800x600, 256 colours</div>
+<div class="marquee bot"><div id="mq"></div></div>
+
+<div id="dial"><div>
+  <pre id="dialtext"></pre>
+  <div class="bar"><i id="dialbar"></i></div>
+</div></div>
+
+<script>
+/* Enter cannot be pressed; if it is, lol.html. The way on is in Jmail (Priya's email). */
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const fine = matchMedia('(pointer: fine)').matches;
+
+/* marquees */
+$('mq').innerHTML = '<span>Happy Birthday Jade</span><em>&#10022;</em>'.repeat(24);
+$('mq2').innerHTML = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably',
+  'happy birthday', 'a gift awaits', 'do not trust hamish', 'jade &gt; everyone'].map(s => '<span>' + s + '</span><em>&#9733;</em>').join('').repeat(6);
+
+/* wobbling letters */
+document.querySelectorAll('h1 .wob').forEach(el => {
+  el.innerHTML = [...el.textContent].map((c, i) => '<span class="l" style="animation-delay:' + (-i * .13).toFixed(2) + 's">' + c + '</span>').join('');
+});
+/* glitch now and then, and an occasional little earthquake */
+setInterval(() => { const h = $('h1'); h.classList.remove('glitch'); void h.offsetWidth; h.classList.add('glitch'); }, 2600);
+setInterval(() => { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 520); }, 9000);
+
+/* visitor counter: counts up to 22 (her birthday), then keeps going a bit too fast */
+let vis = 0; const ctr = setInterval(() => { vis += vis < 22 ? 1 : Math.floor(rnd(1, 400)); $('ctr').textContent = String(vis).padStart(7, '0'); if (vis > 9e6) clearInterval(ctr); }, vis < 22 ? 60 : 90);
+
+/* cake cursor */
+const cur = "<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><text x='2' y='28' font-size='28'>\u{1F382}</text></svg>";
+document.body.style.cursor = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(cur) + '") 17 17, auto';
+
+/* tilt the frame with the pointer */
+const frame = $('frame');
+addEventListener('pointermove', e => {
+  const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
+  frame.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`;
+});
+
+/* particles: confetti bursts + a trail that follows the pointer */
+const cv = $('confetti'), cx = cv.getContext('2d');
+let W, H, bits = [], last = null;
+function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+size(); addEventListener('resize', size);
+const cols = ['#ff4ecd', '#7c5cff', '#2de2e6', '#ffb86b', '#ffffff', '#6dff9a'];
+const EMO = ['\u{1F382}', '\u{1F389}', '✨', '\u{1F388}', '\u{1F4B8}', '\u{1F408}', '\u{1F9F6}', '\u{1F451}', '\u{1F981}', '\u{1F4C8}', '\u{1F37E}', '\u{1F4B0}'];
+function burst(x, y, n = 120) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 10;
+    bits.push({ k: i % 9 ? 'c' : 'e', e: pick(EMO), x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, w: 5 + Math.random() * 7, h: 3 + Math.random() * 5,
+      r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], g: .22, life: 0, max: 400 });
+  }
+}
+addEventListener('pointermove', e => {
+  const dx = last ? e.clientX - last.x : 0, dy = last ? e.clientY - last.y : 0; last = { x: e.clientX, y: e.clientY };
+  const n = Math.min(6, 2 + Math.hypot(dx, dy) / 12);
+  for (let i = 0; i < n; i++) bits.push({ k: 's', x: e.clientX + rnd(-4, 4), y: e.clientY + rnd(-4, 4), vx: dx * .08 + rnd(-1.5, 1.5), vy: dy * .08 + rnd(-2, 1),
+    s: rnd(2, 5), c: pick(cols), g: -.03, life: 0, max: rnd(35, 70) });
+  if (Math.random() < .22) bits.push({ k: 'e', e: pick(EMO), x: e.clientX, y: e.clientY, vx: dx * .15 + rnd(-2, 2), vy: rnd(-5, -2), r: rnd(-.5, .5), vr: rnd(-.12, .12),
+    sz: rnd(16, 30), g: .18, life: 0, max: 120 });
+});
+(function tick() {
+  cx.clearRect(0, 0, W, H);
+  bits = bits.filter(b => b.y < H + 40 && b.life < b.max);
+  if (bits.length > 1500) bits.splice(0, bits.length - 1500);
+  for (const b of bits) {
+    b.vy += b.g; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.life++;
+    const fade = Math.min(1, (b.max - b.life) / (b.max * .4));
+    if (b.k === 's') {                                   // glowing sparkle
+      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = fade; cx.fillStyle = b.c;
+      cx.beginPath(); cx.arc(b.x, b.y, b.s * (.4 + fade * .6), 0, 7); cx.fill();
+      cx.globalAlpha = fade * .25; cx.beginPath(); cx.arc(b.x, b.y, b.s * 3, 0, 7); cx.fill();
+      cx.globalCompositeOperation = 'source-over';
+      continue;
+    }
+    b.r += b.vr; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = fade;
+    if (b.k === 'e') { cx.font = (b.sz || 22) + 'px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(b.e, 0, 0); }
+    else { cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); }
+    cx.restore();
+  }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(tick);
+})();
+setTimeout(() => { burst(innerWidth * .25, innerHeight * .6); burst(innerWidth * .75, innerHeight * .6); }, 500);
+addEventListener('pointerdown', e => { if (!e.target.closest('.enter, .pop98')) { burst(e.clientX, e.clientY, 70); honk(); } });
+
+/* balloons */
+function balloon() {
+  const b = document.createElement('div'); b.className = 'balloon';
+  b.style.left = rnd(0, 95) + 'vw'; b.style.animationDuration = rnd(7, 13) + 's'; b.style.fontSize = rnd(34, 64) + 'px';
+  b.innerHTML = '<i>' + pick(['\u{1F388}', '\u{1F388}', '\u{1F388}', '\u{1F382}', '\u{1F408}']) + '</i>';
+  document.body.appendChild(b); setTimeout(() => b.remove(), 14000);
+}
+setInterval(balloon, 1300); for (let i = 0; i < 4; i++) setTimeout(balloon, i * 300);
+
+/* Windows 98 congratulations */
+const POPS = [
+  ['\u{1F389}', 'CONGRATULATIONS!!!', 'You are the 1,000,000th birthday girl today. Claim your prize below.'],
+  ['⚠️', 'Birthday Warning', 'Your age has been increased by 1. This action cannot be undone.'],
+  ['\u{1F4BE}', 'Disk Full', 'Not enough space on drive C: to store how great Jade is.'],
+  ['\u{1F382}', 'Cake.exe', 'Cake.exe has performed an illegal operation and will be eaten.'],
+  ['\u{1F408}', 'Electric Cat Authority', 'Your electric cat wishes you a happy birthday. It is at 12% charge.'],
+  ['\u{1F9F6}', 'Unknown Sender', 'Something is coming for you. It is soft. It is rectangular. Say nothing.'],
+  ['\u{1F4C8}', 'Market Update', 'JADE HOLDINGS +22% on birthday rumours. Analysts: "she deserves it".'],
+  ['✉️', 'You have mail', 'You have 1 new message from someone who thinks you are the best.']
+];
+let popN = 0;
+function pop98() {
+  if (document.querySelectorAll('.pop98').length >= 2 || $('dial').classList.contains('on')) return;
+  const [ico, t, m] = POPS[popN++ % POPS.length], p = document.createElement('div'); p.className = 'pop98';
+  p.style.left = rnd(2, Math.max(3, 100 - 290 / innerWidth * 100 - 2)) + 'vw'; p.style.top = rnd(10, 62) + 'vh';
+  p.innerHTML = '<div class="tb"><span>' + t + '</span><i>&times;</i></div><div class="bd"><span>' + ico + '</span><div>' + m + '</div></div><div class="bt"><button>OK</button></div>';
+  const close = () => { burst(p.offsetLeft + 140, p.offsetTop + 50, 40); p.remove(); };
+  p.querySelector('i').onclick = close; p.querySelector('button').onclick = close;
+  document.body.appendChild(p); uhoh(); setTimeout(() => p.remove(), 9000);
+}
+setTimeout(pop98, 3500); setInterval(pop98, 8000);
+
+/* the Enter button cannot be pressed (operator 2026-12-20): with a mouse it jumps away whenever the pointer comes near;
+   on a touch screen it jumps on touch-down, so the tap lands on nothing. A press that gets through anyway
+   (keyboard, a very fast mouse, the odd lucky tap) goes to lol.html. */
+const TAUNTS = ['nope', 'too slow', 'lol', 'nice try', 'almost', 'not today', 'ur not ready', 'skill issue', 'try the keyboard', 'no', 'jade pls', 'still no', 'hahaha', 'have u tried being faster'];
+let dodges = 0, home = null;
+function dodge() {
+  const g = $('enters'), btn = g.querySelector('.enter');
+  if (!home) { const r = btn.getBoundingClientRect(); home = { x: r.left, y: r.top, w: r.width, h: r.height }; }
+  const W = innerWidth, H = innerHeight, cur = btn.getBoundingClientRect();
+  let x, y, n = 0;
+  do { x = rnd(20, W - home.w - 20); y = rnd(70, H - home.h - 60); n++; }
+  while (n < 20 && Math.hypot(x - cur.left, y - cur.top) < Math.min(W, H) / 3);
+  g.style.transform = `translate(${x - home.x}px, ${y - home.y}px) rotate(${rnd(-14, 14)}deg)`;
+  const tn = $('taunt'); tn.textContent = TAUNTS[dodges % TAUNTS.length]; tn.classList.add('on'); clearTimeout(dodge.t); dodge.t = setTimeout(() => tn.classList.remove('on'), 1100);
+  dodges++; honk();
+}
+addEventListener('scroll', () => { home = null; $('enters').style.transform = 'none'; });
+addEventListener('resize', () => { home = null; $('enters').style.transform = 'none'; });
+if (fine) addEventListener('pointermove', e => {
+  const r = $('enters').querySelector('.enter').getBoundingClientRect();
+  const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+  if (Math.hypot(dx, dy) < 90) dodge();
+});
+$('enters').querySelector('.enter').addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && Math.random() < .93) dodge(); });
+
+/* sounds */
+let AC = null; function ac() { try { return AC || (AC = new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } }
+function honk() {                                        // party horn
+  const a = ac(); if (!a) return; const t = a.currentTime, g = a.createGain(); g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); g.connect(a.destination);
+  const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(300, 500), t); o.frequency.exponentialRampToValueAtTime(rnd(700, 1100), t + .3); o.connect(g); o.start(t); o.stop(t + .36);
+}
+function uhoh() {
+  const a = ac(); if (!a || a.state !== 'running') return; const t = a.currentTime, g = a.createGain(); g.gain.value = .05; g.connect(a.destination);
+  [[620, 0], [470, .16]].forEach(f => { const o = a.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f[0], t + f[1]); o.connect(g); o.start(t + f[1]); o.stop(t + f[1] + .13); });
+}
+
+/* dial-up modem noise (WebAudio, synthesised) */
+function modem() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), t0 = ac.currentTime;
+    const out = ac.createGain(); out.gain.value = .12; out.connect(ac.destination);
+    const tone = (f1, f2, t, d) => { const o = ac.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(f1, t0 + t);
+      o.frequency.setValueAtTime(f2, t0 + t); o.connect(out); o.start(t0 + t); o.stop(t0 + t + d); };
+    for (let i = 0; i < 9; i++) { const lo = [697, 770, 852, 941][i % 4], hi = [1209, 1336, 1477][i % 3];
+      tone(lo, lo, 0.4 + i * .13, .09); tone(hi, hi, 0.4 + i * .13, .09); }
+    tone(2100, 2100, 1.9, .5); tone(1200, 2250, 2.5, .25);
+    const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const ns = ac.createBufferSource(); ns.buffer = nb;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+    for (let i = 0; i < 16; i++) bp.frequency.setValueAtTime(600 + Math.random() * 2600, t0 + 2.8 + i * .1);
+    ns.connect(bp); bp.connect(out); ns.start(t0 + 2.8); ns.stop(t0 + 4.4);
+  } catch (e) {}
+}
+
+document.querySelectorAll('.enter').forEach(btn => btn.addEventListener('click', e => {
+  burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 200);
+  setTimeout(() => { location.href = 'lol.html'; }, 350);
+}));
+</script>
+</body>
+</html>

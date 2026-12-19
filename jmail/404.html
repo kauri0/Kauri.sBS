@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 Not Found</title>
+<script src="reg.js"></script>
+<style>
+  body { margin: 0; }
+  .v { display: none; }
+  body.a { background: #fff; color: #000; font-family: "Times New Roman", serif; padding: 8px 10px; } body.a #vA { display: block; }
+  body.a h1 { font-size: 32px; margin: 21px 0; } body.a address { font-style: italic; }
+  body.b { background: #fff; color: #000; font: 13px Verdana, Arial, sans-serif; } body.b #vB { display: block; }
+  body.c { background: #c0c0c0; font: 14px "MS Sans Serif", Tahoma, Arial, sans-serif; } body.c #vC { display: block; }
+  body.d { background: #fff; color: #000; font-family: Tahoma, Verdana, sans-serif; } body.d #vD { display: block; text-align: center; }
+  body.d h1 { font-size: 32px; margin: 21px 0 8px; } body.d hr { margin: 20px 0 14px; }
+  /* IE */
+  #vB .top { background: #1c5fa8; background: linear-gradient(#2f6fb8, #1c4f90); color: #fff; padding: 10px 20px; font-size: 22px; font-weight: bold; }
+  #vB .in { padding: 14px 20px; max-width: 640px; } #vB h2 { font: bold 14px Verdana; margin: 0 0 8px; }
+  #vB ul { margin: 6px 0 6px 20px; padding: 0; } #vB hr { border: 0; border-top: 1px solid #999; margin: 14px 0; }
+  #vB .tech { font-size: 12px; color: #333; }
+  /* Netscape */
+  #vC .dlg { max-width: 460px; margin: 18vh auto 0; background: #c0c0c0; border: 2px outset #fff; box-shadow: 2px 2px 0 #000; }
+  #vC .tb { background: #000080; color: #fff; padding: 2px 6px; font-weight: bold; }
+  #vC .bd { padding: 16px 18px; display: flex; gap: 14px; } #vC .ic { font-size: 34px; color: #c00; }
+  #vC .btn { display: block; margin: 0 auto 14px; width: 80px; padding: 3px 0; border: 2px outset #fff; background: #c0c0c0; font: inherit; }
+  a { color: #0000ee; }
+</style>
+</head>
+<body>
+
+<!-- A: Apache 1.3 -->
+<div class="v" id="vA">
+  <h1>Not Found</h1>
+  <p>The requested URL <span class="path"></span> was not found on this server.</p>
+  <hr>
+  <address>Apache/1.3.12 Server at <span class="host"></span> Port 80</address>
+</div>
+
+<!-- B: Internet Explorer -->
+<div class="v" id="vB">
+  <div class="top">The page cannot be found</div>
+  <div class="in">
+    <h2>The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</h2>
+    <hr>
+    <p>Please try the following:</p>
+    <ul>
+      <li>If you typed the page address in the Address bar, make sure that it is spelled correctly.</li>
+      <li>Open the <b class="host"></b> home page, and then look for links to the information you want.</li>
+      <li>Click the <b>Back</b> button to try another link.</li>
+    </ul>
+    <hr>
+    <p class="tech"><b>HTTP 404 - File not found</b><br>Internet Information Services<br><br><b>Technical Information (for support personnel)</b></p>
+    <ul class="tech"><li>Background: This error can be caused by a URL that no longer exists.</li><li>More information: <span class="path"></span></li></ul>
+  </div>
+</div>
+
+<!-- C: Netscape -->
+<div class="v" id="vC">
+  <div class="dlg">
+    <div class="tb">Netscape</div>
+    <div class="bd"><div class="ic">&#9888;</div>
+      <div>Netscape is unable to locate the server: <b class="host"></b><br><br>The server does not have a DNS entry. Check the server name in the Location (URL) and try again.</div></div>
+    <button class="btn" onclick="history.back()">OK</button>
+  </div>
+</div>
+
+<!-- D: nginx -->
+<div class="v" id="vD">
+  <h1>404 Not Found</h1>
+  <hr>
+  <center>nginx/1.4.6 (Ubuntu)</center>
+</div>
+
+<script>
+(function () {
+  var u = new URLSearchParams(location.search).get('u') || 'missing.html';
+  var base = location.href.replace(/404\.html.*$/, '');
+  var host = 'www.sws.auckland.ac.nz', path = '/' + u.replace(/^\.?\//, '');
+  try { var U = new URL(u, base); path = U.pathname; if (/^https?:/i.test(u)) host = U.host; } catch (e) {}
+  var h = 0; for (var i = 0; i < path.length; i++) h = (h * 31 + path.charCodeAt(i)) >>> 0;
+  var k = ['a', 'b', 'c', 'd'][h % 4];
+  document.body.className = k;
+  document.title = { a: '404 Not Found', b: 'The page cannot be found', c: 'Netscape', d: '404 Not Found' }[k];
+  [].forEach.call(document.querySelectorAll('.path'), function (n) { n.textContent = path; });
+  [].forEach.call(document.querySelectorAll('.host'), function (n) { n.textContent = host; });
+  /* show the dead address in the address bar, like a real missing page */
+  try { if (/^https?:/.test(location.protocol) && path.charAt(0) === '/') history.replaceState(null, '', path); } catch (e) {}
+})();
+</script>
+</body>
+</html>

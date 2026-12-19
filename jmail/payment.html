@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PemberPay - Secure Payment Portal</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Arial, Helvetica, sans-serif; color: #1f2937; background: #eef1f5; }
+  .bar { background: #0f2c59; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .bar b { font-size: 20px; letter-spacing: .02em; } .bar small { opacity: .8; }
+  .wrap { max-width: 720px; margin: 24px auto; padding: 0 14px 60px; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 22px 24px; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0 0 6px; } .due { font-size: 28px; font-weight: bold; color: #b91c1c; margin: 6px 0; }
+  .meta { color: #6b7280; font-size: 13px; }
+  .opt { display: flex; gap: 14px; align-items: center; border: 2px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; margin: 10px 0; cursor: pointer; transition: border-color .15s, transform .15s; background: #fff; width: 100%; text-align: left; font: inherit; color: inherit; }
+  .opt:hover { border-color: #0f2c59; transform: translateY(-1px); }
+  .opt .ic { font-size: 26px; width: 36px; text-align: center; } .opt small { display: block; color: #6b7280; }
+  .opt.no { border-color: #fca5a5; background: #fef2f2; animation: shake .4s; }
+  .opt.yes { border-color: #16a34a; background: #f0fdf4; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .msg { min-height: 1.4em; font-weight: bold; color: #b91c1c; margin-top: 8px; }
+  .lock { color: #6b7280; font-size: 12px; text-align: center; }
+
+  #gift { display: none; }
+  .good { font: bold 34px "Comic Sans MS", cursive; text-align: center; margin: 4px 0;
+    background: linear-gradient(90deg, red, orange, #cc0, green, blue, purple); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .rugs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: 8px; background: #222; }
+  .slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4/3; display: grid; place-items: center; }
+  .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+  .slide .ph { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; font: 16px/1.5 Arial, sans-serif; text-shadow: 0 1px 4px #000; padding: 20px; }
+  .slide .ph code { background: rgba(0,0,0,.5); padding: 1px 6px; }
+  .r1 .ph { background: repeating-conic-gradient(#7a1522 0 25%, #e8d6a8 0 50%) 0 0/46px 46px; }
+  .r2 .ph { background: repeating-conic-gradient(#14304f 0 25%, #c9a24a 0 50%) 0 0/38px 38px; }
+  .r3 .ph { background: repeating-conic-gradient(#3d5a3a 0 25%, #efe3c8 0 50%) 0 0/54px 54px; }
+  .r4 .ph { background: repeating-conic-gradient(#8a3b1d 0 25%, #1d3b5c 0 50%) 0 0/42px 42px; }
+  .voucher { background: #f6ecd2; }
+  .vc { width: 86%; border: 3px dashed #7a1522; outline: 6px double #7a1522; outline-offset: 6px; padding: 18px; text-align: center; color: #3a1a10; font-family: Georgia, serif; }
+  .vt { font: bold 28px Georgia, serif; letter-spacing: .15em; color: #7a1522; margin-bottom: 10px; }
+  .vb { font-size: 19px; line-height: 1.5; } .vs { font-size: 14px; margin-top: 10px; font-style: italic; } .vn { font-size: 11px; margin-top: 12px; color: #7a5a40; }
+  .ctl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
+  .ctl button { background: #0f2c59; color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; }
+  .dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; margin: 0 3px; cursor: pointer; } .dots i.on { background: #0f2c59; }
+  .cap { text-align: center; color: #374151; min-height: 2.8em; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="bar"><b>PemberPay&trade;</b><small>&#128274; Secure-ish</small></div>
+<div class="wrap">
+
+  <div class="card" id="pay">
+    <h1>Outstanding balance</h1>
+    <div class="meta">Payee: <b>Kauri</b> &middot; Ref: PEMBERTON-CUP &middot; Due: <b>31 February 2027</b></div>
+    <div class="due">$22,12,1998 GBP</div>
+    <p>Choose a payment option:</p>
+
+    <button class="opt" data-no="Card declined. Your bank laughed, then hung up."><span class="ic">&#128179;</span><span><b>Pay in full</b><small>$22,12,1998 GBP, today</small></span></button>
+    <button class="opt" data-no="Declined. That is the same as paying in full."><span class="ic">&#128197;</span><span><b>Pay in instalments</b><small>1 payment of $22,12,1998 GBP a month, for 1 month</small></span></button>
+    <button class="opt" data-no="Not accepted. The cats are no longer relevant."><span class="ic">&#128006;</span><span><b>Pay in electric leopards</b><small>One leopard, lightly used, 40% charged</small></span></button>
+    <button class="opt" data-no="Not accepted. Dr. Pemberton already has a lot of soil."><span class="ic">&#129716;</span><span><b>Pay in soil</b><small>Loamy clay, 400 kg</small></span></button>
+    <button class="opt" data-no="Not accepted. The Rugpullers are still at large."><span class="ic">&#128110;</span><span><b>Report the Rugpullers</b><small>Your debt is forgiven if they are caught</small></span></button>
+    <button class="opt" data-yes><span class="ic">&#129526;</span><span><b>Settle in kind</b><small>Accept one (1) rug as full and final settlement</small></span></button>
+
+    <div class="msg" id="msg"></div>
+    <p class="lock">By choosing an option you agree to the terms you have already agreed to.</p>
+  </div>
+
+  <div class="card" id="gift">
+    <p class="good">PAYMENT ACCEPTED!</p>
+    <p style="text-align:center">Kauri waives the full $22,12,1998 GBP. You got rugpulled, so now you get a rug.<br><b>Happy birthday, Jade.</b> Your gift is in this image:</p>
+    <div class="rugs" id="rugs">
+      <!-- Drop rug-1.jpg ... rug-4.jpg into assets/. Add more slides by copying one block. -->
+      <div class="slide r1"><div class="ph"><div>AI image: Persian rug #1<br>in Jade's living room<br><code>assets/rug-1.jpg</code></div></div><img src="assets/rug-1.jpg" alt="Rug option 1" onerror="this.remove()"></div>
+      <div class="slide r2"><div class="ph"><div>AI image: Persian rug #2<br>in Jade's living room<br><code>assets/rug-2.jpg</code></div></div><img src="assets/rug-2.jpg" alt="Rug option 2" onerror="this.remove()"></div>
+      <div class="slide r3"><div class="ph"><div>AI image: Persian rug #3<br>in Jade's living room<br><code>assets/rug-3.jpg</code></div></div><img src="assets/rug-3.jpg" alt="Rug option 3" onerror="this.remove()"></div>
+      <div class="slide r4"><div class="ph"><div>AI image: Persian rug #4<br>in Jade's living room<br><code>assets/rug-4.jpg</code></div></div><img src="assets/rug-4.jpg" alt="Rug option 4" onerror="this.remove()"></div>
+      <div class="slide voucher"><div class="vc">
+        <div class="vt">GIFT VOUCHER</div>
+        <div class="vb">Good for <b>one (1) trip to the rug shop</b><br>with Kauri, to choose <b>one (1) real rug</b>.</div>
+        <div class="vs">Kauri picked the four rugs before this one.<br>That is why you are choosing.</div>
+        <div class="vn">No. 000001 &middot; Not redeemable for cash, stocks, leverage or leopards</div>
+      </div></div>
+    </div>
+    <div class="ctl"><button id="prev">&laquo;</button><span class="dots" id="dots"></span><button id="next">&raquo;</button></div>
+    <p class="cap" id="cap"></p>
+  </div>
+</div>
+
+<script>
+var msg = document.getElementById('msg');
+[].forEach.call(document.querySelectorAll('.opt'), function (b) {
+  b.onclick = function () {
+    var opt = b.querySelector('b').textContent;
+    if (b.hasAttribute('data-yes')) {
+      b.classList.add('yes'); msg.style.color = '#16a34a'; msg.textContent = 'Processing...';
+      setTimeout(function () { document.getElementById('pay').style.display = 'none'; var g = document.getElementById('gift'); g.style.display = 'block'; g.scrollIntoView({ behavior: 'smooth' }); paint(); }, 1200);
+    } else {
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); msg.style.color = ''; msg.textContent = b.getAttribute('data-no');
+    }
+  };
+});
+
+var rugs = document.getElementById('rugs'), n = rugs.children.length, dots = document.getElementById('dots');
+var caps = [
+  "Option 1, picked by Kauri. Kauri was told it was 'very bold'. Kauri does not know what that means.",
+  "Option 2, also picked by Kauri. The shop assistant made a face.",
+  "Option 3. Kauri's favourite. Which is a red flag.",
+  "Option 4. Kauri gave up and pointed at one.",
+  "Keep this one. Kauri should not be choosing."
+];
+for (var i = 0; i < n; i++) { (function (i) { var d = document.createElement('i'); d.onclick = function () { go(i); }; dots.appendChild(d); })(i); }
+function cur() { return Math.round(rugs.scrollLeft / (rugs.clientWidth || 1)); }
+function go(i) { rugs.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * rugs.clientWidth }); }
+function paint() { var c = cur(); for (var i = 0; i < n; i++) dots.children[i].className = i === c ? 'on' : ''; document.getElementById('cap').textContent = caps[c] || ''; }
+rugs.addEventListener('scroll', paint);
+document.getElementById('prev').onclick = function () { go(cur() - 1); };
+document.getElementById('next').onclick = function () { go(cur() + 1); };
+</script>
+</body>
+</html>

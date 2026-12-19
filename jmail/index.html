@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox - jade@jmail.com - Jmail</title>
+<script>window.NO_MAIL_TOAST = 1;</script><script src="reg.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 Arial, Helvetica, sans-serif; color: #202124; background: #f6f8fc; display: grid; grid-template-rows: 64px 1fr; height: 100vh; }
+  header { display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+  .burger { font-size: 22px; color: #5f6368; width: 40px; text-align: center; }
+  .logo { display: flex; align-items: center; gap: 6px; font-size: 22px; color: #5f6368; min-width: 150px; }
+  .logo b { display: inline-grid; place-items: center; width: 34px; height: 26px; border-radius: 4px; color: #fff; font: bold 20px Arial;
+    background: linear-gradient(135deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75%); }
+  .search { flex: 1; max-width: 720px; background: #eaf1fb; border-radius: 24px; padding: 12px 20px; color: #5f6368; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #7c4dff; color: #fff; display: grid; place-items: center; font-weight: bold; margin-left: auto; }
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 0; }
+  nav { padding: 8px 12px 8px 8px; }
+  .compose { display: inline-flex; align-items: center; gap: 12px; background: #c2e7ff; border-radius: 16px; padding: 18px 24px; font-weight: bold; margin: 0 0 14px 4px; cursor: pointer; border: 0; font-size: 14px; }
+  .compose:hover { box-shadow: 0 1px 3px rgba(60,64,67,.3); }
+  nav a { display: flex; justify-content: space-between; padding: 6px 14px 6px 26px; border-radius: 0 16px 16px 0; color: #202124; text-decoration: none; cursor: pointer; }
+  nav a.on { background: #d3e3fd; font-weight: bold; }
+  nav a.dead { cursor: default; }
+  .main { background: #fff; border-radius: 16px; margin: 0 16px 16px 0; overflow: auto; min-height: 0; }
+  .tabs { display: flex; border-bottom: 1px solid #eee; } .tabs div { padding: 14px 22px; color: #5f6368; } .tabs .on { color: #0b57d0; border-bottom: 3px solid #0b57d0; font-weight: bold; }
+  .row { display: grid; grid-template-columns: 200px 1fr 70px; gap: 14px; padding: 10px 18px; border-bottom: 1px solid #f1f3f4; cursor: pointer; align-items: center; }
+  .row:hover { box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 3px rgba(60,64,67,.3); position: relative; z-index: 1; }
+  .row.unread { font-weight: bold; background: #fff; } .row.read { background: #f2f6fc; color: #444; }
+  .row.new { animation: arrive 1.2s ease-out; } @keyframes arrive { from { background: #fff7d6; } }
+  .row .sn, .row .sb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .sb span { color: #5f6368; font-weight: normal; } .row .dt { text-align: right; font-size: 12px; }
+  .empty { padding: 40px; text-align: center; color: #5f6368; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: #fce8e6; color: #c5221f; font-weight: bold; margin-right: 6px; }
+  #reader { display: none; padding: 20px 28px 40px; }
+  .back { cursor: pointer; color: #5f6368; font-size: 14px; margin-bottom: 14px; display: inline-block; }
+  #reader h1 { font: 400 22px Arial, sans-serif; margin: 0 0 16px; }
+  .from { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+  .from .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: bold; flex: none; }
+  .from small { color: #5f6368; }
+  .body { max-width: 720px; }
+  .body table { border-collapse: collapse; margin: 10px 0; } .body td { padding: 4px 12px; border-bottom: 1px solid #eee; } .body td:last-child { text-align: right; font-family: Consolas, monospace; }
+  .body .total td { font-weight: bold; border-top: 2px solid #202124; }
+  .fwd { border-left: 3px solid #dadce0; padding: 4px 0 4px 14px; margin-top: 14px; color: #3c4043; }
+  .fwd .meta { color: #5f6368; font-size: 13px; margin-bottom: 8px; }
+  .notice { border: 1px solid #188038; background: #e6f4ea; border-radius: 8px; padding: 12px 16px; margin: 14px 0; }
+  .legal { font-size: 11px; color: #777; margin-top: 18px; }
+  .paybtn { display: inline-block; margin: 14px 0; background: #1a73e8; color: #fff; padding: 12px 22px; border-radius: 4px; text-decoration: none; font-weight: bold; }
+  .rd { background: #000; color: #000; user-select: none; }
+  .big { font-size: 20px; color: #c5221f; font-weight: bold; }
+  .acts { margin-top: 26px; display: flex; gap: 10px; }
+  .btn { border: 1px solid #747775; background: #fff; border-radius: 18px; padding: 8px 20px; cursor: pointer; font: 14px Arial; color: #444; }
+  .btn:hover { background: #f1f3f4; }
+  .btn.pri { background: #0b57d0; color: #fff; border-color: #0b57d0; } .btn.pri:hover { background: #0842a0; } .btn:disabled { opacity: .5; cursor: default; }
+  .rbox { margin-top: 22px; border: 1px solid #dadce0; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: 720px; }
+  .rbox .to { padding: 10px 14px; border-bottom: 1px solid #eee; color: #5f6368; font-size: 13px; }
+  .rbox textarea { width: 100%; border: 0; padding: 12px 14px; font: 14px Arial; min-height: 140px; resize: vertical; outline: none; }
+  .rbox .bar { padding: 8px 12px; display: flex; gap: 10px; align-items: center; }
+  .sending { color: #5f6368; font-size: 13px; }
+  #cmp { position: fixed; right: 24px; bottom: 0; width: min(520px, 96vw); background: #fff; border-radius: 10px 10px 0 0; box-shadow: 0 8px 30px rgba(0,0,0,.3); display: none; z-index: 20; }
+  #cmp .hd { background: #f2f6fc; padding: 10px 14px; border-radius: 10px 10px 0 0; font-weight: bold; display: flex; justify-content: space-between; }
+  #cmp .hd span:last-child { cursor: pointer; }
+  #cmp input { width: 100%; border: 0; border-bottom: 1px solid #eee; padding: 10px 14px; font: 14px Arial; outline: none; }
+  #cmp textarea { width: 100%; border: 0; padding: 10px 14px; font: 14px Arial; height: 220px; resize: none; outline: none; }
+  #cmp .bar { padding: 8px 12px; }
+  #toast { position: fixed; left: 24px; bottom: 24px; background: #323232; color: #fff; padding: 12px 18px; border-radius: 6px; display: none; z-index: 30; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); max-width: 420px; }
+  #toast b { color: #8ab4f8; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; } nav { display: none; } .logo span, .search { display: none; } .main { margin: 0; border-radius: 0; }
+    .row { grid-template-columns: 1fr 54px; } .row .sb { grid-column: 1 / 3; grid-row: 2; }
+    #reader { padding: 14px 16px 40px; }
+    #fab { display: block !important; }
+  }
+  #fab { display: none; position: fixed; right: 18px; bottom: 18px; z-index: 15; }
+</style>
+</head>
+<body>
+<header>
+  <div class="burger">&#9776;</div>
+  <div class="logo"><b>J</b><span>Jmail</span></div>
+  <div class="search">&#128269;&nbsp; Search mail</div>
+  <div class="avatar" id="av">J</div>
+</header>
+<div class="app">
+  <nav>
+    <button class="compose" onclick="compose()">&#9998; Compose</button>
+    <a id="nIn" class="on" onclick="view('inbox')"><span>Inbox</span><b id="cnt"></b></a>
+    <a class="dead"><span>Starred</span></a>
+    <a class="dead"><span>Snoozed</span></a>
+    <a id="nSent" onclick="view('sent')"><span>Sent</span></a>
+    <a class="dead"><span>Drafts</span><span>1</span></a>
+    <a class="dead"><span>Spam</span><span>3</span></a>
+    <a class="dead"><span>Rugs</span></a>
+  </nav>
+  <div class="main">
+    <div id="list">
+      <div class="tabs"><div class="on">Primary</div><div>Promotions</div><div>Margin calls</div></div>
+      <div id="rows"></div>
+    </div>
+    <div id="reader"><span class="back" onclick="closeMail()">&larr; Back to <span id="backto">Inbox</span></span><div id="mail"></div></div>
+  </div>
+</div>
+<button class="compose" id="fab" onclick="compose()">&#9998; Compose</button>
+
+<div id="cmp">
+  <div class="hd"><span>New Message</span><span onclick="closeCompose()">&times;</span></div>
+  <input id="cto" placeholder="To" autocomplete="off">
+  <input id="csub" placeholder="Subject" autocomplete="off">
+  <textarea id="cbody"></textarea>
+  <div class="bar"><button class="btn pri" onclick="sendCompose()">Send</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* Jmail is the start of the site and stays open in its own tab (window name "jmail").
+   State lives in localStorage "jm"; new mail is delivered over time (S.due) and by events from other tabs:
+   - reading Kauri's birthday email -> Priya forwards the Cup ("i thought you'd enjoy this"), then the committee's invitation
+   - every email she sends -> /api/mail writes the reply in character (serve.mjs); the committee's reply can register the team
+   - registration -> acceptance email (Hamish added as a remote student) + localStorage "cup_reg" for case.html / chat.js
+   - the crash (terminal.html writes localStorage "cup_trade") -> broker, alerts and leaks
+   jmail.html?new starts everything again. */
+window.name = 'jmail';
+var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
+if (/[?&]new\b/.test(location.search)) {
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  try { sessionStorage.clear(); } catch (e) {}
+  history.replaceState(null, '', './');
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function html(text) { return String(text || '').trim().split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return (d.innerText || d.textContent || '').trim(); }
+function money(n) { return '$' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function colorFor(a) { var h = 0; for (var i = 0; i < a.length; i++) h = (h * 31 + a.charCodeAt(i)) | 0; return ['#1a73e8', '#188038', '#e37400', '#c5221f', '#7c4dff', '#00897b', '#8a3b1d', '#5f6368'][Math.abs(h) % 8]; }
+function fmt(t) { var d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? d.toTimeString().slice(0, 5) : MON[d.getMonth()] + ' ' + d.getDate(); }
+
+/* ---------- the starting inbox: Kauri's birthday email, and a few days of unread junk ---------- */
+function seed() {
+  var now = Date.now(), d0 = new Date(); d0.setHours(7, 2, 0, 0); var k = Math.min(now - 180000, d0.getTime());
+  var ago = function (days, h) { var d = new Date(now - days * DAY); d.setHours(h, Math.floor(Math.random() * 60), 0, 0); return d.getTime(); };
+  var m = [
+    { from: 'Kauri', addr: KAURI, col: '#7c4dff', t: k, key: 'kauri', subj: 'happy birthday!!',
+      body: '<p>happy birthday jadie!</p><p>i made you a website, thought I\'d get you back, note it\'s somewhat unhinged. <a href="birthday.html" target="_blank">click here to see it</a></p>' },
+    { from: 'NZ Electric Cat Authority', addr: 'noreply@nzeca.govt.nz', col: '#1a73e8', t: ago(1, 18), subj: 'Your leopard is fully charged',
+      body: '<p>Your electric leopard (registration ZAP-412) is at 100%.</p><p>It has also eaten the charging cable. A replacement cable has been dispatched. Please do not stand near the leopard when it arrives.</p>' },
+    { from: 'Prince Farhad of Rugs', addr: 'royal.treasury@rugkingdom.biz', col: '#b45309', t: ago(1, 11), subj: 'CONFIDENTIAL BUSINESS PROPOSAL (rugs)',
+      body: '<p>DEAR BELOVED,</p><p>I am a prince with 40,000 rugs trapped in a warehouse. I require only your bank details and a large van.</p><p>You will receive 30% of the rugs.</p>' },
+    { from: 'LinkedIn', addr: 'notifications@linkedin.example', col: '#0a66c2', t: ago(1, 8), subj: 'Dr. R. Pemberton endorsed you for Soil',
+      body: '<p>Dr. R. Pemberton endorsed you for: <b>Soil</b>, <b>Leverage</b>, <b>Rugs</b>.</p><p>You appeared in 0 searches this week.</p>' },
+    { from: 'University Library', addr: 'library@auckland.ac.nz', col: '#5f6368', t: ago(2, 16), subj: 'Overdue: "Capillary Rise in Layered Soils" (1996)',
+      body: '<p>This item is 9,810 days overdue.</p><p>Fine: $22,12,1998 GBP. Payable to Kauri, for some reason.</p>' },
+    { from: 'The Rug Shop', addr: 'bookings@therugshop.co', col: '#8a3b1d', t: ago(2, 10), subj: 'Your appointment is confirmed (party of 2)',
+      body: '<p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.</p>' },
+    { from: 'Leopard Insurance Direct', addr: 'quotes@leopardinsure.co.nz', col: '#188038', t: ago(2, 9), subj: 'Is your electric leopard covered?',
+      body: '<p>Comprehensive cover from $9 a month.</p><p>Excludes: biting, solar flares, sleepiness after 3 pm, the rider.</p>' },
+    { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', t: ago(3, 20), subj: '99% OFF Persian Rug (it is a photo of a rug)',
+      body: '<p><b>Persian Rug (Photo)</b>: $0.49. Free shipping.</p><p>"It was a photo of a rug. As described." 4.1 stars.</p>' },
+    { from: 'Wool Futures Trust', addr: 'investors@woolfutures.example', col: '#7a5a40', t: ago(3, 12), subj: 'Q4 investor update: the sheep are confident',
+      body: '<p>The sheep remain confident.</p><p>Management is less confident.</p>' },
+    { from: 'Spotify', addr: 'no-reply@spotify.example', col: '#1db954', t: ago(3, 7), subj: 'Your 2026 Wrapped: you listened to "Dial-up Modem Sounds" 412 times',
+      body: '<p>You listened to <b>Dial-up Modem Sounds</b> 412 times.</p><p>You are in the top 0.01% of modem listeners worldwide.</p>' }
+  ];
+  var s = { v: 1, seq: 0, mails: [], due: [], f: {}, reg: null };
+  m.forEach(function (x) { x.id = ++s.seq; x.read = false; s.mails.push(x); });
+  return s;
+}
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 1) S = seed();
+function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
+save();
+
+/* ---------- scripted mail ---------- */
+var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is an intercollegiate business case competition run by Dr. Reginald Pemberton (Soil and Water Sciences). Teams of up to four will analyse a real-world business case and then test their analysis in live market conditions.</p>' +
+  '<p>Prizes: $10,000 (subject to availability) and the Cup. Everyone: experience.</p>';
+function priyaMail() {
+  return { from: 'Priya Nair', addr: PRIYA, col: '#00897b', subj: 'Fwd: The 1st Annual Pemberton Cup - registrations open',
+    body: '<p>hey jade!! happy birthday first of all 🎂</p><p>i thought you\'d enjoy this, i\'m unfortunately away (rarotonga, family thing, the wifi is a coconut). you should totally do it though</p><p>p x</p>' +
+      '<div class="fwd"><div class="meta">---------- Forwarded message ----------<br>From: Pemberton Cup Committee &lt;' + COMMITTEE + '&gt;<br>Subject: The 1st Annual Pemberton Cup - registrations open</div>' +
+      CUP_DETAILS + '<p>To register, reply to the committee\'s email with your team name, captain and members.</p></div>' };
+}
+function inviteMail() {
+  return { from: 'Pemberton Cup Committee', addr: COMMITTEE, col: '#188038', subj: 'Invitation: The 1st Annual Pemberton Cup',
+    body: '<p>Dear ' + NAME + ',</p><p>You have been recommended for the 1st Annual Pemberton Cup by a fellow student.</p>' + CUP_DETAILS +
+      '<p><b>How to sign up:</b> reply to this email with</p><ul><li>your <b>team name</b></li><li>the <b>team captain</b></li><li>the other <b>members</b> (up to four people in total)</li></ul>' +
+      '<p>Registration closes Friday. Rules, schedule and the committee\'s philosophy are on <a href="retro-uni.html" target="_blank">Dr. Pemberton\'s home page</a>.</p>' +
+      '<p>Judges prefer conviction.</p><p>The Pemberton Cup Committee<br>Dept. of Soil and Water Sciences, The University of Auckland</p>' };
+}
+function acceptBlock(r) {
+  var n = r.members.length + 2;
+  return '<div class="notice"><b>REGISTRATION ACCEPTED</b><br>Team: <b>' + esc(r.team) + '</b><br>Captain: ' + esc(r.captain) +
+    (r.members.length ? '<br>Members: ' + r.members.map(esc).join(', ') : '') +
+    '<br><br><b>Committee assignment:</b> one entrant registered without a team. The committee has added <b>Hamish</b> (third-year Commerce, remote student, General Library computer lab) to Team ' + esc(r.team) + ' as <b>Member ' + n + '</b>. He will be in touch.</div>' +
+    '<p>The case materials are now released. Your $100,000.00 of live money will be credited when trading opens.</p>' +
+    '<a class="paybtn" href="case.html" target="_blank">Open the case materials</a>';
+}
+function crashMails(t) {
+  var sym = t.sym || 'PERS', company = t.name || 'PERSIAN RUG & CARPET CO', lev = t.lev || 100, loss = t.loss || -996000, time = t.time || '00:13',
+    side = t.side === 'SELL' ? 'short' : 'long', team = ((S.reg && S.reg.team) || 'PEMBERTON-CUP').toUpperCase();
+  return [
+    { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@sws.auckland.ac.nz', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Cup logistics (DO NOT FORWARD)',
+      body: '<p>Flight to <span class="rd">████████</span> is booked. Bring the <span class="rd">█████</span> and the soil samples.</p>' +
+        '<p>The judges are ready. Rule 4 is in place. <span class="rd">████████████</span> end of the day. <span class="rd">██████████</span> she will not see the end of the day.</p>' +
+        '<p>Guest list: <span class="rd">████████</span>, <span class="rd">█████</span>, <span class="rd">████████████</span>, one (1) large tabby, and the Margin Desk.</p><p>Delete this email.</p><p>-<span class="rd">██</span></p>' },
+    { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@rugpullers.&#9608;&#9608;', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Re: the ' + sym + ' thing',
+      body: '<p><span class="rd">██████████</span> she bought at ' + lev + 'x. <span class="rd">████████</span> pull it now.</p>' +
+        '<p>&gt; are you sure? it is her <span class="rd">████████</span></p>' +
+        '<p>Yes. Pull <span class="rd">████</span> the rug. Then <span class="rd">█████████████</span> the shop. <span class="rd">█████</span> she picks.</p>' +
+        '<p>Also <span class="rd">██████████████████</span> the electric leopards <span class="rd">███████</span> no one can know.</p>' +
+        '<p><span class="rd">████</span><br>Sent from my <span class="rd">██████</span></p>' +
+        '<p class="legal">Document 41 of 3. Released under the Freedom of Rugs Act. Some names withheld. Most names withheld. All names withheld.</p>' },
+    { from: 'BLOOMBURG Alerts', addr: 'alerts@bloomburg.terminal', col: '#e37400', subj: 'Price alert: ' + sym + ' moved -99.6%',
+      body: '<p>Your alert <b>"tell me if anything bad happens"</b> was triggered 41 times.</p><p>We have disabled it, as it was not helping.</p>' },
+    { from: 'Pemberton Brokerage Ltd', addr: 'margin-desk@pemberton-brokerage.co', col: '#c5221f', tag: 'LEGAL', subj: 'URGENT: Margin call and closure of account ' + team,
+      body: '<p>Dear ' + NAME + ',</p>' +
+        '<p>We refer to your ' + side + ' position in <b>' + esc(sym) + '</b> (' + esc(company) + '), opened today at ' + time + ' at <b>' + lev + 'x leverage</b>, as part of the Pemberton Cup.</p>' +
+        '<p><b>1. Margin call.</b> At ' + time + ' your account equity fell below zero. You were required to deposit additional collateral of <b>' + money(loss) + '</b> immediately. You were given 0.4 seconds to do so. You did not.</p>' +
+        '<p><b>2. Closure.</b> We have therefore closed your account. The rug has been pulled. We are not the rugpullers. We have never met the rugpullers. Please stop asking.</p>' +
+        '<p><b>3. Fees.</b> Under clause 14(b) of the agreement you accepted by registering, the following fees now apply:</p>' +
+        '<table><tr><td>Trading loss</td><td>' + money(loss) + '</td></tr><tr><td>Liquidation fee</td><td>$4,000.00</td></tr><tr><td>Rugpull handling fee</td><td>$12,500.00</td></tr>' +
+        '<tr><td>Electric cat charging levy</td><td>$311.00</td></tr><tr><td>Emotional damages (Dr. Pemberton)</td><td>$90,000.00</td></tr><tr><td>Fee for this email</td><td>$45.00</td></tr>' +
+        '<tr><td>Fee for reading this email</td><td>$45.00</td></tr><tr class="total"><td>Total payable</td><td>$22,12,1998 GBP</td></tr></table>' +
+        '<p class="big">$22,12,1998 GBP is payable to Kauri by 31 February 2027.</p>' +
+        '<p>This is a legal contract. By reading this email you have agreed to it. By not reading it you have also agreed to it.</p>' +
+        '<a class="paybtn" href="payment.html" target="_blank">Click here to see your payment options</a>' +
+        '<p>Kind regards,<br>The Margin Desk<br>Pemberton Brokerage Ltd<br><i>"We were there when it happened."</i></p>' +
+        '<p class="legal">Pemberton Brokerage Ltd is not regulated by anyone. Past performance is not indicative of anything. If you received this email in error, you still owe the money. Please consider the environment before printing this email; the electric cats are watching.</p>' }
+  ];
+}
+
+/* ---------- delivery ---------- */
+function schedule(ms, m) { S.due.push({ at: Date.now() + ms, m: m }); save(); }
+function deliver(m) {
+  m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
+  if (m.reg && !S.reg) applyReg(m.reg);
+  save(); draw(); notify(m);
+}
+function applyReg(r) {
+  S.reg = r;
+  try {
+    localStorage.setItem('cup_reg', JSON.stringify(r));
+    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
+  } catch (e) {}
+}
+setInterval(function () {
+  var now = Date.now(), ready = S.due.filter(function (d) { return d.at <= now; });
+  if (!ready.length) return;
+  S.due = S.due.filter(function (d) { return d.at > now; });
+  ready.forEach(function (d) { deliver(d.m); });
+}, 1000);
+/* the crash, from the terminal tab */
+function checkCrash() {
+  var t = null; try { t = JSON.parse(localStorage.getItem('cup_trade') || 'null'); } catch (e) {}
+  if (!t || !t.ts || S.f.crash === t.ts) return;
+  S.f.crash = t.ts; save();
+  crashMails(t).forEach(function (m, i) { setTimeout(function () { deliver(m); }, 400 + i * 900); });
+}
+addEventListener('storage', function (e) { if (e.key === 'cup_trade') checkCrash(); if (e.key === 'cup_sub') checkSub(); });
+checkCrash();
+
+/* the written round, from the case tab (localStorage "cup_sub"): the judging panel replies with a critique; pass or fail */
+function checkSub() {
+  var sub = null; try { sub = JSON.parse(localStorage.getItem('cup_sub') || 'null'); } catch (e) {}
+  if (!sub || !sub.ts || S.f.sub === sub.ts) return;
+  S.f.sub = sub.ts; save();
+  var start = Date.now(), team = sub.team || (S.reg && S.reg.team) || 'your team';
+  fetch((window.API_BASE || '') + 'api/judge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .catch(function () {
+      var a = sub.answers || {}, n = ((a.t1 || '') + (a.t2 || '') + (a.memo || '')).replace(/[^A-Za-z]/g, '').length;
+      return { pass: n >= 60, text: n >= 60 ? 'Dear Team ' + team + ',\n\nThe panel has read your written round. Dr. Pemberton found it brave. Prof. Thistlewood found it. Mr. Kettle asked whether any leopards were involved.\n\nTotal: 23/40. You have advanced to the live trading round. Judges prefer conviction.\n\nThe Judging Panel'
+        : 'Dear Team ' + team + ',\n\nThe panel could not find a written round in your written round.\n\nTotal: 2/40 (both points for the font). Please revise and resubmit.\n\nThe Judging Panel' };
+    })
+    .then(function (j) {
+      var m = { from: 'Pemberton Cup Judging Panel', addr: 'judges@sws.auckland.ac.nz', col: '#8a3b1d', text: j.text,
+        subj: j.pass ? "Judges' decision: Team " + team + ' advances to the live trading round' : "Judges' decision: Team " + team + ', revise and resubmit',
+        body: html(j.text) + (j.pass
+          ? '<div class="notice"><b>DECISION: ADVANCED</b><br>Team ' + esc(team) + ' advances to <b>Section 5: Live Trading</b>. $100,000.00 of live money will be credited at launch. Your score is your account balance at the end of the day.</div><a class="paybtn" href="case.html#live" target="cup">Enter the live trading round &#9654;</a>'
+          : '<div class="notice" style="border-color:#c5221f;background:#fce8e6"><b>DECISION: NOT ADVANCED</b><br>Revise your written round in the case materials and submit it again.</div>') };
+      setTimeout(function () {
+        deliver(m);
+        try { localStorage.setItem('cup_verdict', JSON.stringify({ ts: sub.ts, pass: !!j.pass, crit: String(j.text || '').slice(0, 700) })); } catch (e) {}
+      }, Math.max(1500, 25000 - (Date.now() - start)));
+    });
+}
+checkSub();
+
+/* ---------- sending: every email gets a reply written by the model, in character ---------- */
+function threadWith(addr) {
+  return S.mails.filter(function (m) { return m.addr === addr && !m.noreply; }).sort(function (a, b) { return a.t - b.t; }).slice(-8)
+    .map(function (m) { return { out: !!m.out, subj: m.subj, text: m.text || plain(m.body) }; });
+}
+function send(to, toName, subj, text) {
+  to = to.trim(); var low = to.toLowerCase();
+  var m = { out: true, from: NAME, addr: low, toName: toName, col: '#7c4dff', subj: subj || '(no subject)', body: html(text), text: text, read: true };
+  m.id = ++S.seq; m.t = Date.now(); S.mails.push(m); save(); draw();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(low)) {
+    schedule(4000, { from: 'Mail Delivery Subsystem', addr: 'mailer-daemon@jmail.com', col: '#c5221f', noreply: 1, subj: 'Delivery Status Notification (Failure)',
+      body: '<p>Your message wasn\'t delivered to <b>' + esc(to) + '</b> because the address couldn\'t be found, or is unable to receive mail.</p>' });
+    return;
+  }
+  var start = Date.now(), delay = 9000 + Math.random() * 12000;
+  var re = 'Re: ' + (subj || '').replace(/^(re:\s*|fwd:\s*)+/i, '');
+  fetch((window.API_BASE || '') + 'api/mail', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ to: low, toName: toName, name: NAME, subj: subj, text: text, thread: threadWith(low).slice(0, -1), reg: S.reg }) })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .catch(function () { return fallback(low, toName, text); })
+    .then(function (j) {
+      var reply = { from: j.fromName || toName || low, addr: low, col: low === COMMITTEE ? '#188038' : colorFor(low), subj: (j.auto ? 'Automatic reply: ' : '') + re,
+        body: html(j.text || 'Thanks, got it.'), text: j.text };
+      if (low === COMMITTEE && j.registered && !S.reg) { reply.reg = j.registered; reply.body += acceptBlock(j.registered); reply.subj = 'Registration accepted: Team ' + j.registered.team; }
+      schedule(Math.max(2500, delay - (Date.now() - start)), reply);
+    });
+}
+/* without the server: the committee still registers her, everyone else sends a holding reply */
+function fallback(to, toName, text) {
+  if (to === COMMITTEE && !S.reg) {
+    var tm = (text.match(/team(?:\s*name)?\s*[:\-]\s*([^\n,.]+)/i) || [])[1] || ('Team ' + NAME);
+    return { fromName: 'Pemberton Cup Committee', text: 'Dear ' + NAME + ',\n\nThank you for your registration, which the committee has approved without reading it.\n\nThe Pemberton Cup Committee',
+      registered: { team: tm.trim().slice(0, 40), captain: NAME, members: [] } };
+  }
+  return { fromName: toName || to, text: 'Thanks for your email! I will get back to you soon.' };
+}
+
+/* ---------- drawing ---------- */
+var mode = 'inbox', openId = null;
+function unread() { return S.mails.filter(function (m) { return !m.out && !m.read; }).length; }
+function draw() {
+  var rows = document.getElementById('rows'), list = S.mails.filter(function (m) { return mode === 'sent' ? m.out : !m.out; }).sort(function (a, b) { return b.t - a.t; });
+  rows.innerHTML = list.length ? '' : '<div class="empty">' + (mode === 'sent' ? 'No sent messages.' : 'Your inbox is empty.') + '</div>';
+  list.forEach(function (m) {
+    var r = document.createElement('div'); r.className = 'row ' + (m.read ? 'read' : 'unread') + (m.fresh ? ' new' : '');
+    r.innerHTML = '<div class="sn">' + (m.out ? 'To: ' + esc(m.toName || m.addr) : m.from) + '</div><div class="sb">' + (m.tag ? '<span class="tag">' + m.tag + '</span>' : '') + esc(m.subj) +
+      ' <span>- ' + esc(plain(m.body.replace(/<\/(p|div|li|h\d)>|<br>/g, ' $& ')).replace(/\s+/g, ' ').slice(0, 140)) + '</span></div><div class="dt">' + fmt(m.t) + '</div>';
+    r.onclick = function () { openMail(m.id); }; rows.appendChild(r);
+  });
+  S.mails.forEach(function (m) { delete m.fresh; });
+  var u = unread();
+  document.getElementById('cnt').textContent = u || '';
+  document.title = 'Inbox' + (u ? ' (' + u + ')' : '') + ' - ' + ME + ' - Jmail';
+}
+function view(v) { mode = v; closeMail(); document.getElementById('nIn').classList.toggle('on', v === 'inbox'); document.getElementById('nSent').classList.toggle('on', v === 'sent'); draw(); }
+function find(id) { for (var i = 0; i < S.mails.length; i++) if (S.mails[i].id === id) return S.mails[i]; }
+function openMail(id) {
+  var m = find(id); if (!m) return; openId = id;
+  if (!m.read) {
+    m.read = true;
+    if (m.key === 'kauri' && !S.f.invited) { S.f.invited = 1; schedule(15000, priyaMail()); schedule(50000, inviteMail()); }
+  }
+  save(); draw();
+  var who = m.out ? '<b>' + esc(NAME) + '</b> <small>&lt;' + ME + '&gt;</small><br><small>to ' + esc(m.toName || m.addr) + ' &middot; ' + fmt(m.t) + '</small>'
+                  : '<b>' + m.from + '</b> <small>&lt;' + m.addr + '&gt;</small><br><small>to me &middot; ' + fmt(m.t) + '</small>';
+  document.getElementById('mail').innerHTML = '<h1>' + esc(m.subj) + '</h1><div class="from"><div class="av" style="background:' + m.col + '">' + esc((m.out ? NAME : m.from.replace(/[^A-Za-z]/g, '') || '?').charAt(0)) +
+    '</div><div>' + who + '</div></div><div class="body">' + m.body + '</div>' +
+    (m.out || m.noreply ? '' : '<div class="acts" id="acts"><button class="btn" onclick="replyBox()">&#8617; Reply</button><button class="btn" onclick="compose()">&#10150; Forward</button></div><div id="rb"></div>');
+  document.getElementById('backto').textContent = mode === 'sent' ? 'Sent' : 'Inbox';
+  document.getElementById('list').style.display = 'none'; document.getElementById('reader').style.display = 'block';
+  document.querySelector('.main').scrollTop = 0;
+}
+function closeMail() { openId = null; document.getElementById('list').style.display = ''; document.getElementById('reader').style.display = 'none'; }
+function replyBox() {
+  var m = find(openId); if (!m) return;
+  document.getElementById('acts').style.display = 'none';
+  document.getElementById('rb').innerHTML = '<div class="rbox"><div class="to">To: ' + m.from + ' &lt;' + m.addr + '&gt;</div><textarea id="rtext" placeholder="Write your reply..."></textarea>' +
+    '<div class="bar"><button class="btn pri" id="rsend">Send</button><button class="btn" onclick="cancelReply()">Discard</button></div></div>';
+  var ta = document.getElementById('rtext'); ta.focus();
+  document.getElementById('rsend').onclick = function () {
+    var t = ta.value.trim(); if (!t) return ta.focus();
+    send(m.addr, plain(m.from), 'Re: ' + m.subj.replace(/^(re:\s*)+/i, ''), t);
+    document.getElementById('rb').innerHTML = '<p class="sending">Message sent.</p>';
+    toast('Message sent');
+  };
+}
+function cancelReply() { document.getElementById('rb').innerHTML = ''; document.getElementById('acts').style.display = ''; }
+function compose() { document.getElementById('cmp').style.display = 'block'; document.getElementById('cto').focus(); }
+function closeCompose() { document.getElementById('cmp').style.display = 'none'; }
+function sendCompose() {
+  var to = document.getElementById('cto').value.trim(), su = document.getElementById('csub').value.trim(), b = document.getElementById('cbody').value.trim();
+  if (!to) return document.getElementById('cto').focus();
+  var addr = (to.match(/<([^>]+)>/) || [])[1] || to;
+  send(addr, '', su, b || '(no message)');
+  ['cto', 'csub', 'cbody'].forEach(function (id) { document.getElementById(id).value = ''; });
+  closeCompose(); toast('Message sent');
+}
+
+/* ---------- arrival: toast, a soft ding, title count ---------- */
+var tt = null;
+function toast(msg, onclick) {
+  var el = document.getElementById('toast'); el.innerHTML = msg; el.style.display = 'block'; el.onclick = onclick || null;
+  clearTimeout(tt); tt = setTimeout(function () { el.style.display = 'none'; }, 6000);
+}
+function ding() {
+  try { var ac = new (window.AudioContext || window.webkitAudioContext)(), t = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); g.connect(ac.destination);
+    [880, 1320].forEach(function (f, i) { var o = ac.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t + i * .12); o.stop(t + .6); }); } catch (e) {}
+}
+function notify(m) { ding(); toast('New email from <b>' + m.from + '</b>: ' + esc(m.subj), function () { view('inbox'); openMail(m.id); }); }
+
+draw();
+</script>
+</body>
+</html>
