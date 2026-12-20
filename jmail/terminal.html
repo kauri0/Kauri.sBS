@@ -742,6 +742,9 @@ function crawlNews() {
 }
 crawlNews(); setInterval(crawlNews, 60000);
 
+/* an insider tip from Jmail (localStorage "cup_tip"): from "at", the stock moves to 2x (or 0.5x) over "dur" ms */
+var TIP = null; function readTip() { try { TIP = JSON.parse(localStorage.getItem('cup_tip') || 'null'); } catch (e) { TIP = null; } }
+readTip(); addEventListener('storage', function (e) { if (e.key === 'cup_tip') readTip(); });
 /* ---------- market loop ----------
    price = fair value x (1 + chop). The chop is fast and snaps back (looks volatile, wanders little);
    the fair value is a slow random walk with no drift. On a stock she holds, a small lean in her
@@ -766,6 +769,13 @@ setInterval(function () {
       if (x.s === 'KAUR') drift = x.v * .3 * ramp;                                       // overrides the first-bet loss too
     });
     drift += x.s === 'JADE' ? -x.v * .012 : x.s === 'KAUR' ? x.v * .012 : 0;           // their walks lean down / up even when she holds nothing
+    if (TIP && TIP.sym === x.s) {
+      var tn = Date.now();
+      if (tn >= TIP.at && tn < TIP.at + TIP.dur) {
+        if (!TIP.started) { TIP.started = 1; pushWire({ h: x.s + (TIP.dir === 'up' ? ' SHARES SURGE ON HEAVY BUYING; COMPANY SAYS IT IS "NOT AWARE OF ANY REASON"' : ' SHARES SINK ON HEAVY SELLING; COMPANY SAYS IT IS "NOT AWARE OF ANY REASON"'), cls: 'hot', sym: x.s, body: 'Trading volume was 41 times the daily average. The exchange said it was "looking into it". A spokesperson for Kauri B Brokerage declined to comment, then winked.' }); }
+        drift = (TIP.dir === 'up' ? 1 : -1) * Math.LN2 * 300 / TIP.dur;   // 2x (or 0.5x) over the window, tick by tick
+      }
+    }
     var kick = 0; if (x.push) { kick = x.push * .12; x.push -= kick; if (Math.abs(x.push) < 1e-4) x.push = 0; }   // a headline's follow-through
     f *= 1 + drift + kick + gauss() * x.v * (wild ? Math.min(14, 3 + x.wild / 50) : .3);   // a crash: up to ~45x the calm walk
     x.o = (x.o || 0) * .85 + gauss() * x.v * (wild ? Math.min(7, 2 + x.wild / 120) : 1);

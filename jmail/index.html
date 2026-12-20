@@ -134,7 +134,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
@@ -213,6 +213,8 @@ function seed() {
         '<p><b>Positioning.</b> Neutral equities; overweight quality and dividend growers; modest extension of duration; overweight gold; underweight the US dollar. Volatility around tariff deadlines is an opportunity to add, not to chase.</p>' +
         '<p>Sincerely,<br>Paul Morris<br>Chief Investment Officer, Kauri B Brokerage</p>' +
         '<p class="legal">Past performance is not a reliable indicator of future results. Investment products are not insured, are not a deposit and may lose value. This material is for information only and is not a recommendation to buy or sell any security, or any cat.</p>' },
+    { old: 1, from: 'Max Thorne', addr: 'max@thornefamilyoffice.ky', col: '#263238', t: ago(7, 23), subj: 'thoughts',
+      body: '<p>jade</p><p>good to see you at the thing. as discussed</p><p>dont touch the rug people. carpet types are talking<br>the bathroom people are boring which is good<br>the tree. no comment</p><p>if you want more you know where to find me. not on the phone</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' },
     { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
         '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="https://copilot.microsoft.com/" target="_blank">Learn about the updates</a>.</p>' +
@@ -376,6 +378,11 @@ function crashMails(t) {
 function schedule(ms, m) { S.due.push({ at: Date.now() + ms, m: m }); save(); }
 function deliver(m) {
   m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
+  if (m.tip && !m.tipOn) {
+    m.tipOn = 1;
+    try { localStorage.setItem('cup_tip', JSON.stringify({ sym: m.tip.sym, dir: m.tip.dir, at: Date.now() + 60000, dur: 30000, ts: Date.now() })); } catch (e) {}
+    schedule(60000 + 30000 + 6000, winkMail(m));
+  }
   if (m.reg && !S.reg) applyReg(m.reg);
   save(); draw(); notify(m);
 }
@@ -383,7 +390,7 @@ function applyReg(r) {
   S.reg = r;
   try {
     localStorage.setItem('cup_reg', JSON.stringify(r));
-    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
+    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
   } catch (e) {}
 }
 setInterval(function () {
@@ -480,7 +487,7 @@ function askReply(low, toName, subj, text, delay, ownLast, tk) {
   var start = Date.now(), th = threadWith(low);
   var re = 'Re: ' + (subj || '').replace(/^(re:\s*|fwd:\s*)+/i, '');
   fetch((window.API_BASE || '') + 'api/mail', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ to: low, toName: toName, name: NAME, subj: subj, text: text, thread: ownLast ? th.slice(0, -1) : th, reg: S.reg, verdict: verdictState() }) })
+    body: JSON.stringify({ to: low, toName: toName, name: NAME, subj: subj, text: text, thread: ownLast ? th.slice(0, -1) : th, reg: S.reg, verdict: verdictState(), insider: { tips: S.f.tips || {}, dirs: tipDirs() } }) })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .catch(function () { return fallback(low, toName, text); })
     .then(function (j) {
@@ -491,14 +498,24 @@ function askReply(low, toName, subj, text, delay, ownLast, tk) {
         try { localStorage.setItem('cup_resub', JSON.stringify({ ts: Date.now() })); } catch (e) {} reply.subj = 'Re: your request: resubmission granted (once)';
         reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup">Open the case materials &#9654;</a>';
       }
+      if (j.tip && !(S.f.tips && S.f.tips[low])) { S.f.tips = S.f.tips || {}; S.f.tips[low] = 1; save(); reply.tip = j.tip; }
       if (low === COMMITTEE && j.registered && !S.reg) { reply.reg = j.registered; reply.body += acceptBlock(j.registered); reply.subj = 'Registration accepted: Team ' + j.registered.team; }
       schedule(Math.max(2500, delay - (Date.now() - start)), reply);
     });
 }
+function tipDirs() {
+  if (!S.f.tipdirs) { S.f.tipdirs = {}; ['PERS', 'KAUR', 'JADE', 'WOOL', 'LOOM', 'TILE', 'DUST', 'ECAT'].forEach(function (k) { S.f.tipdirs[k] = Math.random() < .5 ? 'up' : 'down'; }); save(); }
+  return S.f.tipdirs;
+}
+function winkMail(m) {
+  var thorne = /thorne/.test(m.addr), sub = 'Re: ' + String(m.subj).replace(/^(re:\s*)+/i, '');
+  return { from: m.from, addr: m.addr, col: m.col, tk: tkey(m), subj: sub,
+    body: thorne ? '<p>told you ;)</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' : '<p>😉</p><p>Paul</p><p style="color:#5f6368;font-size:12px">This email and any attachments are confidential and may be privileged. If you are not the intended recipient, you did not see this.</p>' };
+}
 function silent(a) {
   var u = a.split('@')[0];
   return /(^|[-_.])(no-?reply|donotreply)([-_.]|$)/.test(u) || /noreply/.test(u) ||
-    ['tracking', 'investors', 'loyalty', 'hop', 'quotes', 'deals', 'service', 'alerts', 'cio-desk', 'billing', 'refunds', 'winner', 'sale', 'security', 'airpoints', 'digest', 'notifications'].indexOf(u) >= 0;
+    ['tracking', 'investors', 'loyalty', 'hop', 'quotes', 'deals', 'service', 'alerts', 'billing', 'refunds', 'winner', 'sale', 'security', 'airpoints', 'digest', 'notifications'].indexOf(u) >= 0;
 }
 /* what the judges know when she writes to them: pass / fail, and whether a resubmission is already granted */
 var JUDGES = 'judges@sws.auckland.ac.nz';
