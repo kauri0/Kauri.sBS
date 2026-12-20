@@ -488,7 +488,6 @@ const POPS = [
   ['\u{1F50A}', 'Volume Control', 'Birthday volume cannot be lowered at this time.'],
   ['\u{1F5A8}️', 'Printer Error', 'PC LOAD LETTER. Also: happy birthday.'],
   ['⏳', 'Please Wait', 'Windows is counting your candles. This may take several minutes.'],
-  ['\u{1F4C1}', 'Delete Confirmation', 'Are you sure you want to permanently delete "your twenties"?'],
   ['\u{1F3B5}', 'Media Player', 'Now playing: Happy Birthday (Track 1 of &infin;).'],
   ['\u{1F6D1}', 'System Error', 'Fatal exception 0E at BIRTHDAY:0022. Press any key to celebrate.'],
   ['\u{1F9EE}', 'Calculator', 'Jade + 1 = still the best. Error: result too large to display.'],
@@ -810,7 +809,10 @@ function rockLayer(t, k) {
   for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = 21 * v / (1 + 20 * Math.abs(v)); }
   sh.curve = c; s.buffer = b; s.connect(dry); s.connect(sh); sh.connect(wet); dry.connect(out); wet.connect(out); out.connect(master());
   const clean = k === 0 ? 14 : 0, worst = k === 0 ? 40 : 0;                     // first time: 14 s clean, then worse until 40 s
-  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1.2, t + (k ? .05 : 1.5)); out.gain.setValueAtTime(1.2, t + len - .3);   // louder twice (operator 2026-12-21: +25%, then +20%) out.gain.linearRampToValueAtTime(0, t + len);
+  out.gain.setValueAtTime(0, t);
+  if (k) out.gain.linearRampToValueAtTime(1.2, t + .05);
+  else { out.gain.linearRampToValueAtTime(1.44, t + 1.5); out.gain.setValueAtTime(1.44, t + 5); out.gain.linearRampToValueAtTime(1.2, t + 8); }   // song 5: 20% louder for its first few seconds, then settles (operator 2026-12-21)
+  out.gain.setValueAtTime(1.2, t + len - .3);   // louder twice (operator 2026-12-21: +25%, then +20%) out.gain.linearRampToValueAtTime(0, t + len);
   dry.gain.setValueAtTime(k ? .35 : 1, t); wet.gain.setValueAtTime(k ? .6 : 0, t);
   if (!k) { dry.gain.setValueAtTime(1, t + clean); dry.gain.linearRampToValueAtTime(.35, t + worst); wet.gain.setValueAtTime(0, t + clean); wet.gain.linearRampToValueAtTime(.6, t + worst); }
   s.playbackRate.setValueAtTime(ROCK_RATE, t);
