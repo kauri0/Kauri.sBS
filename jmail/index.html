@@ -177,7 +177,7 @@ function seed() {
         '<p style="text-align:center">From <b>THE RUG SHOP LTD (AUCKLAND)</b></p><p style="text-align:center;font-size:20px"><b>Delivered</b><br>' + (function () { var d = new Date(now - DAY); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); })() + '<br>11:41</p>' +
         '<p style="text-align:center">Left in a safe place: <b>under the doormat</b></p>' + cta('Track your parcel', '', '#e4002b') + '<p style="text-align:center"><a href="#" onclick="return false">Report loss or damage</a></p>',
         'How was your delivery today? <a href="#" onclick="return false">We\'d love your feedback</a>') },
-    { from: 'Jmail Accounts', addr: 'no-reply@login.jmail.com', col: '#1a73e8', t: ago(1, 9), subj: 'Verify your identity',
+    { old: 1, from: 'Jmail Accounts', addr: 'no-reply@login.jmail.com', col: '#1a73e8', t: ago(1, 9), subj: 'Verify your identity',
       body: card(['background:#4b5563;color:#fff', '<b style="font:700 26px Arial">jmail</b>'], '<h3>Verify your identity</h3><p>Please enter this code to verify your identity and complete your sign-in to Jmail.</p>' +
         '<p style="text-align:center;margin:20px 0"><b>Verification code</b><br><span style="font:bold 40px Arial;letter-spacing:.05em">' + code + '</span><br>(This code is valid for 10 minutes)</p>' +
         '<p style="font-size:13px;color:#5f6368">Jmail will never email you and ask you to disclose or verify your password, credit card, or banking account number.</p>') },
@@ -186,7 +186,7 @@ function seed() {
         '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
         '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
         '<p>To proceed, kindly reply with your full name, home address, phone number and a copy of your passport. A small processing fee of USD $340 will be required for the Certificate of Inheritance.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
-    { from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
+    { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
         '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="#" onclick="return false">Learn about the updates</a>.</p>' +
         '<p>To keep your existing Copilot history, open the updated experience and sign in by December 31, 2026. Your chats, images, and other <a href="#" onclick="return false">eligible content</a> you\'ve created with Copilot will move with you to the updated experience.</p>' +
@@ -194,29 +194,29 @@ function seed() {
         'Did you find this email helpful? <a href="#" onclick="return false">Yes</a> <a href="#" onclick="return false">No</a><br><br>Microsoft Corporation, One Microsoft Way, Redmond, WA 98052') },
     { from: 'Wool Futures Trust', addr: 'investors@woolfutures.example', col: '#7a5a40', t: ago(2, 16), subj: 'Q4 investor update: the sheep are confident',
       body: '<p>Dear Unitholder,</p><p>The sheep remain confident.</p><p>Management is less confident.</p><p>Distribution for the quarter: one (1) pair of socks per unit, posted separately.</p>' },
-    { from: 'Brilliance by Michael Hill', addr: 'loyalty@emails.michaelhill.co.nz', col: '#7b2c5f', t: ago(3, 19), subj: 'Jade, your headstart to holiday gifting is here',
+    { old: 1, from: 'Brilliance by Michael Hill', addr: 'loyalty@emails.michaelhill.co.nz', col: '#7b2c5f', t: ago(3, 19), subj: 'Jade, your headstart to holiday gifting is here',
       body: card(['background:#fff;border-bottom:1px solid #eee', '<span style="font:400 30px Georgia;letter-spacing:.12em">BRILLIANCE</span><br><span style="font-size:11px;letter-spacing:.25em">BY MICHAEL HILL</span>'],
         '<p style="text-align:center;background:#222;color:#fff;padding:10px;letter-spacing:.05em">MEMBER EARLY ACCESS</p><h2 style="text-align:center;font-weight:400;font-family:Georgia">The gift of brilliance</h2>' +
         '<p style="text-align:center">As a Brilliance member, you get first access to our holiday collection. Pounamu, pearls and the pieces everyone will ask about.</p>' + cta('Shop early access', '', '#222')) },
-    { from: 'LinkedIn', addr: 'security-noreply@linkedin.com', col: '#0a66c2', t: ago(3, 18), subj: 'An extra layer of security is coming to your account', tag: 'Updates',
+    { old: 1, from: 'LinkedIn', addr: 'security-noreply@linkedin.com', col: '#0a66c2', t: ago(3, 18), subj: 'An extra layer of security is coming to your account', tag: 'Updates',
       body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
         '<h2>Two-factor authentication is coming to your account</h2><p>Jade,</p><p>We\'re rolling out SMS-based two-factor authentication (2FA) to LinkedIn accounts in phases, and yours is coming up. Starting <b>Jan 2, 2027</b>, you\'ll be automatically enrolled using your phone number <b>+********0561</b>.</p>' +
         '<p><b>Why LinkedIn is doing this</b><br>With 2FA enabled, your account gains an extra layer of security, blocking up to <a href="#" onclick="return false">99.9%</a> unauthorized access attempts.</p>' +
         '<p><b>How it works</b><br>Once enabled, you\'ll enter a verification code sent to this number whenever you sign in from a new device, browser, or incognito window. <a href="#" onclick="return false">Learn more</a></p>') },
-    { from: 'Talent | Northbridge Trust', addr: 'talent@northbridgetrust.com', col: '#0b3d2e', t: ago(3, 12), subj: 'The end of year is in sight, our hiring is not slowing down. Open to new opportunities?',
+    { old: 1, from: 'Talent | Northbridge Trust', addr: 'talent@northbridgetrust.com', col: '#0b3d2e', t: ago(3, 12), subj: 'The end of year is in sight, our hiring is not slowing down. Open to new opportunities?',
       body: card(['background:linear-gradient(120deg,#0b3d2e,#14532d 70%,#1f2937);color:#fff;padding:40px', '<b style="letter-spacing:.2em">&#9875; NORTHBRIDGE TRUST</b>'],
         '<p>Hi Jade,</p><p>As the year draws to a close, it\'s a great opportunity to reflect on the connections, experiences and opportunities that have shaped 2026, while also looking ahead to what\'s next.</p>' +
         '<p>At Northbridge Trust, we are proud to say we are continuing to grow and with that comes new opportunities across our global teams. We have opportunities across all of our major hubs in APAC including:</p>' +
         '<p style="color:#0f766e;font-weight:bold">&#9875; Auckland<br>&#9875; Sydney<br>&#9875; Singapore<br>&#9875; plus more</p><p>Explore our latest roles below and take the next step when the time feels right.</p>' + cta('View open roles', '', '#0b3d2e')) },
-    { from: 'Lime', addr: 'no-reply@li.me', col: '#00b140', t: ago(4, 18), subj: 'Your Lime receipt', tag: 'Updates',
+    { old: 1, from: 'Lime', addr: 'no-reply@li.me', col: '#00b140', t: ago(4, 18), subj: 'Your Lime receipt', tag: 'Updates',
       body: card(['background:#00de00;color:#fff', '<b style="font:900 28px Arial">lime</b>'], '<p>Thanks for riding with Lime, Jade!</p><table><tr><td>Ride</td><td>Ponsonby Rd to K Rd</td></tr><tr><td>Duration</td><td>11 min</td></tr><tr><td>Unlock</td><td>$1.00</td></tr><tr><td>Ride time</td><td>$4.95</td></tr><tr class="total"><td>Total</td><td>$5.95</td></tr></table>') },
-    { from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: ago(4, 9), subj: 'Your 2026 Wrapped is here',
+    { old: 1, from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: ago(4, 9), subj: 'Your 2026 Wrapped is here',
       body: card(['background:#121212;color:#1db954', '<b style="font:800 24px Arial">Spotify</b>'], '<h2>Your 2026 Wrapped is here.</h2><p>You listened to <b>Dial-up Modem Sounds</b> 412 times.</p><p>You are in the top 0.01% of modem listeners worldwide.</p>' + cta('See your Wrapped', '', '#1db954')) },
-    { from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(5, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
+    { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', '', '#0067ac')) }
   ];
-  var s = { v: 2, seq: 0, mails: [], due: [], f: {}, reg: null };
-  m.forEach(function (x) { x.id = ++s.seq; x.read = false; s.mails.push(x); });
+  var s = { v: 3, seq: 0, mails: [], due: [], f: {}, reg: null };
+  m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   return s;
 }
 /* story mail that arrives while she works: after Task 1, after Task 2 (case.html writes localStorage "cup_prog"), and in the trading round */
@@ -240,7 +240,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 2) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 3) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
