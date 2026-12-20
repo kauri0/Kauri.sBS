@@ -237,6 +237,7 @@
   <div class="mt-b"><a href="./" target="jmail">Open</a><button id="mtdis">Dismiss</button></div>
 </div>
 
+<script src="kyc.js"></script>
 <script src="leaderboard.js"></script>
 <script src="news.js"></script>
 <script src="stocks.js"></script>
@@ -786,6 +787,7 @@ $('send').onclick = function () {
   snd.click();
   if (defaulted) { say('ACCOUNT IN DEFAULT. ORDERS REJECTED.'); return; }
   if (rugging) return;
+  if (!KYC.done()) { KYC.run(function () { $('send').onclick(); }); return; }   /* account opening before the first order (kyc.js) */
   var m = num($('margin').value), L = lev(), free = equity() - usedMargin();
   if (m <= 0) { say('ENTER A MARGIN AMOUNT'); return; }
   if (m > free + .005) { popup('INSUFFICIENT MARGIN', 'FREE MARGIN: <b>' + money(Math.max(0, free)) + '</b><br>THIS ORDER NEEDS: <b>' + money(m) + '</b><br>REDUCE THE MARGIN OR CLOSE A POSITION.', 'warn'); return; }

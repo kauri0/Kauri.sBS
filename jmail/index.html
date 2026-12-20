@@ -130,7 +130,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
@@ -374,7 +374,7 @@ function applyReg(r) {
   S.reg = r;
   try {
     localStorage.setItem('cup_reg', JSON.stringify(r));
-    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
+    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
   } catch (e) {}
 }
 setInterval(function () {
