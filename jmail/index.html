@@ -237,6 +237,10 @@ function seed() {
         '<p>Hi Jade,</p><p>As the year draws to a close, it\'s a great opportunity to reflect on the connections, experiences and opportunities that have shaped 2026, while also looking ahead to what\'s next.</p>' +
         '<p>At Northbridge Trust, we are proud to say we are continuing to grow and with that comes new opportunities across our global teams. Your background in execution trading caught our eye, and we have opportunities across our major hubs including:</p>' +
         '<p style="color:#0f766e;font-weight:bold">&#9875; London<br>&#9875; Dublin<br>&#9875; Auckland<br>&#9875; Singapore<br>&#9875; plus more</p><p>Explore our latest roles below and take the next step when the time feels right.</p>' + cta('View open roles', '', '#0b3d2e')) },
+    { old: 1, from: 'NZ Police Infringement Bureau', addr: 'infringements@police.govt.nz', col: '#0b2b5c', t: ago(2, 10), subj: 'Infringement notice 2026-0419-77: speed camera offence', tag: 'LEGAL',
+      body: card(['background:#0b2b5c;color:#fff', '<b style="font:800 20px Arial;letter-spacing:.06em">NEW ZEALAND POLICE</b><br><span style="font-size:12px">Ngā Pirihimana o Aotearoa &middot; Infringement Bureau</span>'], '<p>Kia ora Jade,</p><p>A vehicle registered to you was photographed exceeding the speed limit.</p><table><tr><td>Notice number</td><td>2026-0419-77</td></tr><tr><td>Registration</td><td>ZAP-412</td></tr><tr><td>Vehicle type</td><td>Electric cat (Good Cat)</td></tr><tr><td>Location</td><td>Awhitu Road, Waiuku</td></tr><tr><td>Date and time</td><td>18/12/2026, 2:04 am</td></tr><tr><td>Speed limit</td><td>50 km/h</td></tr><tr><td>Recorded speed</td><td>74 km/h</td></tr><tr><td>Driver</td><td>Not visible. The camera recorded &quot;a pair of glowing eyes&quot;.</td></tr><tr class="total"><td>Infringement fee</td><td>$80.00</td></tr></table><p>Pay within 28 days, or nominate the driver if it was not you. If the vehicle was not under anyone\'s control at the time, tick box 4 ("it does that").</p>' + cta('Pay or nominate a driver', '', '#0b2b5c')) },
+    { old: 1, from: 'MintMotor NZ', addr: 'offers@mintmotor.co.nz', col: '#2e8b57', t: ago(3, 9), subj: 'Switch to electric with the Good Cat ⚡ Free Wallbox this December',
+      body: card(['background:#bfe6d0;color:#0b3d2e', '<b style="font:800 22px Arial;letter-spacing:.14em">MINTMOTOR</b>'], '<img src="assets/goodcat-ad.jpg" alt="" style="display:block;width:100%;border-radius:8px;margin-bottom:14px" onerror="this.remove()"><h2>Switch to electric with the Good Cat.</h2><p>Zero emissions. No petrol. Charges in the sun.</p><p>Hi Jade, this December every Good Cat comes with a <b>complimentary portable charger</b> and a <b>Wallbox home charger</b>, installed free.</p>' + cta('Book a test drive', '', '#2e8b57') + '<p style="font-size:11px;color:#777">Terms and conditions apply. Range varies with mood. MintMotor NZ is not affiliated with any competition.</p>') },
     { old: 1, from: 'Lime', addr: 'no-reply@li.me', col: '#00b140', t: ago(4, 18), subj: 'Your Lime receipt', tag: 'Updates',
       body: card(['background:#00de00;color:#fff', '<b style="font:900 28px Arial">lime</b>'], '<p>Thanks for riding with Lime, Jade!</p><table><tr><td>Ride</td><td>Awhitu to K Rd</td></tr><tr><td>Distance</td><td>71.4 km</td></tr><tr><td>Duration</td><td>3 h 52 min</td></tr><tr><td>Unlock</td><td>$1.00</td></tr><tr><td>Ride time</td><td>$139.20</td></tr><tr class="total"><td>Total</td><td>$140.20</td></tr></table>') },
     { from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: today(12, 2), subj: 'Your 2026 Wrapped is here',
@@ -244,7 +248,7 @@ function seed() {
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', 'https://at.govt.nz/bus-train-ferry/at-hop-card/', '#0067ac')) }
   ];
-  var s = { v: 6, seq: 0, mails: [], due: [], f: {}, reg: null,
+  var s = { v: 7, seq: 0, mails: [], due: [], f: {}, reg: null,
     drafts: [{ id: 1, to: 'selection@gbunderwaterhockey.org.uk', subj: 'Re: Selection: GB Senior Women', body: 'Hi,\n\nThanks so much for thinking of me! I should mention that I have never played underwater hockey, and I am not', t: ago(3, 22) }], dseq: 1 };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   SPAM(ago).forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; x.spam = 1; x.noreply = 1; s.mails.push(x); });
@@ -298,7 +302,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 6) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 7) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -526,7 +530,7 @@ function winkMail(m) {
 function silent(a) {
   var u = a.split('@')[0];
   return /(^|[-_.])(no-?reply|donotreply)([-_.]|$)/.test(u) || /noreply/.test(u) ||
-    ['tracking', 'investors', 'loyalty', 'hop', 'quotes', 'deals', 'service', 'alerts', 'billing', 'refunds', 'winner', 'sale', 'security', 'airpoints', 'digest', 'notifications'].indexOf(u) >= 0;
+    ['tracking', 'investors', 'loyalty', 'hop', 'quotes', 'deals', 'service', 'alerts', 'billing', 'refunds', 'winner', 'sale', 'security', 'airpoints', 'digest', 'notifications', 'offers', 'infringements'].indexOf(u) >= 0;
 }
 /* what the judges know when she writes to them: pass / fail, and whether a resubmission is already granted */
 var JUDGES = 'judges@sws.auckland.ac.nz';
