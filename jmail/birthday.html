@@ -722,7 +722,7 @@ function pianoBus(t, lvl, pass) {
   const base = [1, 1, 1, 1, .95, .9][L], k = [0, 0, 0, 0, 7, 18][L] + x * 7;   // same loudness throughout (operator 2026-12-21: no dip when his singing comes in); crunch halved
   g.gain.value = base; g.connect(master());
   if (lvl >= 4) for (let b = 0; b < 24; b++) {
-    const tb = t + b * BEAT, v = lvl === 4 ? (pass === 0 ? base - .5 * Math.min(1, b / 6) : base - .5) : base;   // song 5: the piano steps back for the rock
+    const tb = t + b * BEAT, v = lvl === 4 ? .38 : base;   // song 5: the piano steps right back from the first beat, so the rock leads (operator 2026-12-21)
     g.gain.setValueAtTime(v * .65, tb); g.gain.linearRampToValueAtTime(v, tb + BEAT * .7);
   }
   if (!k) return g;
@@ -810,7 +810,7 @@ function rockLayer(t, k) {
   for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = 21 * v / (1 + 20 * Math.abs(v)); }
   sh.curve = c; s.buffer = b; s.connect(dry); s.connect(sh); sh.connect(wet); dry.connect(out); wet.connect(out); out.connect(master());
   const clean = k === 0 ? 14 : 0, worst = k === 0 ? 40 : 0;                     // first time: 14 s clean, then worse until 40 s
-  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + (k ? .05 : 1.5)); out.gain.setValueAtTime(1, t + len - .3);   // 25% louder (operator 2026-12-21) out.gain.linearRampToValueAtTime(0, t + len);
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1.2, t + (k ? .05 : 1.5)); out.gain.setValueAtTime(1.2, t + len - .3);   // louder twice (operator 2026-12-21: +25%, then +20%) out.gain.linearRampToValueAtTime(0, t + len);
   dry.gain.setValueAtTime(k ? .35 : 1, t); wet.gain.setValueAtTime(k ? .6 : 0, t);
   if (!k) { dry.gain.setValueAtTime(1, t + clean); dry.gain.linearRampToValueAtTime(.35, t + worst); wet.gain.setValueAtTime(0, t + clean); wet.gain.linearRampToValueAtTime(.6, t + worst); }
   s.playbackRate.setValueAtTime(ROCK_RATE, t);
