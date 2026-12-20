@@ -113,6 +113,8 @@
   /* later stages: everything faster */
   body.s2 h1 .l { animation-duration: .8s; } body.s3 h1 .l { animation-duration: .32s; }
   body.s2 .frame { animation-duration: 1.1s; } body.s3 .frame { animation-duration: .35s; }
+  body.s1 .sub { animation: sway 3.2s ease-in-out infinite alternate; } body.s2 .sub { animation-duration: 1.4s; } body.s3 .sub { animation-duration: .5s; }
+  @keyframes sway { from { transform: rotate(-1.2deg) translateX(-4px); } to { transform: rotate(1.2deg) translateX(4px); } }
   body.s3 .chip { animation-duration: .45s; } body.s3 .pill b { animation-duration: .2s; }
 
   /* 1990s furniture */
@@ -160,7 +162,7 @@
     <div>
       <div class="pill"><b></b> LIVE: a very important day</div>
       <h1 id="h1"><span class="wob">Happy</span><span class="wob">Birthday,</span><span class="grad">Jade!</span></h1>
-      <p class="sub">I made you a little something, but you'll have to work for it. Have a good look around. When you're ready, press the button.</p>
+      <p class="sub">I made you a little something, but you'll have to work for it. Have a good look around! When you're ready, press the button.</p>
       <div class="enters" id="enters">
         <button class="enter" data-t="2">Enter
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -220,12 +222,20 @@ document.querySelectorAll('h1 .wob').forEach(el => {
    Banners in px/s, hue in degrees/s, timers in ms (0 = off), vol = the music's master volume. */
 const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95, 320], trail: [.35, .75, 1, 1.4], emo: [0, .1, .22, .45],
   balloon: [4500, 1300, 650, 300], pop: [0, 8000, 3800, 1400], popMax: [0, 2, 4, 7], glitch: [0, 2600, 1400, 700], quake: [0, 0, 7000, 2800],
-  count: [0, 350, 110, 45], vol: [.5, .72, .9, 1], tilt: [-1.5, -4, -8, -11], tiltRate: [.06, .25, .5, 1] };
+  count: [0, 350, 110, 45], vol: [.5, .72, .9, 1], tilt: [0, 0, -4, -10], tiltRate: [0, 0, .12, .5] };   // level until the recording, then it starts to tip
 let stage = 0;
+/* Zalgo level (operator 2026-12-21: not before song 5): 1 in song 5, 3 in song 6, then one more every time song 6 comes round */
+let zl = 0;
+const PILL = ['a very important day', 'it is starting', 'things are escalating', 'we have lost control'];
+const SUB = document.querySelector('.sub').textContent;
+function pill() { document.querySelector('.pill').innerHTML = '<b></b> LIVE: ' + zalgo(PILL[stage], zl ? Math.min(6, zl) : 0); }
+function setZ(z) {
+  if (z <= zl) return; zl = z; banners(Math.min(8, zl)); pill();
+  if (zl >= 3) document.querySelector('.sub').textContent = zalgo(SUB, Math.min(6, zl - 2));
+}
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
-  document.querySelector('.pill').innerHTML = '<b></b> LIVE: ' + zalgo(['a very important day', 'it is starting', 'things are escalating', 'we have lost control'][k], k === 3 ? 2 : 0);
-  if (k >= 2) banners(k === 2 ? 1 : 4);
+  pill();
   const a = AC; if (MASTER && a) MASTER.gain.setTargetAtTime(ST.vol[k], a.currentTime, 1.2);
   burst(innerWidth * .25, innerHeight * .6, 40 * k); burst(innerWidth * .75, innerHeight * .6, 40 * k);
 }
@@ -250,7 +260,7 @@ addEventListener('resize', widths); if (document.fonts) document.fonts.ready.the
 /* glitch and earthquake: off at first, then more and more often */
 every('glitch', () => { const h = $('h1'); h.classList.remove('glitch'); void h.offsetWidth; h.classList.add('glitch'); });
 /* at the last stage, letters of the heading corrupt for a moment */
-every('glitch', () => { if (stage < 3) return;
+every('glitch', () => { if (zl < 1) return;
   const ls = document.querySelectorAll('h1 .l');
   for (let i = 0; i < 3; i++) { const l = pick([...ls]), was = l.dataset.c || (l.dataset.c = l.textContent); l.textContent = zalgo(was, 5); setTimeout(() => { l.textContent = was; }, 450); }
 });
@@ -339,12 +349,22 @@ const POPS = [
   ['\u{1F408}', 'Electric Cat Authority', 'Your electric cat wishes you a happy birthday. It is at 12% charge.'],
   ['\u{1F9F6}', 'Unknown Sender', 'Something is coming for you. It is soft. It is rectangular. Say nothing.'],
   ['\u{1F4C8}', 'Market Update', 'JADE HOLDINGS +22% on birthday rumours. Analysts: "she deserves it".'],
-  ['✉️', 'You have mail', 'You have 1 new message from someone who thinks you are the best.']
+  ['✉️', 'You have mail', 'You have 1 new message from someone who thinks you are the best.'],
+  ['\u{1F50A}', 'Volume Control', 'Birthday volume cannot be lowered at this time.'],
+  ['\u{1F5A8}️', 'Printer Error', 'PC LOAD LETTER. Also: happy birthday.'],
+  ['⏳', 'Please Wait', 'Windows is counting your candles. This may take several minutes.'],
+  ['\u{1F4C1}', 'Delete Confirmation', 'Are you sure you want to permanently delete "your twenties"?'],
+  ['\u{1F3B5}', 'Media Player', 'Now playing: Happy Birthday (Track 1 of &infin;).'],
+  ['\u{1F6D1}', 'System Error', 'Fatal exception 0E at BIRTHDAY:0022. Press any key to celebrate.'],
+  ['\u{1F9EE}', 'Calculator', 'Jade + 1 = still the best. Error: result too large to display.'],
+  ['\u{1F381}', 'New Hardware Found', 'Windows has found: 1 x PRESENT. It is soft. It is rectangular. Do not install yet.']
 ];
 let popN = 0;
 function pop98() {
   if (document.querySelectorAll('.pop98').length >= ST.popMax[stage] || $('dial').classList.contains('on')) return;
-  const [ico, t, m] = POPS[popN++ % POPS.length], p = document.createElement('div'); p.className = 'pop98';
+  const z = zl ? Math.min(10, zl + Math.floor(popN / POPS.length)) : 0;       // each time round the list, a little more broken
+  let [ico, t, m] = POPS[popN++ % POPS.length], p = document.createElement('div'); p.className = 'pop98';
+  if (z) { t = zalgo(t, Math.max(1, z - 1)); m = zalgo(m.replace(/&infin;/g, '\u221E'), z); }
   p.style.left = rnd(2, Math.max(3, 100 - 290 / innerWidth * 100 - 2)) + 'vw'; p.style.top = rnd(10, 62) + 'vh';
   p.innerHTML = '<div class="tb"><span>' + t + '</span><i>&times;</i></div><div class="bd"><span>' + ico + '</span><div>' + m + '</div></div><div class="bt"><button>OK</button></div>';
   const close = () => { burst(p.offsetLeft + 140, p.offsetTop + 50, 40); p.remove(); };
@@ -572,7 +592,7 @@ function play(n, t0) {
     const ft = outOfTune(t0); setTimeout(() => play(n, ft), Math.max(0, (ft - a.currentTime - 2.5) * 1000)); return;
   }
   const nt = Math.max(PIECES[idx](t0), t0 + 1);
-  setTimeout(() => setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]), Math.max(0, (t0 - a.currentTime) * 1000));
+  setTimeout(() => { setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
   setTimeout(() => play(n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));     // build the next song 2.5 s early
 }
 /* a browser that blocks sound until a tap or key starts the music on the first one */
