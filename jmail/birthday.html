@@ -231,7 +231,7 @@ const SUB = document.querySelector('.sub').textContent;
 function pill() { document.querySelector('.pill').innerHTML = '<b></b> LIVE: ' + zalgo(PILL[stage], zl ? Math.min(6, zl) : 0); }
 function setZ(z) {
   if (z <= zl) return; zl = z; banners(Math.min(8, zl)); pill();
-  if (zl >= 3) document.querySelector('.sub').textContent = zalgo(SUB, Math.min(6, zl - 2));
+  if (zl >= 3) document.querySelector('.sub').textContent = [...SUB].map(c => c !== ' ' && Math.random() < .12 ? zalgo(c, 1) : c).join('');   // just a touch
 }
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
