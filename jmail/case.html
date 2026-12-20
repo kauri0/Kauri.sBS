@@ -78,10 +78,22 @@
   <div class="prog" id="prog"></div>
   <h1 id="title">Pemberton Cup: Case Materials</h1>
   <p class="prog">Team: <b id="team">Unnamed Team</b></p>
+  <section id="intro">
+    <h2>Welcome to the 1st Annual Pemberton Cup</h2>
+    <p>Thank you for entering. The Cup runs in three stages.</p>
+    <table>
+      <tr><th>Stage</th><th>What happens</th></tr>
+      <tr><td><b>1. The written case</b></td><td>Four tasks on the New Zealand Electric Cat Authority:<br>Task 1. Barriers to electric cat adoption in the South Island<br>Task 2. What to do with the Authority's NZ$4.2M reserve<br>Task 3. Choosing investments for part of the reserve<br>Task 4. A recommendation memo to the board</td></tr>
+      <tr><td><b>2. Initial judging</b></td><td>The judging panel (Dr. R. Pemberton, Prof. M. Thistlewood, Mr. B. Kettle) reviews every written round and replies to each team by email.</td></tr>
+      <tr><td><b>3. The final round</b></td><td>The top teams are entered into the final round, where they execute their ideas in the market.</td></tr>
+    </table>
+    <p class="hint">Late entries have a shorter time window to complete the case.</p>
+    <p><button id="begin">Begin the case &raquo;</button></p>
+  </section>
   <hr>
 
   <!-- 1 -->
-  <section class="step on">
+  <section class="step">
     <h2>Section 1: Background. Electric Cat Adoption Rates in New Zealand</h2>
     <p>Since 1995, New Zealand households have been able to adopt an <b>electric cat</b>: a leopard, lion or (in Otago) a very large tabby, fitted with roof-mounted solar panels and approved for road use. Electric cats produce no emissions, need no petrol, and can climb.</p>
     <p>Adoption has grown fast in the North Island but has stalled in the south, where winter sun is weak and the cats get sleepy by 3 pm.</p>
@@ -205,7 +217,7 @@ We recommend </textarea>
 
 <div id="boot"></div>
 <div id="cop"><div class="tb"><span id="copt">Company Profile</span><i id="copx">&times;</i></div><div class="bd" id="copb"></div><div class="ok"><button id="copok">OK</button></div></div>
-<div id="verdict"><div class="vb"><div class="vt">PEMBERTON CUP &middot; JUDGING PANEL</div><div id="vtext"></div><a id="vmail" href="./" target="jmail">OPEN JMAIL &#9654;</a> <button id="vgo">BACK TO THE CASE</button></div></div>
+<div id="verdict"><div class="vb"><div class="vt">PEMBERTON CUP &middot; JUDGING PANEL</div><div id="vtext"></div></div></div>
 <script src="chat.js"></script>
 
 <script>
@@ -215,10 +227,12 @@ var titles = ['Pemberton Cup: Case Materials', 'Pemberton Cup: Case Materials', 
 try { var t = sessionStorage.getItem('team'); if (t) document.getElementById('team').textContent = t; } catch (e) {}
 
 function show() {
+  document.getElementById('intro').style.display = 'none';
   steps.forEach(function (s, k) { s.classList.toggle('on', k === i); });
   document.body.className = 's' + (i + 1);
   document.getElementById('prog').textContent = progText[i];
   document.getElementById('title').textContent = titles[i];
+  document.querySelector('.nav').style.display = '';
   document.getElementById('back').style.display = i > 0 && i < 2 ? '' : 'none';
   document.getElementById('next').style.display = i < N - 1 ? '' : 'none';
   if (i === 1) setTimeout(function () { document.getElementById('clippy').style.display = 'block'; }, 1200);
@@ -260,10 +274,9 @@ function sendToJudges() {
   sentTs = Date.now();
   try { localStorage.removeItem('cup_verdict'); localStorage.setItem('cup_sub', JSON.stringify({ ts: sentTs, team: team, captain: sessionStorage.getItem('captain') || 'Jade', answers: answers() })); } catch (e) {}
   if (window.Hamish) Hamish.memoSent();
-  tx.textContent = 'Thanks for your submission.\n\nThe judges are reviewing all entries and will get back to you shortly.';
+  tx.textContent = 'Thanks for your submission.\n\nThe judges are reviewing all entries and will get back to you shortly.\n\nYou may close this tab.';
   v.style.display = 'grid';
 }
-document.getElementById('vgo').onclick = function () { document.getElementById('verdict').style.display = 'none'; };
 addEventListener('storage', function (e) {
   if (e.key !== 'cup_verdict' || !e.newValue) return;
   var r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
@@ -282,7 +295,9 @@ function goRevise() {
 }
 addEventListener('hashchange', function () { goLive() || goRevise(); });
 document.getElementById('back').onclick = function () { if (i > 0) { i--; show(); } };
-if (!goLive() && !goRevise()) show();
+/* a fresh visit opens on the landing page; Begin opens Section 1 */
+document.getElementById('begin').onclick = function () { i = 0; show(); };
+if (!goLive() && !goRevise()) { document.querySelector('.nav').style.display = 'none'; document.getElementById('prog').textContent = 'Overview'; document.getElementById('title').textContent = 'Pemberton Cup: Case Materials'; }
 
 /* sidebar ticker */
 var syms = ['PERS', 'KAUR', 'JADE', 'WOOL', 'LOOM', 'TILE', 'DUST'], rows = '';
