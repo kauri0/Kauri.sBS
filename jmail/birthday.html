@@ -122,10 +122,6 @@
   .pop98 .bd span { font-size: 26px; line-height: 1; }
   .pop98 .bt { text-align: center; padding: 0 0 9px; } .pop98 button { font: 12px Tahoma; border: 2px outset #fff; background: #c0c0c0; padding: 2px 18px; cursor: pointer; }
 
-  .nowplay { position: fixed; right: 14px; bottom: 54px; z-index: 40; width: 190px; background: #c0c0c0; border: 2px outset #fff; box-shadow: 3px 3px 0 #000; font: 12px Tahoma, Arial, sans-serif; animation: fade .4s; }
-  .nowplay .tb { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold; padding: 3px 5px; display: flex; justify-content: space-between; align-items: center; }
-  .nowplay .tb i { font-style: normal; background: #c0c0c0; color: #000; border: 2px outset #fff; width: 16px; height: 14px; line-height: 10px; text-align: center; cursor: pointer; }
-  .nowplay iframe { display: block; width: 182px; height: 324px; border: 0; margin: 2px; }
   /* dial-up overlay */
   #dial { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: #05030b; }
   #dial.on { display: grid; animation: fade .4s; }
@@ -304,14 +300,42 @@ function pop98() {
 }
 setTimeout(pop98, 3500); setInterval(pop98, 8000);
 
-/* after 30 s: a little "now playing" window with the YouTube Short (operator 2026-12-20). YouTube's own player, so the
-   video stays visible as YouTube requires; it autoplays with sound if she has clicked the page, otherwise it shows play. */
+/* after 30 s: an out-of-tune Happy Birthday, audio only (operator 2026-12-20), synthesised here: the tune is public domain,
+   the YouTube recording he pointed at is not ours to copy. Two players drift further out of tune each line, one comes in an
+   octave wrong, the tempo wobbles, and the last note lands a semitone flat. Browsers only allow sound after a click, so if
+   she has not clicked yet it starts on her next click. */
+function outOfTune() {
+  const a = ac(); if (!a) return; if (a.state === "suspended") a.resume();
+  const N = { G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784 };
+  const song = [['G4', .75], ['G4', .25], ['A4', 1], ['G4', 1], ['C5', 1], ['B4', 2],
+                ['G4', .75], ['G4', .25], ['A4', 1], ['G4', 1], ['D5', 1], ['C5', 2],
+                ['G4', .75], ['G4', .25], ['G5', 1], ['E5', 1], ['C5', 1], ['B4', 1], ['A4', 2],
+                ['F5', .75], ['F5', .25], ['E5', 1], ['C5', 1], ['D5', 1], ['C5', 3]];
+  const out = a.createGain(); out.gain.value = .5; out.connect(a.destination);
+  let t = a.currentTime + .15, line = 0;
+  song.forEach(function (n, i) {
+    if (i === 6 || i === 12 || i === 19) line++;
+    const beat = .42 * (1 + (Math.random() - .5) * .25 + line * .04);           // the tempo wobbles and drags
+    const dur = n[1] * beat;
+    [0, 1].forEach(function (who) {
+      let f = N[n[0]] * Math.pow(2, ((Math.random() - .5) * (20 + line * 45)) / 1200);   // worse every line
+      if (who === 1 && line === 2 && i === 14) f /= 2;                                   // the wrong octave
+      if (i === song.length - 1) f *= who ? Math.pow(2, -1 / 12) : 1;                    // ends a semitone flat
+      const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+      o.type = who ? 'sawtooth' : 'triangle'; lp.type = 'lowpass'; lp.frequency.value = who ? 1800 : 3000;
+      const start = t + (who ? (Math.random() * .09) : 0);                               // never quite together
+      o.frequency.setValueAtTime(f, start);
+      if (who) { const vib = a.createOscillator(), vg = a.createGain(); vib.frequency.value = 5.5; vg.gain.value = f * .012; vib.connect(vg); vg.connect(o.frequency); vib.start(start); vib.stop(start + dur + .05); }
+      g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(who ? .07 : .09, start + .03); g.gain.setValueAtTime(who ? .06 : .07, start + dur * .7); g.gain.linearRampToValueAtTime(0, start + dur);
+      o.connect(lp); lp.connect(g); g.connect(out); o.start(start); o.stop(start + dur + .05);
+    });
+    t += dur;
+  });
+}
 setTimeout(function () {
-  var w = document.createElement('div'); w.className = 'nowplay';
-  w.innerHTML = '<div class="tb"><span>&#127925; now_playing.exe</span><i title="Close">&times;</i></div>' +
-    '<iframe src="https://www.youtube.com/embed/BYZ5xTU-Q-0?autoplay=1&playsinline=1&loop=1&playlist=BYZ5xTU-Q-0&rel=0" title="now playing" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-  w.querySelector('i').onclick = function () { w.remove(); };
-  document.body.appendChild(w);
+  const go = function () { outOfTune(); removeEventListener('pointerdown', later); };
+  const later = function () { setTimeout(go, 200); };
+  const a = ac(); if (a && a.state === 'running') go(); else addEventListener('pointerdown', later, { once: true });
 }, 30000);
 
 /* the Enter button cannot be pressed (operator 2026-12-20): with a mouse it jumps away whenever the pointer comes near;
