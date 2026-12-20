@@ -201,9 +201,15 @@ const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math
 const fine = matchMedia('(pointer: fine)').matches;
 
 /* marquees */
-$('mq').innerHTML = '<span>Happy Birthday Jade</span><em>&#10022;</em>'.repeat(24);
-$('mq2').innerHTML = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably',
-  'happy birthday', 'a gift awaits', 'do not trust hamish', 'jade &gt; everyone'].map(s => '<span>' + s + '</span><em>&#9733;</em>').join('').repeat(6);
+/* Zalgo (operator 2026-12-21): n random combining marks stacked on every letter */
+const zalgo = (s, n) => n ? [...s].map(c => c === ' ' ? c : c + Array.from({ length: Math.ceil(n * (.4 + Math.random())) }, () => String.fromCharCode(0x300 + Math.floor(Math.random() * 0x70))).join('')).join('') : s;
+const MQ2 = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably', 'happy birthday', 'a gift awaits', 'do not trust hamish', 'jade > everyone'];
+function banners(n) {   // n = how much Zalgo
+  $('mq').innerHTML = Array.from({ length: 24 }, () => '<span>' + zalgo('Happy Birthday Jade', n) + '</span><em>&#10022;</em>').join('');
+  $('mq2').innerHTML = Array.from({ length: 6 }, () => MQ2.map(s => '<span>' + zalgo(s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
+  try { if (mqW) widths(); } catch (e) {}   // not yet defined on the first call
+}
+banners(0);
 
 /* wobbling letters */
 document.querySelectorAll('h1 .wob').forEach(el => {
@@ -218,7 +224,8 @@ const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95,
 let stage = 0;
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
-  document.querySelector('.pill').innerHTML = '<b></b> LIVE: ' + ['a very important day', 'it is starting', 'things are escalating', 'we have lost control'][k];
+  document.querySelector('.pill').innerHTML = '<b></b> LIVE: ' + zalgo(['a very important day', 'it is starting', 'things are escalating', 'we have lost control'][k], k === 3 ? 2 : 0);
+  if (k >= 2) banners(k === 2 ? 1 : 4);
   const a = AC; if (MASTER && a) MASTER.gain.setTargetAtTime(ST.vol[k], a.currentTime, 1.2);
   burst(innerWidth * .25, innerHeight * .6, 40 * k); burst(innerWidth * .75, innerHeight * .6, 40 * k);
 }
@@ -242,6 +249,11 @@ addEventListener('resize', widths); if (document.fonts) document.fonts.ready.the
 
 /* glitch and earthquake: off at first, then more and more often */
 every('glitch', () => { const h = $('h1'); h.classList.remove('glitch'); void h.offsetWidth; h.classList.add('glitch'); });
+/* at the last stage, letters of the heading corrupt for a moment */
+every('glitch', () => { if (stage < 3) return;
+  const ls = document.querySelectorAll('h1 .l');
+  for (let i = 0; i < 3; i++) { const l = pick([...ls]), was = l.dataset.c || (l.dataset.c = l.textContent); l.textContent = zalgo(was, 5); setTimeout(() => { l.textContent = was; }, 450); }
+});
 every('quake', () => { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 520); });
 
 /* visitor counter: you are visitor 1, until the second song; then it climbs, then it runs away */
@@ -446,7 +458,7 @@ function orchestra(t0) {
 /* the music (operator 2026-12-21). All songs play on one audio clock and overlap a little, so there is never a quiet bit:
    1. the synth (sweet, then out of tune), 2. the orchestra that falls apart, 3. his recording assets/birthday.mp3,
    4. the recording again with a very bad recorder playing We Wish You a Merry Christmas over it;
-   then 2 and 4 alternate for ever. Each new song turns the page up one stage. ?orch starts at the orchestra. */
+   then 4 again, then 4 with the AI songs layered on top, for ever. Each new song turns the page up one stage. ?orch starts at the orchestra. */
 let MASTER = null, BUF = null, LOADING = true;
 function master() {
   const a = ac(); if (!a) return null;
@@ -497,7 +509,7 @@ function recorder(t0, until) {
     s.connect(bp); bp.connect(bg); bg.connect(out);
     [o, o2, l, s].forEach(n => { n.start(t); n.stop(t + d + .05); });
   }
-  let t = t0 + .4, pass = 0;
+  let t = t0 + 1.9, pass = 0;                                                          // 1.5 s late, so it lines up with the singing
   while (t < until - 1.5) {
     const bad = Math.min(1, .4 + pass * .3);
     for (const [m0, b] of tune) {
@@ -516,12 +528,19 @@ const PIECES = [
   t => outOfTune(t),
   t => orchestra(t),
   t => recording(t),
-  t => { const len = BUF ? BUF.len : 30; recorder(t, t + len); return BUF ? recording(t) : t + len; }
+  t => { const len = BUF ? BUF.len : 30; recorder(t, t + len); return BUF ? recording(t) : t + len; },
+  t => { const end = PIECES[3](t); aiLayer(t, end, 0); return end; }       // all three at once: recording, recorder and the AI songs
 ];
-const ORDER = [0, 1, 2, 3], LOOP = [1, 3];
+/* the AI songs back to back (orchestra, synth, orchestra...) under the recording and the recorder, built one at a time */
+function aiLayer(t, until, k) {
+  const a = ac(); if (!a || t > until - 2) return;
+  const nt = Math.max((k % 2 ? outOfTune : orchestra)(t), t + 1);
+  setTimeout(() => aiLayer(nt, until, k + 1), Math.max(0, (nt - a.currentTime - 2.5) * 1000));
+}
+const ORDER = [0, 1, 2, 3, 3], LOOP = [4];       // then the recording with the recorder twice, then all three for ever
 function play(n, t0) {
   const a = ac(), idx = n < ORDER.length ? ORDER[n] : LOOP[(n - ORDER.length) % LOOP.length];
-  if (idx >= 2 && !BUF && LOADING) {                                                    // the recording is still loading: the synth fills in
+  if (idx >= 2 && !BUF && LOADING && (play.fills = (play.fills || 0) + 1) <= 3) {   // up to 3 fills, then go on without it                                                    // the recording is still loading: the synth fills in
     const ft = outOfTune(t0); setTimeout(() => play(n, ft), Math.max(0, (ft - a.currentTime - 2.5) * 1000)); return;
   }
   const nt = Math.max(PIECES[idx](t0), t0 + 1);
