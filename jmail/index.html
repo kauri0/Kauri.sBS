@@ -237,8 +237,18 @@ var AFTER = {
   1: [{ from: 'LinkedIn', addr: 'notifications-noreply@linkedin.com', col: '#0a66c2', subj: 'Dr. Reginald Pemberton endorsed you for Leverage',
         body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
           '<p>Dr. Reginald Pemberton endorsed you for: <b>Leverage</b>, <b>Conviction</b>, <b>Electric Cats</b>.</p><p>You and Reginald have 0 connections in common. He has viewed your profile 41 times this week.</p>' + cta('Endorse Reginald back', '', '#0a66c2')) },
-      { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', subj: '99% OFF Bloomberg Terminal (it is a photo of a Bloomberg Terminal)',
-        body: '<p><b>Professional Trading Terminal (Photo)</b>: $0.49. Free shipping.</p><p>"It was a photo of a terminal. As described. Execution was slow." 4.1 stars.</p>' }],
+      { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', subj: '99% Off - All Scuba Diving Gear Photos',
+        /* photos: Wikimedia Commons (credits in the email footer), saved in assets/scuba-1..4.jpg */
+        body: card(['background:#fb7701;color:#fff', '<b style="font:900 30px Arial;letter-spacing:.04em">TEMU</b><br><span style="font-size:13px">Shop like a billionaire</span>'],
+          '<h2 style="text-align:center;color:#fb7701">99% Off - All Scuba Diving Gear Photos</h2><p style="text-align:center">Photos of Scuba Diving Gear are reduced down to <b>$1 per photo</b>.</p>' +
+          '<table style="width:100%;border-collapse:separate;border-spacing:10px"><tr>' +
+          [['scuba-1.jpg', 'Swim Fins (Photo)'], ['scuba-2.jpg', 'Scuba Tank (Photo)'], ['scuba-3.jpg', 'Dive Computer (Photo)'], ['scuba-4.jpg', 'Vintage Mask &amp; Snorkel (Photo)']].map(function (p, i) {
+            return (i === 2 ? '</tr><tr>' : '') + '<td style="width:50%;vertical-align:top;text-align:center;border:1px solid #eee;border-radius:8px;padding:8px;font-family:Arial">' +
+              '<img src="assets/' + p[0] + '" alt="' + p[1] + '" style="width:100%;height:150px;object-fit:cover;border-radius:6px"><div style="margin-top:6px">' + p[1] + '</div>' +
+              '<div><s style="color:#999">$99.00</s> <b style="color:#fb7701;font-size:18px">$1.00</b></div></td>';
+          }).join('') + '</tr></table>' +
+          '<p style="text-align:center;font-size:13px">"It was a photo of fins. As described. Did not fit my feet." 4.1 stars</p>' + cta('Shop photos now', '', '#fb7701'),
+          'You are receiving this email because you once looked at a snorkel. <a href="#" onclick="return false">Unsubscribe</a><br>Photos via Wikimedia Commons: Alexander Z. (CC BY-SA 3.0), Vyacheslav Argenberg (CC BY 4.0), Thomei08 (public domain), Helmardine (CC BY-SA 4.0).') }],
   live: [{ from: 'The Rug Shop', addr: 'bookings@therugshop.co.nz', col: '#8a3b1d', subj: 'Your appointment is confirmed (party of 2)',
         body: '<p>Kia ora Jade,</p><p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.<br>The Rug Shop, Auckland</p>' }]
 };
