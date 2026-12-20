@@ -51,11 +51,11 @@
   <div class="card" id="pay">
     <h1>Outstanding balance</h1>
     <div class="meta">Payee: <b>Kauri</b> &middot; Ref: PEMBERTON-CUP &middot; Due: <b>31 February 2027</b></div>
-    <div class="due">$22,12,1998 GBP</div>
+    <div class="due"><span class="amt"></span></div>
     <p>Choose a payment option:</p>
 
-    <button class="opt" data-no="Card declined. Your bank laughed, then hung up."><span class="ic">&#128179;</span><span><b>Pay in full</b><small>$22,12,1998 GBP, today</small></span></button>
-    <button class="opt" data-no="Declined. That is the same as paying in full."><span class="ic">&#128197;</span><span><b>Pay in instalments</b><small>1 payment of $22,12,1998 GBP a month, for 1 month</small></span></button>
+    <button class="opt" data-no="Card declined. Your bank laughed, then hung up."><span class="ic">&#128179;</span><span><b>Pay in full</b><small><span class="amt"></span>, today</small></span></button>
+    <button class="opt" data-no="Declined. That is the same as paying in full."><span class="ic">&#128197;</span><span><b>Pay in instalments</b><small>1 payment of <span class="amt"></span> a month, for 1 month</small></span></button>
     <button class="opt" data-no="Not accepted. The cats are no longer relevant."><span class="ic">&#128006;</span><span><b>Pay in electric leopards</b><small>One leopard, lightly used, 40% charged</small></span></button>
     <button class="opt" data-no="Not accepted. Dr. Pemberton already has a lot of soil."><span class="ic">&#129716;</span><span><b>Pay in soil</b><small>Loamy clay, 400 kg</small></span></button>
     <button class="opt" data-no="Not accepted. The Rugpullers are still at large."><span class="ic">&#128110;</span><span><b>Report the Rugpullers</b><small>Your debt is forgiven if they are caught</small></span></button>
@@ -67,7 +67,7 @@
 
   <div class="card" id="gift">
     <p class="good">PAYMENT ACCEPTED!</p>
-    <p style="text-align:center">Kauri waives the full $22,12,1998 GBP. You got rugpulled, so now you get a rug.<br><b>Happy birthday, Jade.</b> Your gift is in this image:</p>
+    <p style="text-align:center">Kauri waives the full <span class="amt"></span>. You got rugpulled, so now you get a rug.<br><b>Happy birthday, Jade.</b> Your gift is in this image:</p>
     <div class="rugs" id="rugs">
       <!-- Drop rug-1.jpg ... rug-4.jpg into assets/. Add more slides by copying one block. -->
       <div class="slide r1"><div class="ph"><div>AI image: Persian rug #1<br>in Jade's living room<br><code>assets/rug-1.jpg</code></div></div><img src="assets/rug-1.jpg" alt="Rug option 1" onerror="this.remove()"></div>
@@ -87,6 +87,13 @@
 </div>
 
 <script>
+/* the amount owed: trading loss plus the broker's fees, as in the broker's email (jmail.html) */
+(function () {
+  var t = null; try { t = JSON.parse(localStorage.getItem('cup_trade') || 'null'); } catch (e) {}
+  var total = Math.abs((t && t.loss) || 996000) + 106901;
+  var txt = '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  [].forEach.call(document.querySelectorAll('.amt'), function (e) { e.textContent = txt; });
+})();
 var msg = document.getElementById('msg');
 [].forEach.call(document.querySelectorAll('.opt'), function (b) {
   b.onclick = function () {
