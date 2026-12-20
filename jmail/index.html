@@ -276,7 +276,9 @@ var AFTER = {
   0: [{ from: 'NZ Electric Cat Authority', addr: 'noreply@nzeca.govt.nz', col: '#1a73e8', tag: 'Updates', subj: 'Your electric cat is fully charged',
         body: '<p>Your electric cat (registration ZAP-412) is at 100%.</p><p>It has also eaten the charging cable. A replacement cable has been dispatched. Please do not stand near the cat when it arrives.</p>' },
       { from: 'Moggy Insurance Direct', addr: 'quotes@moggyinsure.co.nz', col: '#188038', subj: 'Is your electric cat covered?',
-        body: card(['background:#188038;color:#fff', '<b style="font:800 22px Arial">MOGGY INSURANCE</b>'], '<h2>Is your electric cat covered?</h2><p>Comprehensive cover from $9 a month.</p><p>Excludes: shelves, vases, sleep mode below 8&deg;C, sheep, firmware updates.</p>' + cta('Get a quote', '', '#188038')) }],
+        body: card(['background:#188038;color:#fff', '<b style="font:800 22px Arial">MOGGY INSURANCE</b>'], '<h2>Is your electric cat covered?</h2><p>Comprehensive cover from $9 a month.</p><p>Excludes: shelves, vases, sleep mode below 8&deg;C, sheep, firmware updates.</p>' + cta('Get a quote', '', '#188038')) },
+      { from: 'Neighbourly', addr: 'digest@neighbourly.co.nz', col: '#e37400', subj: 'Lost: cat, may be warm to the touch (Awhitu)',
+    body: '<p><b>Neighbourly</b> &middot; Daily digest for your area</p><p><b>Lost: cat, may be warm to the touch</b><br>Last seen near the Awhitu boat ramp at 2am, humming. Answers to "Sparky". Do not approach if it is charging. Reward: one (1) rug.</p><p><b>Free to a good home:</b> 41 metres of charging cable, slightly chewed.</p>' }],
   1: [{ from: 'LinkedIn', addr: 'notifications-noreply@linkedin.com', col: '#0a66c2', subj: 'Dr. Reginald Pemberton endorsed you for Leverage',
         body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
           '<p>Dr. Reginald Pemberton endorsed you for: <b>Leverage</b>, <b>Conviction</b>, <b>Electric Cats</b>.</p><p>You and Reginald have 0 connections in common. He has viewed your profile 41 times this week.</p>' + cta('Endorse Reginald back', 'https://www.linkedin.com/', '#0a66c2')) },
@@ -312,9 +314,7 @@ var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is a business case com
 /* two bits of junk that arrive early, after the birthday email */
 var EARLY = [
   { from: 'Air New Zealand', addr: 'airpoints@info.airnz.co.nz', col: '#000', tag: 'Updates', subj: 'Jade, your Airpoints Dollars are about to expire',
-    body: '<p style="background:#000;color:#fff;padding:12px 16px;font:bold 20px Arial">AIR NEW ZEALAND &middot; Airpoints</p><p>Kia ora Jade,</p><p>You have <b>4.12 Airpoints Dollars</b> expiring on 31 December 2026.</p><p>That\'s enough for most of a muffin on your next domestic flight. Don\'t let them fly away.</p>' + '<p style="text-align:center;margin:22px 0"><a class="em-btn" style="background:#000" href="https://www.airnewzealand.co.nz/airpoints" target="_blank">Use my Airpoints Dollars</a></p>' },
-  { from: 'Neighbourly', addr: 'digest@neighbourly.co.nz', col: '#e37400', subj: 'Lost: cat, may be warm to the touch (Awhitu)',
-    body: '<p><b>Neighbourly</b> &middot; Daily digest for your area</p><p><b>Lost: cat, may be warm to the touch</b><br>Last seen near the Awhitu boat ramp at 2am, humming. Answers to "Sparky". Do not approach if it is charging. Reward: one (1) rug.</p><p><b>Free to a good home:</b> 41 metres of charging cable, slightly chewed.</p>' }
+    body: '<p style="background:#000;color:#fff;padding:12px 16px;font:bold 20px Arial">AIR NEW ZEALAND &middot; Airpoints</p><p>Kia ora Jade,</p><p>You have <b>4.12 Airpoints Dollars</b> expiring on 31 December 2026.</p><p>That\'s enough for most of a muffin on your next domestic flight. Don\'t let them fly away.</p>' + '<p style="text-align:center;margin:22px 0"><a class="em-btn" style="background:#000" href="https://www.airnewzealand.co.nz/airpoints" target="_blank">Use my Airpoints Dollars</a></p>' }
 ];
 function priyaMail() {
   return { from: 'Priya Nair', addr: PRIYA, col: '#00897b', subj: 'did you get the pemberton cup email??',
