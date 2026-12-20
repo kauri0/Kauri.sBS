@@ -300,10 +300,8 @@ function pop98() {
 }
 setTimeout(pop98, 3500); setInterval(pop98, 8000);
 
-/* after 30 s: an out-of-tune Happy Birthday, audio only (operator 2026-12-20), synthesised here: the tune is public domain,
-   the YouTube recording he pointed at is not ours to copy. Two players drift further out of tune each line, one comes in an
-   octave wrong, the tempo wobbles, and the last note lands a semitone flat. Browsers only allow sound after a click, so if
-   she has not clicked yet it starts on her next click. */
+/* song 1 of 3: an out-of-tune Happy Birthday, synthesised here (the tune is public domain). Two players drift further out of
+   tune each line, one comes in an octave wrong, the tempo wobbles, and the last note lands a semitone flat. */
 function outOfTune() {
   const a = ac(); if (!a) return; if (a.state === "suspended") a.resume();
   const N = { G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784 };
@@ -333,21 +331,103 @@ function outOfTune() {
   });
   return t - a.currentTime;                                                          // seconds until it ends
 }
-/* the songs start at once (operator 2026-12-20): first the synthesised outOfTune(), then his own recording,
-   assets/birthday.mp3. A browser that blocks sound until a tap or key plays them from the first one. */
+
+/* song 3 of 3 (operator 2026-12-20): an orchestra that starts as a genuine, nice Happy Birthday and falls apart line by line
+   into complete chaos: strings, violins, flute, horns, cello, timpani, cymbals, a hall reverb; horns in the wrong key, glissandos,
+   wrong octaves, a collapsing cluster, a crash, one sad tuba. Returns the seconds until it ends. */
+function orchestra() {
+  const a = ac(); if (!a) return 0; if (a.state === 'suspended') a.resume();
+  const R = Math.random, hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+  const comp = a.createDynamicsCompressor(); comp.connect(a.destination);
+  const dry = a.createGain(); dry.gain.value = .8; dry.connect(comp);
+  const rev = a.createConvolver(), wet = a.createGain(); wet.gain.value = .45; rev.connect(wet); wet.connect(comp);
+  const ir = a.createBuffer(2, a.sampleRate * 2.6, a.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let k = 0; k < d.length; k++) d[k] = (R() * 2 - 1) * Math.pow(1 - k / d.length, 3); }
+  rev.buffer = ir;
+  const bus = a.createGain(); bus.gain.value = .9; bus.connect(dry); bus.connect(rev);
+  const nb = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), nd = nb.getChannelData(0);
+  for (let k = 0; k < nd.length; k++) nd[k] = R() * 2 - 1;
+  /* one voice: o = {t, f, d, type, vol, lp, n (unison), det (cents spread), off (cents), vib, glide (end Hz), att, rel} */
+  function v(o) {
+    const att = o.att || .04, rel = o.rel || .12, d = Math.max(o.d, att + .02);
+    const g = a.createGain(), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lp || 2200;
+    g.gain.setValueAtTime(0, o.t); g.gain.linearRampToValueAtTime(o.vol, o.t + att); g.gain.setValueAtTime(o.vol, o.t + d); g.gain.linearRampToValueAtTime(0, o.t + d + rel);
+    lp.connect(g); g.connect(bus);
+    const n = o.n || 1;
+    for (let k = 0; k < n; k++) {
+      const os = a.createOscillator(); os.type = o.type || 'sawtooth';
+      const cents = (o.off || 0) + (n > 1 ? (k / (n - 1) - .5) * (o.det || 0) : 0), f = o.f * Math.pow(2, cents / 1200);
+      os.frequency.setValueAtTime(f, o.t);
+      if (o.glide) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.glide * Math.pow(2, cents / 1200)), o.t + d + rel);
+      if (o.vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 5 + R(); lg.gain.value = f * o.vib; l.connect(lg); lg.connect(os.frequency); l.start(o.t); l.stop(o.t + d + rel + .05); }
+      os.connect(lp); os.start(o.t); os.stop(o.t + d + rel + .05);
+    }
+  }
+  function timp(t, m, vol) { v({ t: t, f: hz(m) * 1.4, glide: hz(m), d: .05, rel: 1.1, type: 'sine', vol: vol || .35, lp: 400, att: .005 }); noise(t, .08, 300, (vol || .35) * .5, 'lowpass'); }
+  function noise(t, d, cut, vol, kind) {
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = nb; f.type = kind || 'highpass'; f.frequency.value = cut;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t + d + .05);
+  }
+  const crash = function (t, vol) { noise(t, 2.2, 5000, vol || .25); };
+  const mel = [[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2], [67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
+               [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2], [77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
+  const CH = { C: [48, 52, 55, 60], G: [47, 50, 53, 55], F: [45, 48, 53, 57] }, BASS = { C: 36, G: 43, F: 41 };
+  const chord = 'CCCCCGGGGGGCCCCCFFFFFCCGC';
+  let t = a.currentTime + .2, prev = '';
+  timp(t, 43, .2);
+  mel.forEach(function (n, i) {
+    const line = i < 6 ? 0 : i < 12 ? 1 : i < 19 ? 2 : 3, p = i / (mel.length - 1), c = Math.pow(p, 2.2);
+    const beat = .5 * (line < 2 ? 1 : 1 + (R() - .5) * c * 1.3) * (i === mel.length - 1 ? 1.4 : 1);
+    const d = n[1] * beat, ch = chord[i], wobble = function (max) { return (R() - .5) * 2 * (2 + c * max); };
+    let m = n[0]; if (line === 3 && R() < .35) m += R() < .5 ? 12 : -12;               // wrong octaves
+    const gl = line >= 3 && R() < .5 ? hz(m) * Math.pow(2, (R() - .5) * 2) : 0;       // glissandos
+    v({ t: t + R() * c * .25, f: hz(m), d: d * .95, n: 3, det: 12, off: wobble(500), vib: .006 + c * .03, glide: gl, vol: .07, lp: 2600, att: .06 });   // violins
+    if (line >= 1) v({ t: t + R() * c * .3, f: hz(m + 12), d: d * .9, type: 'triangle', off: wobble(700), vib: .004, vol: .05, lp: 5000 });               // flute
+    if (line >= 1) v({ t: t + R() * c * .4, f: hz(m - 12 + (line >= 2 ? 1 : 0)), d: d * .9, n: 2, det: 8, off: wobble(400), vol: line >= 2 ? .06 : .035, lp: 1500, att: .05 });  // horns, then in the wrong key
+    if (ch !== prev || line >= 2) {                                                     // strings and cello
+      CH[ch].forEach(function (cm) { const cl = line >= 3 && R() < .5 ? cm + Math.floor(R() * 5) - 2 : cm;
+        v({ t: t + R() * c * .2, f: hz(cl), d: d + .05, n: 2, det: 10, off: wobble(600), vol: .028, lp: 1400, att: .12, rel: .25 }); });
+      v({ t: t, f: hz(BASS[ch] + (line >= 3 && R() < .4 ? 1 : 0)), d: d, n: 2, det: 6, off: wobble(300), vol: .09, lp: 600, att: .03 });
+    }
+    prev = ch;
+    if (i === 6 || i === 12 || i === 19) timp(t, BASS[ch] + 12 - (i === 19 ? 1 : 0), .3);
+    if (line >= 2 && R() < c * .8) crash(t + R() * d, .12 + c * .15);                 // cymbals at random
+    if (line >= 3 && R() < .6) timp(t + R() * d, 36 + Math.floor(R() * 12), .25);       // timpani at random
+    t += d;
+  });
+  /* the finale: everybody slides into a cluster, crescendo, a timpani roll, a crash, then silence and one sad tuba */
+  const f0 = t;
+  for (let k = 0; k < 14; k++) { const cm = 40 + Math.floor(R() * 40);
+    v({ t: f0 + R() * .4, f: hz(cm), glide: hz(cm) * Math.pow(2, (R() - .7) * 2), d: 2.4, n: 2, det: 30, vol: .03, lp: 2000 + R() * 2000, att: 1.6, rel: .03, vib: .03 }); }
+  for (let k = 0; k < 22; k++) timp(f0 + k * .11, 36, .1 + k * .015);
+  crash(f0 + 2.5, .45); timp(f0 + 2.5, 31, .5);
+  v({ t: f0 + 3.6, f: 98, glide: 62, d: 1.3, type: 'sawtooth', vol: .12, lp: 500, att: .08, rel: .3 });   // the tuba
+  return f0 + 5.4 - a.currentTime;
+}
+/* the songs start at once and loop (operator 2026-12-20): 1. the out-of-tune synth, 2. his own recording assets/birthday.mp3,
+   3. the orchestra that falls apart, then again from 1. A browser that blocks sound until a tap or key starts them from the first one. */
 setTimeout(function () {
   const evs = ['pointerdown', 'keydown', 'touchstart'];
   const song = new Audio('assets/birthday.mp3'); song.preload = 'auto';
   let done = false;
+  const after = function (secs, fn) { setTimeout(fn, Math.max(0, secs) * 1000 + 900); };
+  const one = function () { after(outOfTune() || 0, two); };
+  let turn = 0, backup = 0;                                   // turn: one orchestra per pass, whichever of ended/backup/error comes first
+  const two = function () {
+    const my = ++turn; song.muted = false; song.currentTime = 0;
+    const next = function () { if (turn === my) { turn++; clearTimeout(backup); setTimeout(three, 900); } };
+    song.onended = next; song.onerror = next;
+    song.play().then(function () { backup = setTimeout(next, ((song.duration || 90) + 3) * 1000); }).catch(next);
+  };
+  const three = function () { after(orchestra() || 0, one); };
   const go = function () {
     if (done) return;
     const a = ac(); if (!a) return;
     if (a.state !== 'running') { a.resume().then(function () { if (a.state === 'running') go(); }).catch(function () {}); return; }
     done = true; evs.forEach(function (e) { removeEventListener(e, go); });
-    /* unlock the recording inside the same gesture (iPhone Safari), then play it when the synth ends */
+    /* unlock the recording inside the same gesture (iPhone Safari) */
     song.muted = true; song.play().then(function () { song.pause(); song.currentTime = 0; song.muted = false; }).catch(function () { song.muted = false; });
-    const secs = outOfTune() || 0;
-    setTimeout(function () { song.muted = false; song.currentTime = 0; song.play().catch(function () {}); }, secs * 1000 + 700);
+    if (/[?&]orch/.test(location.search)) three(); else one();   /* ?orch: start with the orchestra (to preview it) */
   };
   evs.forEach(function (e) { addEventListener(e, go); });
   go();
