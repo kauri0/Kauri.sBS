@@ -19,6 +19,7 @@
   .cmd input { flex: 1; background: transparent; border: 0; color: #fff; outline: none; text-transform: uppercase; }
   .go { background: #0b3a7a; color: #fff; padding: 0 6px; }
   .acct b { color: #fff; } #clock { color: #fff; }
+  #sndb { font: inherit; font-size: 11px; background: #1a1200; color: #ffb000; border: 1px solid #5a4000; padding: 1px 6px; cursor: pointer; }
   #rankb { background: #0b3a7a; color: #fff; padding: 1px 8px; text-decoration: none; font-weight: bold; }
   #rankb.flash { animation: rflash .5s 4; } @keyframes rflash { 50% { background: var(--up); color: #000; } }
 
@@ -168,6 +169,7 @@
   <a id="rankb" href="leaderboard.html" target="_blank" title="Live standings">RANK #-</a>
   <span id="close">CLOSE IN <b id="cd">--:--</b></span>
   <span id="clock"></span>
+  <button id="sndb" title="Sound">SND ON</button>
 </header>
 <div id="banner">MARKET CRASH</div>
 
@@ -597,11 +599,11 @@ $('pos').addEventListener('click', function (e) {
 function closePos(p, status) {
   var pl = upnl(p); p.open = false; p.final = pl; p.exit = p.x.p; p.status = status; cash += pl; realized += pl;
   if (status === 'CLOSED') {
-    var before = myRank(); report();
+    var before = myRank(); report(); (pl >= 0 ? snd.closeWin : snd.closeLoss)();
     var rs = Board.rows(), me = rs.filter(function (r) { return r.me; })[0];
     say('CLOSED ' + p.x.s + ' @ ' + px(p.exit) + '. REALIZED ' + sign(pl) + '. RANK #' + me.rank + ', ' + Board.money(rs[0].score - me.score) + ' BEHIND #1.');
     if (me.rank < before) {
-      $('rankb').classList.remove('flash'); void $('rankb').offsetWidth; $('rankb').classList.add('flash');
+      $('rankb').classList.remove('flash'); void $('rankb').offsetWidth; $('rankb').classList.add('flash'); setTimeout(snd.rank, 500);
       addNews('PEMBERTON CUP: ' + team + ' MOVES TO #' + me.rank + '; ' + Board.money(rs[0].score - me.score) + ' BEHIND ' + rs[0].name.toUpperCase(), 'hot', null, true);
     }
   }
@@ -640,6 +642,7 @@ function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function stamp(ms) { var d = new Date(ms || Date.now()); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function pushWire(it) {
   it.id = ++wid; it.t = it.t || Date.now(); wire.unshift(it);
+  if (!rugging && (it.cls === 'hot' || openPos().some(function (p) { return p.x.s === it.sym; })) && snd) snd.news();
   wire.sort(function (a, b) { return b.t - a.t; }); if (wire.length > 150) wire.pop();
   renderNews();
 }
@@ -780,6 +783,7 @@ $('dno').onclick = function () { $('disc').style.display = 'none'; say('ORDER CA
 $('dgo').onclick = function () { $('disc').style.display = 'none'; placeOrder(); };
 
 $('send').onclick = function () {
+  snd.click();
   if (defaulted) { say('ACCOUNT IN DEFAULT. ORDERS REJECTED.'); return; }
   if (rugging) return;
   var m = num($('margin').value), L = lev(), free = equity() - usedMargin();
@@ -802,7 +806,7 @@ function placeOrder() {
     if (lp > 0) { entry = lp; x.p = lp; rec(x); msg = 'LIMIT FILLED @ ' + px(lp) + ' (THE MARKET CAME TO YOU)'; }
   }
   var p = { id: nextId++, x: x, side: side, lev: L, margin: m, notional: m * L, entry: entry, open: true, status: 'OPEN', loser: nextId === 2 };
-  positions.push(p); say(msg); beep();
+  positions.push(p); say(msg); setTimeout(snd.fill, 120);
   if (p.id === 1) hamishFirst(p);
   if (p.id === 5) try { if (!sessionStorage.getItem('hamish_five_' + T0)) { sessionStorage.setItem('hamish_five_' + T0, 1);
     var rx = S[Math.floor(Math.random() * S.length)]; setTimeout(function () { if (window.Hamish && Hamish.fiveTrades && !rugging && !defaulted) Hamish.fiveTrades(rx.s, rx.n); }, 4000); } } catch (e) {}
@@ -917,6 +921,7 @@ function crashBanner(p, from) {
 }
 
 function popup(title, body, kind) {
+  if (snd) snd.warn();
   if (kind) [].forEach.call(document.querySelectorAll('.pop.' + kind), function (o) { o.remove(); });   // one of a kind at a time
   var d = document.createElement('div'); d.className = 'pop' + (kind ? ' ' + kind : '');
   d.style.left = Math.max(8, Math.random() * (innerWidth - 320)) + 'px';
@@ -946,16 +951,52 @@ function finish() {
   toast();
 }
 
-/* ---------- sound ---------- */
-var ac = null;
-function beep() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .06; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .12); } catch (e) {} }
+/* ---------- sound ----------
+   A dealing-desk sound kit, all synthesised (no files): a key click when an order is sent, a clean two-note
+   chime when it fills, a soft tick for headlines on her stocks, a rising or falling pair when her open P&L
+   crosses into the green or the red, a confirm chime (profit) or low pair (loss) on close, a two-tone alert
+   for warnings, a rising arpeggio when she moves up the standings, and the siren for the crash.
+   SND ON / OFF in the header (localStorage cup_mute). */
+var ac = null, muted = false; try { muted = localStorage.getItem('cup_mute') === '1'; } catch (e) {}
+function actx() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }
+function tone(f, at, dur, vol, type) {
+  var a = actx(); if (!a || muted) return; var t = a.currentTime + (at || 0), o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .05, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+var snd = {
+  click: function () { var a = actx(); if (!a || muted) return; var b = a.createBuffer(1, a.sampleRate * .025, a.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    var n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = .25; n.buffer = b; n.connect(f); f.connect(g); g.connect(a.destination); n.start(); },
+  fill: function () { tone(1318.5, 0, .25, .05); tone(1975.5, .07, .35, .045); },
+  news: function () { if (Date.now() - (snd.lastNews || 0) < 4000) return; snd.lastNews = Date.now(); tone(2349, 0, .06, .02); },
+  green: function () { tone(659.3, 0, .18, .04); tone(987.8, .1, .28, .04); },
+  red: function () { tone(493.9, 0, .2, .045, 'triangle'); tone(329.6, .12, .32, .045, 'triangle'); },
+  closeWin: function () { tone(1046.5, 0, .2, .045); tone(1318.5, .08, .2, .045); tone(1568, .16, .4, .045); },
+  closeLoss: function () { tone(392, 0, .22, .045, 'triangle'); tone(392, .16, .3, .04, 'triangle'); },
+  warn: function () { if (rugging) return; tone(880, 0, .14, .04, 'square'); tone(660, .17, .18, .04, 'square'); },
+  rank: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, i * .07, .25, .035); }); }
+};
+function beep() { if (muted) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .06; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .12); } catch (e) {} }
 function siren() {
   try {
-    if (!ac) return; var t0 = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; g.gain.value = .05;
+    if (!ac || muted) return; var t0 = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; g.gain.value = .05;
     for (var i = 0; i < 8; i++) { o.frequency.setValueAtTime(420, t0 + i * .7); o.frequency.linearRampToValueAtTime(880, t0 + i * .7 + .35); o.frequency.linearRampToValueAtTime(420, t0 + i * .7 + .7); }
     o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 5.6);
   } catch (e) {}
 }
+
+var pnlSide = 0, pnlT = 0;
+setInterval(function () {
+  var op = openPos(); if (!op.length || rugging || defaulted) { pnlSide = 0; return; }
+  var pl = op.reduce(function (a, p) { return a + upnl(p); }, 0), room = .01 * op.reduce(function (a, p) { return a + p.margin; }, 0);
+  var side = pl > room ? 1 : pl < -room ? -1 : 0;
+  if (side && side !== pnlSide && Date.now() - pnlT > 8000) { (side > 0 ? snd.green : snd.red)(); pnlT = Date.now(); }
+  if (side) pnlSide = side;
+}, 1000);
+$('sndb').onclick = function () { muted = !muted; try { localStorage.setItem('cup_mute', muted ? '1' : '0'); } catch (e) {} this.textContent = muted ? 'SND OFF' : 'SND ON'; if (!muted) snd.fill(); };
+$('sndb').textContent = muted ? 'SND OFF' : 'SND ON';
 
 /* ---------- save every 2 s and on leaving; carry on after a refresh ---------- */
 function r4(v) { return Math.round(v * 1e4) / 1e4; }
