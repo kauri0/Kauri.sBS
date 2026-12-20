@@ -331,16 +331,26 @@ function outOfTune() {
     });
     t += dur;
   });
+  return t - a.currentTime;                                                          // seconds until it ends
 }
-/* the song starts at once (operator 2026-12-20); a browser that blocks sound until a tap or key plays it on the first one */
+/* the songs start at once (operator 2026-12-20): first the synthesised outOfTune(), then his own recording,
+   assets/birthday.mp3. A browser that blocks sound until a tap or key plays them from the first one. */
 setTimeout(function () {
+  const evs = ['pointerdown', 'keydown', 'touchstart'];
+  const song = new Audio('assets/birthday.mp3'); song.preload = 'auto';
   let done = false;
-  const go = function () { if (done) return; done = true; outOfTune(); ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) { removeEventListener(e, later); }); };
-  const later = function () { const a = ac(); if (a && a.state === 'suspended') a.resume(); setTimeout(go, 150); };
-  const a = ac();
-  if (a && a.state === 'running') go();
-  else { ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) { addEventListener(e, later); });
-    if (a) a.resume().then(function () { if (a.state === 'running') go(); }).catch(function () {}); }
+  const go = function () {
+    if (done) return;
+    const a = ac(); if (!a) return;
+    if (a.state !== 'running') { a.resume().then(function () { if (a.state === 'running') go(); }).catch(function () {}); return; }
+    done = true; evs.forEach(function (e) { removeEventListener(e, go); });
+    /* unlock the recording inside the same gesture (iPhone Safari), then play it when the synth ends */
+    song.muted = true; song.play().then(function () { song.pause(); song.currentTime = 0; song.muted = false; }).catch(function () { song.muted = false; });
+    const secs = outOfTune() || 0;
+    setTimeout(function () { song.muted = false; song.currentTime = 0; song.play().catch(function () {}); }, secs * 1000 + 700);
+  };
+  evs.forEach(function (e) { addEventListener(e, go); });
+  go();
 }, 0);
 
 /* the Enter button cannot be pressed (operator 2026-12-20): with a mouse it jumps away whenever the pointer comes near;
