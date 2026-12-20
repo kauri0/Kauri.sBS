@@ -166,7 +166,7 @@ function seed() {
         '<p style="text-align:center">We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don\'t need to do anything. If not, we\'ll help you secure your account.</p>' + cta('Check activity', 'https://myaccount.google.com/notifications') +
         '<p style="text-align:center;font-size:13px;color:#5f6368">You can also see security activity at<br><a href="https://myaccount.google.com/notifications" target="_blank">https://myaccount.google.com/notifications</a></p>',
         'You received this email to let you know about important changes to your Google Account and services.<br>&copy; 2026 Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA') },
-    { from: 'GB Underwater Hockey', addr: 'selection@gbunderwaterhockey.org.uk', col: '#012169', t: today(11, 2), subj: 'Selection: GB Senior Women, 2027 Underwater Hockey World Championships',
+    { from: 'GB Underwater Hockey', addr: 'selection@gbunderwaterhockey.org.uk', col: '#012169', t: ago(1, 19), subj: 'Selection: GB Senior Women, 2027 Underwater Hockey World Championships',
       body: card(['background:#012169;color:#fff', '<b style="font:800 22px Arial;letter-spacing:.08em">GB UNDERWATER HOCKEY</b><br><span style="font-size:12px;letter-spacing:.2em;color:#c8102e">&#9679;</span> <span style="font-size:12px;letter-spacing:.2em">OCTOPUSH &middot; EST. 1954</span>'],
         '<p>Dear Jade,</p><p>Following a recommendation from a member of our scouting network, the GB selection panel would like to invite you to join the <b>GB Senior Women\'s squad</b> for the <b>2027 Underwater Hockey World Championships</b>.</p>' +
         '<p>Our scouts were particularly impressed by your breath-hold, your stick work and your "general composure underwater".</p>' +
@@ -174,6 +174,18 @@ function seed() {
         '<p>Places are limited and are offered in order of confirmation.</p>' + cta('Confirm your place in the squad', RICK, '#c8102e') +
         '<p>Yours in the deep end,<br><b>Graham Pike</b><br>Head of Selection, GB Underwater Hockey</p>',
         'GB Underwater Hockey is a volunteer-run sports body. You are receiving this email because you were nominated. <a href="#" onclick="return false">Unsubscribe</a>') },
+    { from: 'LUXE JEWELRY Official Store', addr: 'service@luxe-jewelry-official88.shop', col: '#b8860b', t: ago(1, 14), subj: 'Good News!! Your order #LJ20261218-7731 is shipped with courier',
+      body: card(['background:#111;color:#d4af37', '<b style="font:700 22px Georgia,serif;letter-spacing:.12em">LUXE JEWELRY</b><br><span style="font-size:12px;color:#ccc">Official Store &middot; 100% Genuine Guarantee &middot; Since 2024</span>'],
+        '<p>Dear Valued Customer,</p><p>Good News! Your order is already shipped and is now with the courier. Thank you for your trust and patient.</p>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:14px">' +
+        '<tr><td style="padding:6px;border-bottom:1px solid #eee">18K Gold Plated Pendant, Real Jade 100% Natural (Glass)</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">x1</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">NZ$4.99</td></tr>' +
+        '<tr><td style="padding:6px;border-bottom:1px solid #eee">Moissanite Diamond Ring 3 Carat, Real Not Fake, Pass Diamond Tester</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">x1</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">NZ$7.49</td></tr>' +
+        '<tr><td style="padding:6px">Free Gift: Mystery Bracelet (Random Colour)</td><td style="padding:6px;text-align:right">x1</td><td style="padding:6px;text-align:right">FREE</td></tr></table>' +
+        '<p><b>Courier:</b> Global Express Logistics (handed over to local partner)<br><b>Tracking number:</b> GEL88412076CN<br><b>Estimated delivery:</b> 15-45 business days, or sooner</p>' +
+        '<p>Note: the parcel may be stopped by customs. If customs contact you, please say it is a gift of low value. Do not open the parcel near magnets.</p>' +
+        '<p>If you are satisfied, please give us 5 star review. If not satisfied, please contact us before review, we will make you satisfied.</p>' +
+        cta('Track my parcel', '', '#b8860b'),
+        'LUXE JEWELRY Official Store. Images for reference only, actual colour, size and material may differ. <a href="#" onclick="return false">Unsubscribe</a>') },
     { from: 'NZ Post', addr: 'tracking@nzpost.co.nz', col: '#e4002b', t: today(9, 1), subj: 'Your parcel has been delivered', tag: 'Updates',
       body: card(['background:#e4002b;color:#fff', '<b style="font:900 24px Arial">NZ Post</b>'], '<p style="text-align:center">Kia ora,</p><h2 style="text-align:center;margin:6px 0">Your parcel has been delivered.</h2>' +
         '<p style="text-align:center">From <b>WHITTAKER\'S CHOCOLATE (PORIRUA)</b></p><p style="text-align:center;font-size:20px"><b>Delivered</b><br>' + (function () { var d = new Date(now); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); })() + '<br>08:52</p>' +
@@ -221,7 +233,7 @@ function seed() {
         '<p style="color:#0f766e;font-weight:bold">&#9875; London<br>&#9875; Dublin<br>&#9875; Auckland<br>&#9875; Singapore<br>&#9875; plus more</p><p>Explore our latest roles below and take the next step when the time feels right.</p>' + cta('View open roles', '', '#0b3d2e')) },
     { old: 1, from: 'Lime', addr: 'no-reply@li.me', col: '#00b140', t: ago(4, 18), subj: 'Your Lime receipt', tag: 'Updates',
       body: card(['background:#00de00;color:#fff', '<b style="font:900 28px Arial">lime</b>'], '<p>Thanks for riding with Lime, Jade!</p><table><tr><td>Ride</td><td>Ponsonby Rd to K Rd</td></tr><tr><td>Duration</td><td>11 min</td></tr><tr><td>Unlock</td><td>$1.00</td></tr><tr><td>Ride time</td><td>$4.95</td></tr><tr class="total"><td>Total</td><td>$5.95</td></tr></table>') },
-    { old: 1, from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: ago(4, 9), subj: 'Your 2026 Wrapped is here',
+    { from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: today(12, 2), subj: 'Your 2026 Wrapped is here',
       body: card(['background:#121212;color:#1db954', '<b style="font:800 24px Arial">Spotify</b>'], '<h2>Your 2026 Wrapped is here.</h2><p>You listened to <b>Dial-up Modem Sounds</b> 412 times.</p><p>You are in the top 0.01% of modem listeners worldwide.</p>' + cta('See your Wrapped', 'https://www.spotify.com/wrapped/', '#1db954')) },
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', 'https://at.govt.nz/bus-train-ferry/at-hop-card/', '#0067ac')) }
