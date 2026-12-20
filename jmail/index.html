@@ -283,7 +283,7 @@ function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (
 save();
 
 /* ---------- scripted mail ---------- */
-var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is an intercollegiate business case competition run by Dr. Reginald Pemberton (Soil and Water Sciences). Teams of up to four will analyse a real-world business case. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
+var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is a business case competition, open to students and professionals, run by Dr. Reginald Pemberton (Soil and Water Sciences). Teams of up to four will analyse a real-world business case. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
   '<p>Prizes: $10,000 (subject to availability) and the Cup. Everyone: experience.</p>';
 function priyaMail() {
   return { from: 'Priya Nair', addr: PRIYA, col: '#00897b', subj: 'Fwd: The 1st Annual Pemberton Cup - registrations open',
@@ -293,7 +293,7 @@ function priyaMail() {
 }
 function inviteMail() {
   return { from: 'Pemberton Cup Committee', addr: COMMITTEE, col: '#188038', subj: 'Invitation: The 1st Annual Pemberton Cup',
-    body: '<p>Dear ' + NAME + ',</p><p>You have been recommended for the 1st Annual Pemberton Cup by a fellow student.</p>' + CUP_DETAILS +
+    body: '<p>Dear ' + NAME + ',</p><p>You have been recommended for the 1st Annual Pemberton Cup by a friend.</p>' + CUP_DETAILS +
       '<p><b>How to sign up:</b> reply to this email with</p><ul><li>your <b>team name</b></li><li>the <b>team captain</b></li><li>the other <b>members</b> (up to four people in total)</li><li><b>why we should consider you and your team</b></li></ul>' +
       '<p>Please note that registrations have formally closed. Dr. Pemberton has agreed to accept your team as a <b>late entry</b>; late entries have a shorter time window to complete the case, so we recommend replying promptly. Rules, schedule and the committee\'s philosophy are on <a href="retro-uni.html" target="_blank">Dr. Pemberton\'s home page</a>.</p>' +
       '<p>Judges prefer conviction.</p><p>The Pemberton Cup Committee<br>Dept. of Soil and Water Sciences, The University of Auckland</p>' };
