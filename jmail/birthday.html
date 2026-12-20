@@ -300,7 +300,7 @@ size(); addEventListener('resize', size);
 const cols = ['#ff4ecd', '#7c5cff', '#2de2e6', '#ffb86b', '#ffffff', '#6dff9a'];
 /* Christmas emoji creep in (operator 2026-12-21: she hates her birthday being mixed up with Christmas), more each stage */
 const XMAS = ['\u{1F384}', '\u{1F385}', '\u{2603}\u{FE0F}', '\u{1F98C}', '\u{1F514}', '\u{1F936}', '\u{2744}\u{FE0F}'];
-const emo = () => Math.random() < ST.xmas[stage] ? pick(XMAS) : emo();
+const emo = () => Math.random() < ST.xmas[stage] ? pick(XMAS) : pick(EMO);
 const EMO = ['\u{1F382}', '\u{1F389}', '✨', '\u{1F388}', '\u{1F4B8}', '\u{1F408}', '\u{1F9F6}', '\u{1F451}', '\u{1F981}', '\u{1F4C8}', '\u{1F37E}', '\u{1F4B0}'];
 function burst(x, y, n = 120) {
   for (let i = 0; i < n; i++) {
