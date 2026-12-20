@@ -32,6 +32,8 @@
   .row.new { animation: arrive 1.2s ease-out; } @keyframes arrive { from { background: #fff7d6; } }
   .row .sn, .row .sb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .sb span { color: #5f6368; font-weight: normal; } .row .dt { text-align: right; font-size: 12px; }
+  .spamnote { border: 1px solid #f9ab00; background: #fef7e0; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; }
+  .row .dr { color: #d93025; font-weight: normal; }
   .empty { padding: 40px; text-align: center; color: #5f6368; }
   .tag.upd { background: #e8eaed; color: #3c4043; font-weight: normal; }
   .em { max-width: 640px; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; margin: 6px 0 10px; }
@@ -93,12 +95,9 @@
   <nav>
     <button class="compose" onclick="compose()">&#9998; Compose</button>
     <a id="nIn" class="on" onclick="view('inbox')"><span>Inbox</span><b id="cnt"></b></a>
-    <a class="dead"><span>Starred</span></a>
-    <a class="dead"><span>Snoozed</span></a>
     <a id="nSent" onclick="view('sent')"><span>Sent</span></a>
-    <a class="dead"><span>Drafts</span><span>1</span></a>
-    <a class="dead"><span>Spam</span><span>3</span></a>
-    <a class="dead"><span>Receipts</span></a>
+    <a id="nDrafts" onclick="view('drafts')"><span>Drafts</span><span id="cntD"></span></a>
+    <a id="nSpam" onclick="view('spam')"><span>Spam</span><span id="cntS"></span></a>
   </nav>
   <div class="main">
     <div id="list">
@@ -111,11 +110,11 @@
 <button class="compose" id="fab" onclick="compose()">&#9998; Compose</button>
 
 <div id="cmp">
-  <div class="hd"><span>New Message</span><span onclick="closeCompose()">&times;</span></div>
+  <div class="hd"><span>New Message</span><span onclick="closeCompose()" title="Save and close">&times;</span></div>
   <input id="cto" placeholder="To" autocomplete="off">
   <input id="csub" placeholder="Subject" autocomplete="off">
   <textarea id="cbody"></textarea>
-  <div class="bar"><button class="btn pri" onclick="sendCompose()">Send</button></div>
+  <div class="bar"><button class="btn pri" onclick="sendCompose()">Send</button><button class="btn" onclick="discardCompose()">Discard</button></div>
 </div>
 <div id="toast"></div>
 
@@ -187,14 +186,15 @@ function seed() {
         '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
         '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
         '<p>To proceed, kindly reply with your full name, home address, phone number and a copy of your passport. A small processing fee of USD $340 will be required for the Certificate of Inheritance.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
-    { from: 'Paul Norris', addr: 'cio-desk@pemberton-brokerage.co', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook',
-      body: '<p><b>Capital Market Outlook</b><br>Chief Investment Office</p><p>Capital Market Outlook from our Chief Investment Office delivers a balanced mix of macroeconomic insights and global market views, with in-depth analysis from the CIO\'s investment strategists and analysts. It offers timely commentary that can help you navigate markets and take advantage of emerging trends across the globe.</p>' +
-        '<p>This week\'s topics are:</p>' +
-        '<p><b>Macro Strategy: Why 1000x?</b> While brokerage policy has always been focused on the goal of client conviction, the specific meaning of conviction has been refined over the years from a general and non-specified, vague concept to the current very specific quantitative definition of a 1000x maximum leverage. We describe the evolution and rationale for the more specific target, and why anything less is, in our view, a form of saving.</p>' +
-        '<p><b>Global Market View: Global R&amp;D: From Looms, to Rugs, to Electric Cats?</b> The recent unfolding tech cold war between the North and South Islands will likely only accelerate the pace of spending on electric cat research as the two parties vie for feline supremacy. The South faces significant technological hurdles, chiefly the cold, while the North needs to rethink and rebalance the role of public and private sector charging cables.</p>' +
-        '<p><b>Thought of the Week: A Woollen Diversifier.</b> Wool\'s recent underperformance versus the NZ dollar has potentially triggered a bullish technical pattern known to analysts as "the sheep". In our view, the market\'s expectation for looser monetary policy has been a tailwind. However, a comprehensive trade deal with the leopards would likely constitute a more significant headwind for the woolly metal.</p>' +
-        '<p>Find out more in this edition of Capital Market Outlook, and feel free to contact us with any questions you have about our market views.</p><p>Sincerely,</p><p>Paul</p>' +
-        '<p class="legal">Pemberton Brokerage Ltd. Investment products: are not insured, are not a deposit, may lose value, will lose value, have lost value.</p>' },
+    { from: 'Paul Norris', addr: 'cio-desk@pemberton-brokerage.co', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook: 2027, fragmentation not collapse',
+      body: '<p><b>Capital Market Outlook</b><br>Chief Investment Office &middot; Week of 14 December 2026</p>' +
+        '<p><b>2027 Outlook: Fragmentation, Not Collapse.</b> Our base case for 2027 is slower but positive global growth of around 2.6%, with the main risks political rather than cyclical. We expect tariff escalation to resume after the mid-year reviews of existing trade deals, and effective US tariff rates to stay near their highest levels since the 1930s. Supply chains are rerouting through Mexico, Vietnam and India rather than coming home, and we prefer the beneficiaries of that rerouting to purely domestic plays.</p>' +
+        '<p><b>Geopolitics: Russia and China, an Uneasy Partnership.</b> Markets price the Russia&ndash;China relationship as a single bloc. We think that is too simple. Friction over Central Asian gas pricing, Arctic shipping lanes and the terms of yuan settlement is growing, and a visible cooling would be a modest positive for European risk assets. We keep a small overweight to gold as a hedge against both escalation and sanction-driven diversification of central bank reserves.</p>' +
+        '<p><b>The Dollar: Peak Exceptionalism?</b> The US dollar remains overvalued on most long-run measures. The Federal Reserve is closer to the end of its easing cycle than the ECB or the RBNZ, so rate differentials are narrowing, while large fiscal deficits and tariff uncertainty weigh on foreign demand for Treasuries. We expect a gradual rather than disorderly decline of 5&ndash;8% on a trade-weighted basis over 2027. For NZD- and GBP-based investors this argues for partially hedging US equity exposure.</p>' +
+        '<p><b>Electric Cats: The Quiet Megatrend.</b> Few investors are positioned for what we believe is the defining consumer theme of the decade. New Zealand electric cat registrations rose 38% year on year, yet South Island adoption has stalled on cold weather, distance between towns and a shortage of qualified vets. In our view that is the opportunity: we would overweight charging infrastructure and veterinary property, and stay cautious on wool, where farmers increasingly cite electric cats as a reason for lost sleep. Leopard-class models remain expensive; tabbies offer better value.</p>' +
+        '<p><b>Positioning.</b> Neutral equities; overweight quality and dividend growers; modest extension of duration; overweight gold; underweight the US dollar. Volatility around tariff deadlines is an opportunity to add, not to chase.</p>' +
+        '<p>Sincerely,<br>Paul Norris<br>Chief Investment Officer, Pemberton Brokerage</p>' +
+        '<p class="legal">Past performance is not a reliable indicator of future results. Investment products are not insured, are not a deposit and may lose value. This material is for information only and is not a recommendation to buy or sell any security, or any cat.</p>' },
     { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
         '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="https://copilot.microsoft.com/" target="_blank">Learn about the updates</a>.</p>' +
@@ -224,10 +224,29 @@ function seed() {
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', 'https://at.govt.nz/bus-train-ferry/at-hop-card/', '#0067ac')) }
   ];
-  var s = { v: 5, seq: 0, mails: [], due: [], f: {}, reg: null };
+  var s = { v: 6, seq: 0, mails: [], due: [], f: {}, reg: null,
+    drafts: [{ id: 1, to: 'selection@gbunderwaterhockey.org.uk', subj: 'Re: Selection: GB Senior Women', body: 'Hi,\n\nThanks so much for thinking of me! I should mention that I have never played underwater hockey, and I am not', t: ago(3, 22) }], dseq: 1 };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
+  SPAM(ago).forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; x.spam = 1; x.noreply = 1; s.mails.push(x); });
   return s;
 }
+/* the Spam folder: everyday junk; links go nowhere */
+var NOLINK = ' href="#" onclick="return false"';
+function SPAM(ago) { return [
+  { from: 'Netflix', addr: 'billing@netflix-accounts-support.info', col: '#e50914', t: ago(0, 3), subj: 'Your account is on hold: update your payment details',
+    body: '<p><b style="color:#e50914;font:900 26px Arial">NETFLIX</b></p><p>Hi Dear Customer,</p><p>We\'re having some trouble with your current billing information. We\'ll try again, but in the meantime you may want to update your payment details.</p><p><a' + NOLINK + ' style="background:#e50914;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:bold">UPDATE ACCOUNT NOW</a></p><p>Your membership will be cancelled within 24 hours.</p><p>-The Netflix Team</p>' },
+  { from: 'Inland Revenue', addr: 'refunds@ird-govt-nz.co', col: '#00467f', t: ago(1, 9), subj: 'Tax refund notification: NZ$412.67 pending', old: 1,
+    body: '<p><b>Inland Revenue | Te Tari Taake</b></p><p>Dear Taxpayer,</p><p>After the last annual calculation of your fiscal activity we have determined that you are eligible to receive a tax refund of <b>NZ$412.67</b>.</p><p>Please submit the tax refund request and allow us 3-5 business days to process it. <a' + NOLINK + '>Click here to claim your refund</a>.</p><p>Note: a refund can be delayed for a variety of reasons, for example submitting invalid records or applying after the deadline.</p>' },
+  { from: 'DHL Express', addr: 'no-reply@dhl-parcel-redelivery.top', col: '#d40511', t: ago(1, 14), subj: 'Your parcel is waiting: customs fee NZ$2.99 unpaid', old: 1,
+    body: '<p style="background:#ffcc00;padding:8px 12px"><b style="color:#d40511;font:italic 900 24px Arial">DHL</b></p><p>Dear Customer,</p><p>Your package <b>#NZ8841-2207</b> could not be delivered because of an unpaid customs duty of <b>NZ$2.99</b>.</p><p>Please pay within 48 hours, otherwise the parcel will be returned to the sender.</p><p><a' + NOLINK + '>Pay and schedule delivery</a></p>' },
+  { from: 'Costco Rewards', addr: 'winner@costco-rewards-club.biz', col: '#005daa', t: ago(2, 5), subj: 'Congratulations! You have been selected', old: 1,
+    body: '<p><b style="color:#e31837;font:900 24px Arial">COSTCO</b> <i>Loyalty Program</i></p><p>Congratulations! You have been chosen to receive a <b>NZ$500 Costco Gift Card</b>.</p><p>Complete our 30-second survey to claim your reward. Only <b>3 gift cards</b> left today!</p><p><a' + NOLINK + '>Start survey &raquo;</a></p>' },
+  { from: 'Ray-Ban Outlet', addr: 'sale@rb-sunglasses-outlet.shop', col: '#222', t: ago(2, 18), subj: 'Ray-Ban 90% OFF: Last Day!!!', old: 1,
+    body: '<p><b>Ray-Ban Official Outlet</b></p><p>Summer Clearance Sale! All sunglasses <b>NZ$19.99</b> today only. Free shipping worldwide.</p><p>Aviator, Wayfarer, Clubmaster &ndash; 100% authentic guarantee.</p><p><a' + NOLINK + '>SHOP NOW</a></p>' },
+  { from: 'Crypto Wallet Security', addr: 'security@metamask-verify-wallet.net', col: '#f6851b', t: ago(3, 4), subj: 'Action required: your wallet will be suspended', old: 1,
+    body: '<p>Dear user,</p><p>Due to new KYC regulations, all wallets must be verified before <b>December 31</b>. Unverified wallets will be suspended and the funds frozen.</p><p>Please verify by entering your 12-word Secret Recovery Phrase.</p><p><a' + NOLINK + '>Verify my wallet</a></p>' }
+]; }
+
 /* story mail that arrives while she works: after Task 1, after Task 2 (case.html writes localStorage "cup_prog"), and in the trading round */
 var AFTER = {
   0: [{ from: 'NZ Electric Cat Authority', addr: 'noreply@nzeca.govt.nz', col: '#1a73e8', tag: 'Updates', subj: 'Your electric cat is fully charged',
@@ -259,7 +278,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 5) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 6) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -435,10 +454,17 @@ function fallback(to, toName, text) {
 
 /* ---------- drawing ---------- */
 var mode = 'inbox', openId = null;
-function unread() { return S.mails.filter(function (m) { return !m.out && !m.read; }).length; }
+function unread() { return S.mails.filter(function (m) { return !m.out && !m.spam && !m.read; }).length; }
 function draw() {
-  var rows = document.getElementById('rows'), list = S.mails.filter(function (m) { return mode === 'sent' ? m.out : !m.out; }).sort(function (a, b) { return b.t - a.t; });
-  rows.innerHTML = list.length ? '' : '<div class="empty">' + (mode === 'sent' ? 'No sent messages.' : 'Your inbox is empty.') + '</div>';
+  S.drafts = S.drafts || [];
+  var rows = document.getElementById('rows'), list = S.mails.filter(function (m) { return mode === 'sent' ? m.out : mode === 'spam' ? m.spam : !m.out && !m.spam; }).sort(function (a, b) { return b.t - a.t; });
+  if (mode === 'drafts') list = [];
+  rows.innerHTML = list.length || (mode === 'drafts' && S.drafts.length) ? '' : '<div class="empty">' + ({ sent: 'No sent messages.', spam: 'Hooray, no spam here!', drafts: 'You don\'t have any saved drafts.' }[mode] || 'Your inbox is empty.') + '</div>';
+  if (mode === 'drafts') S.drafts.slice().sort(function (a, b) { return b.t - a.t; }).forEach(function (d) {
+    var r = document.createElement('div'); r.className = 'row read';
+    r.innerHTML = '<div class="sn"><span class="dr">Draft</span>' + (d.to ? ' ' + esc(d.to) : '') + '</div><div class="sb">' + esc(d.subj || '(no subject)') + ' <span>- ' + esc((d.body || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span></div><div class="dt">' + fmt(d.t) + '</div>';
+    r.onclick = function () { compose(d.id); }; rows.appendChild(r);
+  });
   list.forEach(function (m) {
     var r = document.createElement('div'); r.className = 'row ' + (m.read ? 'read' : 'unread') + (m.fresh ? ' new' : '');
     r.innerHTML = '<div class="sn">' + (m.out ? 'To: ' + esc(m.toName || m.addr) : m.from) + '</div><div class="sb">' + (m.tag ? '<span class="tag' + (m.tag === 'Updates' ? ' upd' : '') + '">' + m.tag + '</span>' : '') + esc(m.subj) +
@@ -448,9 +474,11 @@ function draw() {
   S.mails.forEach(function (m) { delete m.fresh; });
   var u = unread();
   document.getElementById('cnt').textContent = u || '';
+  document.getElementById('cntD').textContent = S.drafts.length || '';
+  document.getElementById('cntS').textContent = S.mails.filter(function (m) { return m.spam && !m.read; }).length || '';
   document.title = 'Inbox' + (u ? ' (' + u + ')' : '') + ' - ' + ME + ' - Jmail'; favicon(u);
 }
-function view(v) { mode = v; closeMail(); document.getElementById('nIn').classList.toggle('on', v === 'inbox'); document.getElementById('nSent').classList.toggle('on', v === 'sent'); draw(); }
+function view(v) { mode = v; closeMail(); [['nIn', 'inbox'], ['nSent', 'sent'], ['nDrafts', 'drafts'], ['nSpam', 'spam']].forEach(function (x) { document.getElementById(x[0]).classList.toggle('on', v === x[1]); }); draw(); }
 function find(id) { for (var i = 0; i < S.mails.length; i++) if (S.mails[i].id === id) return S.mails[i]; }
 function openMail(id) {
   var m = find(id); if (!m) return; openId = id;
@@ -462,9 +490,9 @@ function openMail(id) {
   var who = m.out ? '<b>' + esc(NAME) + '</b> <small>&lt;' + ME + '&gt;</small><br><small>to ' + esc(m.toName || m.addr) + ' &middot; ' + fmt(m.t) + '</small>'
                   : '<b>' + m.from + '</b> <small>&lt;' + m.addr + '&gt;</small><br><small>to me &middot; ' + fmt(m.t) + '</small>';
   document.getElementById('mail').innerHTML = '<h1>' + esc(m.subj) + '</h1><div class="from"><div class="av" style="background:' + m.col + '">' + esc((m.out ? NAME : m.from.replace(/[^A-Za-z]/g, '') || '?').charAt(0)) +
-    '</div><div>' + who + '</div></div><div class="body">' + m.body + '</div>' +
+    '</div><div>' + who + '</div></div>' + (m.spam ? '<div class="spamnote"><b>Why is this message in spam?</b> It is similar to messages that were identified as spam in the past. Links in this message have been disabled.</div>' : '') + '<div class="body">' + m.body + '</div>' +
     (m.out || m.noreply ? '' : '<div class="acts" id="acts"><button class="btn" onclick="replyBox()">&#8617; Reply</button><button class="btn" onclick="compose()">&#10150; Forward</button></div><div id="rb"></div>');
-  document.getElementById('backto').textContent = mode === 'sent' ? 'Sent' : 'Inbox';
+  document.getElementById('backto').textContent = { sent: 'Sent', spam: 'Spam' }[mode] || 'Inbox';
   document.getElementById('list').style.display = 'none'; document.getElementById('reader').style.display = 'block';
   document.querySelector('.main').scrollTop = 0;
 }
@@ -483,15 +511,34 @@ function replyBox() {
   };
 }
 function cancelReply() { document.getElementById('rb').innerHTML = ''; document.getElementById('acts').style.display = ''; }
-function compose() { document.getElementById('cmp').style.display = 'block'; document.getElementById('cto').focus(); }
-function closeCompose() { document.getElementById('cmp').style.display = 'none'; }
+var draftId = null;
+function compose(id) {
+  var d = null; S.drafts = S.drafts || [];
+  if (typeof id === 'number') d = S.drafts.filter(function (x) { return x.id === id; })[0] || null;
+  draftId = d ? d.id : null;
+  if (d) { document.getElementById('cto').value = d.to || ''; document.getElementById('csub').value = d.subj || ''; document.getElementById('cbody').value = d.body || ''; }
+  document.getElementById('cmp').style.display = 'block'; document.getElementById(d ? 'cbody' : 'cto').focus();
+}
+function closeCompose() {
+  var to = document.getElementById('cto').value.trim(), su = document.getElementById('csub').value.trim(), b = document.getElementById('cbody').value;
+  S.drafts = S.drafts || [];
+  if (to || su || b.trim()) {
+    var d = draftId ? S.drafts.filter(function (x) { return x.id === draftId; })[0] : null;
+    if (!d) { S.dseq = (S.dseq || S.drafts.length) + 1; d = { id: S.dseq }; S.drafts.push(d); }
+    d.to = to; d.subj = su; d.body = b; d.t = Date.now(); save(); toast('Draft saved');
+  }
+  clearCompose(); draw();
+}
+function clearCompose() { draftId = null; ['cto', 'csub', 'cbody'].forEach(function (id) { document.getElementById(id).value = ''; }); document.getElementById('cmp').style.display = 'none'; }
+function dropDraft() { if (draftId) { S.drafts = (S.drafts || []).filter(function (x) { return x.id !== draftId; }); save(); } }
+function discardCompose() { var had = !!draftId; dropDraft(); clearCompose(); draw(); toast(had ? 'Draft discarded' : 'Message discarded'); }
 function sendCompose() {
   var to = document.getElementById('cto').value.trim(), su = document.getElementById('csub').value.trim(), b = document.getElementById('cbody').value.trim();
   if (!to) return document.getElementById('cto').focus();
   var addr = (to.match(/<([^>]+)>/) || [])[1] || to;
+  dropDraft();
   send(addr, '', su, b || '(no message)');
-  ['cto', 'csub', 'cbody'].forEach(function (id) { document.getElementById(id).value = ''; });
-  closeCompose(); toast('Message sent');
+  clearCompose(); draw(); toast('Message sent');
 }
 
 /* ---------- arrival: toast, a soft ding, title count ---------- */
