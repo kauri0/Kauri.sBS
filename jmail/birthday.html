@@ -376,7 +376,7 @@ function outOfTune(t0) {
   return lastStart + .6;                                                             // the orchestra comes in under the last note
 }
 
-/* song 3 of 3 (operator 2026-12-20): an orchestra that starts as a genuine, nice Happy Birthday and falls apart line by line
+/* song 2 (operator 2026-12-20, cut 2026-12-21): an orchestra that starts as a genuine, nice Happy Birthday and falls apart line by line, stopping on a crash after the third line
    into complete chaos: strings, violins, flute, horns, cello, timpani, cymbals, a hall reverb; horns in the wrong key, glissandos,
    wrong octaves, a collapsing cluster, a crash, one sad tuba. Returns the seconds until it ends. */
 function orchestra(t0) {
@@ -419,34 +419,29 @@ function orchestra(t0) {
   const chord = 'CCCCCGGGGGGCCCCCFFFFFCCGC';
   let t = t0, prev = '';
   timp(t, 43, .2);
-  mel.forEach(function (n, i) {
-    const line = i < 6 ? 0 : i < 12 ? 1 : i < 19 ? 2 : 3, p = i / (mel.length - 1), c = Math.pow(p, 2.2);
-    const beat = .5 * (line < 2 ? 1 : 1 + (R() - .5) * c * 1.3) * (i === mel.length - 1 ? 1.4 : 1);
+  /* cut after the third line (operator 2026-12-21: no wind-down, straight into the recording); the third line gets all the chaos */
+  mel.slice(0, 19).forEach(function (n, i) {
+    const line = i < 6 ? 0 : i < 12 ? 1 : 2, p = i / 18, c = Math.pow(p, 1.8), wild = i >= 13;
+    const beat = .5 * (line < 2 ? 1 : 1 + (R() - .5) * c * 1.3);
     const d = n[1] * beat, ch = chord[i], wobble = function (max) { return (R() - .5) * 2 * (2 + c * max); };
-    let m = n[0]; if (line === 3 && R() < .35) m += R() < .5 ? 12 : -12;               // wrong octaves
-    const gl = line >= 3 && R() < .5 ? hz(m) * Math.pow(2, (R() - .5) * 2) : 0;       // glissandos
+    let m = n[0]; if (wild && R() < .35) m += R() < .5 ? 12 : -12;               // wrong octaves
+    const gl = wild && R() < .5 ? hz(m) * Math.pow(2, (R() - .5) * 2) : 0;       // glissandos
     v({ t: t + R() * c * .25, f: hz(m), d: d * .95, n: 3, det: 12, off: wobble(500), vib: .006 + c * .03, glide: gl, vol: .07, lp: 2600, att: .06 });   // violins
     if (line >= 1) v({ t: t + R() * c * .3, f: hz(m + 12), d: d * .9, type: 'triangle', off: wobble(700), vib: .004, vol: .05, lp: 5000 });               // flute
     if (line >= 1) v({ t: t + R() * c * .4, f: hz(m - 12 + (line >= 2 ? 1 : 0)), d: d * .9, n: 2, det: 8, off: wobble(400), vol: line >= 2 ? .06 : .035, lp: 1500, att: .05 });  // horns, then in the wrong key
     if (ch !== prev || line >= 2) {                                                     // strings and cello
-      CH[ch].forEach(function (cm) { const cl = line >= 3 && R() < .5 ? cm + Math.floor(R() * 5) - 2 : cm;
+      CH[ch].forEach(function (cm) { const cl = wild && R() < .5 ? cm + Math.floor(R() * 5) - 2 : cm;
         v({ t: t + R() * c * .2, f: hz(cl), d: d + .05, n: 2, det: 10, off: wobble(600), vol: .028, lp: 1400, att: .12, rel: .25 }); });
-      v({ t: t, f: hz(BASS[ch] + (line >= 3 && R() < .4 ? 1 : 0)), d: d, n: 2, det: 6, off: wobble(300), vol: .09, lp: 600, att: .03 });
+      v({ t: t, f: hz(BASS[ch] + (wild && R() < .4 ? 1 : 0)), d: d, n: 2, det: 6, off: wobble(300), vol: .09, lp: 600, att: .03 });
     }
     prev = ch;
-    if (i === 6 || i === 12 || i === 19) timp(t, BASS[ch] + 12 - (i === 19 ? 1 : 0), .3);
+    if (i === 6 || i === 12) timp(t, BASS[ch] + 12, .3);
     if (line >= 2 && R() < c * .8) crash(t + R() * d, .12 + c * .15);                 // cymbals at random
-    if (line >= 3 && R() < .6) timp(t + R() * d, 36 + Math.floor(R() * 12), .25);       // timpani at random
+    if (wild && R() < .6) timp(t + R() * d, 36 + Math.floor(R() * 12), .25);       // timpani at random
     t += d;
   });
-  /* the finale: everybody slides into a cluster, crescendo, a timpani roll, a crash, then silence and one sad tuba */
-  const f0 = t;
-  for (let k = 0; k < 14; k++) { const cm = 40 + Math.floor(R() * 40);
-    v({ t: f0 + R() * .4, f: hz(cm), glide: hz(cm) * Math.pow(2, (R() - .7) * 2), d: 2.4, n: 2, det: 30, vol: .03, lp: 2000 + R() * 2000, att: 1.6, rel: .03, vib: .03 }); }
-  for (let k = 0; k < 22; k++) timp(f0 + k * .11, 36, .1 + k * .015);
-  crash(f0 + 2.5, .45); timp(f0 + 2.5, 31, .5);
-  v({ t: f0 + 3.6, f: 98, glide: 62, d: 1.3, type: 'sawtooth', vol: .12, lp: 500, att: .08, rel: .3 });   // the tuba
-  return f0 + 4.4;                                                                    // the next song comes in under the tuba
+  crash(t, .45); timp(t, 31, .45);                                                   // one big crash, and the recording comes straight in
+  return t - .1;
 }
 /* the music (operator 2026-12-21). All songs play on one audio clock and overlap a little, so there is never a quiet bit:
    1. the synth (sweet, then out of tune), 2. the orchestra that falls apart, 3. his recording assets/birthday.mp3,
@@ -473,7 +468,7 @@ setTimeout(function load() {
 function recording(t0) {
   const a = ac(); if (!a || !BUF) return t0;
   const s = a.createBufferSource(), g = a.createGain(), end = t0 + BUF.len; s.buffer = BUF;
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.8, t0 + .6);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.8, t0 + .15);
   g.gain.setValueAtTime(.8, end - 1.4); g.gain.linearRampToValueAtTime(0, end);
   s.connect(g); g.connect(master()); s.start(t0, BUF.head); s.stop(end + .05);
   return end - 1.2;
