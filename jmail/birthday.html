@@ -213,7 +213,7 @@ const fine = matchMedia('(pointer: fine)').matches;
 /* marquees */
 /* Zalgo (operator 2026-12-21): n random combining marks stacked on every letter */
 const zalgo = (s, n) => n ? [...s].map(c => c === ' ' ? c : c + Array.from({ length: Math.ceil(n * (.4 + Math.random())) }, () => String.fromCharCode(0x300 + Math.floor(Math.random() * 0x70))).join('')).join('') : s;
-const MQ2 = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably', 'happy birthday', 'a gift awaits', 'do not trust hamish', 'jade > everyone'];
+const MQ2 = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably', 'happy birthday', 'a gift awaits', 'do not trust hamish', 'merry christmas', 'jade > everyone'];
 function banners(n) {   // n = how much Zalgo
   $('mq').innerHTML = Array.from({ length: 24 }, () => '<span>' + zalgo('Happy Birthday Jade', n) + '</span><em>&#10022;</em>').join('');
   $('mq2').innerHTML = Array.from({ length: 6 }, () => MQ2.map(s => '<span>' + zalgo(s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
@@ -230,7 +230,7 @@ document.querySelectorAll('h1 .wob').forEach(el => {
    Banners in px/s, hue in degrees/s, timers in ms (0 = off), vol = the music's master volume. */
 const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95, 320], trail: [.35, .75, 1, 1.4], emo: [0, .1, .22, .45],
   balloon: [4500, 1300, 650, 300], pop: [0, 8000, 3800, 1400], popMax: [0, 2, 4, 7], glitch: [0, 2600, 1400, 700], quake: [0, 0, 7000, 2800],
-  count: [0, 350, 110, 45], vol: [.5, .72, .9, 1], tilt: [0, 0, -4, -10], tiltRate: [0, 0, .12, .5] };   // level until the recording, then it starts to tip
+  count: [0, 350, 110, 45], xmas: [.06, .12, .22, .4], vol: [.5, .72, .9, 1], tilt: [0, 0, -4, -10], tiltRate: [0, 0, .12, .5] };   // level until the recording, then it starts to tip
 let stage = 0;
 /* Zalgo level (operator 2026-12-21: not before song 5): 1 in song 5, 3 in song 6, then one more every time song 6 comes round */
 let zl = 0;
@@ -298,11 +298,14 @@ let W, H, bits = [], last = null;
 function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
 size(); addEventListener('resize', size);
 const cols = ['#ff4ecd', '#7c5cff', '#2de2e6', '#ffb86b', '#ffffff', '#6dff9a'];
+/* Christmas emoji creep in (operator 2026-12-21: she hates her birthday being mixed up with Christmas), more each stage */
+const XMAS = ['\u{1F384}', '\u{1F385}', '\u{2603}\u{FE0F}', '\u{1F98C}', '\u{1F514}', '\u{1F936}', '\u{2744}\u{FE0F}'];
+const emo = () => Math.random() < ST.xmas[stage] ? pick(XMAS) : emo();
 const EMO = ['\u{1F382}', '\u{1F389}', '✨', '\u{1F388}', '\u{1F4B8}', '\u{1F408}', '\u{1F9F6}', '\u{1F451}', '\u{1F981}', '\u{1F4C8}', '\u{1F37E}', '\u{1F4B0}'];
 function burst(x, y, n = 120) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 10;
-    bits.push({ k: i % 9 ? 'c' : 'e', e: pick(EMO), x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, w: 5 + Math.random() * 7, h: 3 + Math.random() * 5,
+    bits.push({ k: i % 9 ? 'c' : 'e', e: emo(), x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, w: 5 + Math.random() * 7, h: 3 + Math.random() * 5,
       r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], g: .22, life: 0, max: 400 });
   }
 }
@@ -311,7 +314,7 @@ addEventListener('pointermove', e => {
   const z = ST.trail[stage], n = Math.min(6, 2 + Math.hypot(dx, dy) / 12) * z;      // small at first, bigger each stage
   for (let i = 0; i < n; i++) bits.push({ k: 's', x: e.clientX + rnd(-4, 4), y: e.clientY + rnd(-4, 4), vx: dx * .08 * z + rnd(-1.5, 1.5) * z, vy: dy * .08 * z + rnd(-2, 1) * z,
     s: rnd(2, 5) * z, c: pick(cols), g: -.03, life: 0, max: rnd(35, 70) * (.5 + z / 2) });
-  if (Math.random() < ST.emo[stage]) bits.push({ k: 'e', e: pick(EMO), x: e.clientX, y: e.clientY, vx: dx * .15 + rnd(-2, 2), vy: rnd(-5, -2), r: rnd(-.5, .5), vr: rnd(-.12, .12),
+  if (Math.random() < ST.emo[stage]) bits.push({ k: 'e', e: emo(), x: e.clientX, y: e.clientY, vx: dx * .15 + rnd(-2, 2), vy: rnd(-5, -2), r: rnd(-.5, .5), vr: rnd(-.12, .12),
     sz: rnd(16, 30), g: .18, life: 0, max: 120 });
 });
 (function tick() {
@@ -342,7 +345,7 @@ addEventListener('pointerdown', e => { if (!e.target.closest('.enter, .pop98')) 
 function balloon() {
   const b = document.createElement('div'); b.className = 'balloon';
   b.style.left = rnd(0, 95) + 'vw'; b.style.animationDuration = rnd(7, 13) + 's'; b.style.fontSize = rnd(34, 64) + 'px';
-  b.innerHTML = '<i>' + pick(['\u{1F388}', '\u{1F388}', '\u{1F388}', '\u{1F382}', '\u{1F408}']) + '</i>';
+  b.innerHTML = '<i>' + (Math.random() < ST.xmas[stage] ? pick(['\u{1F384}', '\u{1F385}', '\u{2603}\u{FE0F}']) : pick(['\u{1F388}', '\u{1F388}', '\u{1F388}', '\u{1F382}', '\u{1F408}'])) + '</i>';
   document.body.appendChild(b); setTimeout(() => b.remove(), 14000);
 }
 every('balloon', balloon); setTimeout(balloon, 400);
@@ -364,6 +367,7 @@ const POPS = [
   ['\u{1F3B5}', 'Media Player', 'Now playing: Happy Birthday (Track 1 of &infin;).'],
   ['\u{1F6D1}', 'System Error', 'Fatal exception 0E at BIRTHDAY:0022. Press any key to celebrate.'],
   ['\u{1F9EE}', 'Calculator', 'Jade + 1 = still the best. Error: result too large to display.'],
+  ['\u{1F384}', 'Season\'s Greetings', 'Merry Christmas, Jade! And happy birthday too, we suppose.'],
   ['\u{1F381}', 'New Hardware Found', 'Windows has found: 1 x PRESENT. It is soft. It is rectangular. Do not install yet.']
 ];
 let popN = 0;
