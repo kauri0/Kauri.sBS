@@ -594,9 +594,10 @@ const PIECES = [
   t => orchestra(t, true),
   t => recording(t),
   t => { const len = BUF ? BUF.len : 30; recorder(t, t + len); return BUF ? recording(t) : t + len; },
-  t => { const end = PIECES[4](t); aiLayer(t, end, 0); return end; }       // all three at once: recording, recorder and the AI songs
+  t => { const end = PIECES[4](t); if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return end; }       // all three at once: recording, recorder and the AI songs
 ];
-/* the AI songs back to back (orchestra, synth, orchestra...) under the recording and the recorder, built one at a time */
+/* the AI songs back to back (orchestra, synth, orchestra...) under the recording and the recorder, built one at a time.
+   Started once by the first song 6 and never stopped, so it runs straight across the joins between passes (operator 2026-12-21) */
 function aiLayer(t, until, k) {
   const a = ac(); if (!a || t > until - 2) return;
   const nt = Math.max((k % 2 ? outOfTune(t) : orchestra(t, true)), t + 1);
