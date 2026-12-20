@@ -130,8 +130,6 @@
   #mailtoast { position: fixed; left: 18px; bottom: 64px; z-index: 60; max-width: min(440px, 90vw); background: #323232; color: #fff; font: 14px Arial, sans-serif; padding: 12px 16px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.4); cursor: pointer; display: none; }
   #mailtoast.on { display: block; animation: popin .25s ease; } #mailtoast b { color: #8ab4f8; } #mailtoast i { font-style: normal; margin-left: 10px; opacity: .7; }
   .counter b { display: block; margin-top: 3px; font: bold 18px "Courier New", monospace; letter-spacing: 3px; color: #6dff9a; background: #000; border: 2px inset #888; padding: 1px 6px; }
-  .badge { position: fixed; bottom: 4.2rem; left: 1rem; z-index: 5; font: 10px/1.25 Tahoma, Arial, sans-serif; color: #000; background: #c0c0c0; border: 2px outset #fff; padding: 3px 6px; transform: rotate(-3deg); }
-  .badge b { color: #000080; }
   .pop98 { position: fixed; z-index: 40; width: min(290px, 86vw); background: #c0c0c0; border: 2px outset #fff; box-shadow: 3px 3px 0 #000; font: 12px Tahoma, "MS Sans Serif", Arial, sans-serif; color: #000; animation: popin .25s cubic-bezier(.2,1.6,.4,1); }
   @keyframes popin { from { transform: scale(.3); opacity: 0; } }
   .pop98 .tb { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold; padding: 3px 5px; display: flex; justify-content: space-between; align-items: center; }
@@ -163,7 +161,7 @@
     .sub { margin-bottom: 1.4rem; }
     .chip { font-size: .7rem; padding: .35rem .6rem; }
     .chip.one { left: -14%; } .chip.two { right: -14%; } .chip.three { right: -30%; } .chip.four { left: -30%; } .chip.five { right: -10%; }
-    .counter { top: 2.4rem; right: .5rem; transform: scale(.8); transform-origin: top right; } .badge { display: none; }
+    .counter { top: 2.4rem; right: .5rem; transform: scale(.8); transform-origin: top right; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
@@ -205,7 +203,6 @@
 
 <div id="mailtoast"></div>
 <div class="counter">YOU ARE VISITOR<b id="ctr">0000000</b><i id="clock"></i></div>
-<div class="badge">Best viewed in <b>Netscape Navigator 3.0</b><br>at 800x600, 256 colours</div>
 <div class="marquee bot"><div id="mq"></div></div>
 
 <div id="gate" class="on"><div class="gift">&#127873;</div></div>
