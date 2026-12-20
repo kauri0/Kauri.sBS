@@ -109,7 +109,8 @@
   .marquee.top { top: 0; left: -15vw; right: -15vw; transform-origin: 50% 50%;  /* tilt set by the script */ background: rgba(255,78,205,.85); padding: .45rem 0; }
   .marquee div { display: inline-block; will-change: transform; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
   .marquee.top div { color: #12091f; font-size: .85rem; }   /* both banners are moved by the script, faster each stage */
-  .marquee span { margin: 0 1.4rem; } .marquee em { font-style: normal; color: var(--a); } .marquee.top em { color: #fff; }
+  .marquee span { margin: 0 1.4rem; } .marquee em { font-style: normal; color: var(--a); } .marquee.top em { color: #fff; } .marquee.top span, .marquee.top em { display: inline-block; will-change: transform; }
+  body.s2 .marquee.top { padding: calc(.45rem + 7px) 0; } body.s3 .marquee.top { padding: calc(.45rem + 13px) 0; }   /* room for the wave */
 
   /* stage 0 (the first song): calm. The heading is still, the frame turns slowly */
   body.calm h1 .l, body.calm .grad { animation: none; }
@@ -242,7 +243,7 @@ document.querySelectorAll('h1 .wob').forEach(el => {
    Banners in px/s, hue in degrees/s, timers in ms (0 = off), vol = the music's master volume. */
 const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95, 320], trail: [.35, .75, 1, 1.4], emo: [0, .1, .22, .45],
   balloon: [4500, 1300, 650, 300], pop: [0, 20000, 9500, 3500], popMax: [0, 2, 4, 7], glitch: [0, 0, 1400, 700], quake: [0, 0, 7000, 2800],
-  count: [0, 350, 110, 45], xmas: [.06, .12, .22, .4], vol: [.5, .72, .9, 1], tilt: [0, 0, -4, -10], tiltRate: [0, 0, .12, .5] };   // level until the recording, then it starts to tip
+  count: [0, 350, 110, 45], xmas: [.06, .12, .22, .4], vol: [.5, .72, .9, 1], tilt: [0, 0, -3, -5], tiltRate: [0, 0, .12, .4], wave: [0, 0, 5, 9] };   // smaller tilt, a wave and a jittery wobble (operator 2026-12-21)   // level until the recording, then it starts to tip
 let stage = 0;
 /* Zalgo level (operator 2026-12-21: not before song 5): 1 in song 5, 3 in song 6, then one more every time song 6 comes round */
 let zl = 0;
@@ -372,14 +373,20 @@ const blobs = document.querySelector('.blobs'), mqTop = document.querySelector('
 let mqX = 0, mq2X = 0, hueA = 0, tilt = 0, swing = 0, mqW = 0, mq2W = 0, lastF = performance.now();
 const widths = () => { mqW = $('mq').scrollWidth / 2; mq2W = $('mq2').scrollWidth / 2; };
 addEventListener('resize', widths); if (document.fonts) document.fonts.ready.then(widths);
+function wave() {}
 (function move(now) {
   const dt = Math.min(.1, (now - lastF) / 1000); lastF = now; if (!mqW) widths();
   mqX = (mqX + ST.mq[stage] * dt) % (mqW || 1); $('mq').style.transform = 'translateX(' + (-mqX).toFixed(1) + 'px)';
   mq2X = (mq2X + ST.mq2[stage] * dt) % (mq2W || 1); $('mq2').style.transform = 'translateX(' + (mq2X - mq2W).toFixed(1) + 'px)';
   /* the top banner starts level and slowly tips over: a little more each stage, and at the last stage it swings */
   tilt = Math.max(ST.tilt[stage], tilt - ST.tiltRate[stage] * dt); swing += dt;
-  const ang = tilt + (stage === 3 ? Math.sin(swing * 2.2) * 5 : 0), drop = innerWidth * .5 * Math.sin(Math.abs(ang) * Math.PI / 180);   // tips about its middle and drops so the high end stays on screen: always edge to edge (operator 2026-12-21)
+  const jit = stage >= 2 ? (Math.sin(swing * 2.3) * .9 + Math.sin(swing * 5.7 + 1) * .6 + Math.sin(swing * 11.1 + 2) * .35) * (stage === 3 ? 1.6 : .6) : 0;   // several out-of-step wobbles: chaotic, small
+  const ang = tilt + jit, drop = innerWidth * .5 * Math.sin(Math.abs(ang) * Math.PI / 180);   // tips about its middle and drops so the high end stays on screen: always edge to edge (operator 2026-12-21)
   mqTop.style.transform = 'translateY(' + (drop - 6).toFixed(1) + 'px) rotate(' + ang.toFixed(2) + 'deg)';
+  const amp = ST.wave[stage]; if (amp || wave.on) {                   // the words ride a travelling wave along the banner
+    wave.on = amp > 0; const kids = $('mq2').children;
+    for (let i = 0; i < kids.length; i++) kids[i].style.transform = amp ? 'translateY(' + (amp * Math.sin(swing * 3.1 - i * .55) + amp * .35 * Math.sin(swing * 7.3 - i * 1.3)).toFixed(1) + 'px)' : '';
+  }
   hueA = (hueA + ST.hue[stage] * dt) % 360; blobs.style.filter = 'hue-rotate(' + hueA.toFixed(1) + 'deg)';
   requestAnimationFrame(move);
 })(performance.now());
