@@ -193,7 +193,7 @@
         <span class="chip four">&#128008; 9/10 electric cats agree</span>
         <span class="chip five">&#9888;&#65039; DO NOT PRESS ENTER</span>
         <div class="inner">
-          <img src="assets/pink-flipper-calm.gif" alt="Jade dancing" style="object-fit:cover;background:#fff" onerror="this.remove()">
+          <img src="assets/pink-flipper-intro.gif" alt="Jade dancing" style="object-fit:cover;background:#fff" onerror="this.remove()">
         </div>
       </div>
     </div>
@@ -342,7 +342,11 @@ function runAway() {
   }
 }
 /* called by the music when song n (0-based) starts */
-function danceFor(n) { if (n === 1) frameGif('party'); else if (n === 3) setTimeout(() => frameGif('livelier'), 4000); else if (n >= 5) runAway(); }   // livelier: shortly into the recording
+function danceFor(n) {   // Party 4 s into the third song, Livelier halfway through the recording (operator 2026-12-21)
+  if (n === 2) setTimeout(() => frameGif('party'), 4000);
+  else if (n === 3) setTimeout(() => frameGif('livelier'), (BUF ? BUF.len : 40) * 500);
+  else if (n >= 5) runAway();
+}
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
   pill();
