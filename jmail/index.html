@@ -304,7 +304,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 8) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || !(S.v >= 8)) S = seed();   // only an older (or missing) state starts again
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -410,7 +410,7 @@ function checkCrash() {
   S.f.crash = t.ts; save();
   crashMails(t).forEach(function (m, i) { setTimeout(function () { deliver(m); }, 400 + i * 900); });
 }
-addEventListener('storage', function (e) { if (e.key === 'jm' && e.newValue) { try { var n = JSON.parse(e.newValue); if (n && n.v === S.v) { S = n; draw(); } } catch (x) {} } });
+addEventListener('storage', function (e) { if (e.key === 'jm' && e.newValue) { try { var n = JSON.parse(e.newValue); if (n && n.v === S.v) { S = n; draw(); } else if (n && n.v > S.v) location.reload(); } catch (x) {} } });   // a newer Jmail opened elsewhere: this old tab reloads instead of overwriting it
 /* 2 min after the birthday page's chaos starts (localStorage "bday_chaos"), Kauri sends the real present: the rug voucher (operator 2026-12-21) */
 function checkChaos() {
   var c = +(localStorage.getItem('bday_chaos') || 0); if (!c || S.f.rugmail) return;
