@@ -254,7 +254,7 @@ function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (
 save();
 
 /* ---------- scripted mail ---------- */
-var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is an intercollegiate business case competition run by Dr. Reginald Pemberton (Soil and Water Sciences). Teams of up to four will analyse a real-world business case and then test their analysis in live market conditions.</p>' +
+var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is an intercollegiate business case competition run by Dr. Reginald Pemberton (Soil and Water Sciences). Teams of up to four will analyse a real-world business case. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
   '<p>Prizes: $10,000 (subject to availability) and the Cup. Everyone: experience.</p>';
 function priyaMail() {
   return { from: 'Priya Nair', addr: PRIYA, col: '#00897b', subj: 'Fwd: The 1st Annual Pemberton Cup - registrations open',
@@ -274,7 +274,7 @@ function acceptBlock(r) {
   return '<div class="notice"><b>REGISTRATION ACCEPTED</b><br>Team: <b>' + esc(r.team) + '</b><br>Captain: ' + esc(r.captain) +
     (r.members.length ? '<br>Members: ' + r.members.map(esc).join(', ') : '') +
     '<br><br><b>Committee assignment:</b> one entrant registered without a team. The committee has added <b>Hamish</b> (third-year Commerce, remote student, General Library computer lab) to Team ' + esc(r.team) + ' as <b>Member ' + n + '</b>. He will be in touch.</div>' +
-    '<p>The case materials are now released. Your $100,000.00 of live money will be credited when trading opens.</p>' +
+    '<p>The case materials are released now. Work through the sections and submit your written round from the case materials; the judging panel will reply by email. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
     '<a class="paybtn" href="case.html" target="_blank">Open the case materials</a>';
 }
 function crashMails(t) {
