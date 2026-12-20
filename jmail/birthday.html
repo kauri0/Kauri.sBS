@@ -344,7 +344,7 @@ function runAway() {
 }
 /* called by the music when song n (0-based) starts */
 function danceFor(n) {   // Party when the piano starts to wobble, Livelier halfway through the first song with his singing (operator 2026-12-21)
-  if (n === 0) setTimeout(() => frameGif('intro'), 7000);   // a still picture of her, then she starts dancing 7 s in
+  if (n === 0) setTimeout(() => frameGif('intro'), 6000);   // a still picture of her, then she starts dancing 6 s in
   else if (n === 1) frameGif('party');
   else if (n === 3) setTimeout(() => frameGif('livelier'), 1.5 * VERSE * 1000);
   else if (n >= 5) runAway();
