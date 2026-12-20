@@ -521,7 +521,7 @@ function tipDirs() {
 function winkMail(m) {
   var thorne = /thorne/.test(m.addr), cohen = /cohenestate/.test(m.addr), sub = 'Re: ' + String(m.subj).replace(/^(re:\s*)+/i, '');
   return { from: m.from, addr: m.addr, col: m.col, tk: tkey(m), subj: sub,
-    body: cohen ? '<p>told ya, kid ;)</p><p>Steve</p><p style="color:#5f6368;font-size:12px">Cohen Estate, Waiheke Island. Lunch bookings essential.</p>' : thorne ? '<p>told you ;)</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' : '<p>😉</p><p>Paul</p><p style="color:#5f6368;font-size:12px">This email and any attachments are confidential and may be privileged. If you are not the intended recipient, you did not see this.</p>' };
+    body: cohen ? '<p>told ya, kid ;)</p><p>Steve</p>' : thorne ? '<p>told you ;)</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' : '<p>😉</p><p>Paul</p><p style="color:#5f6368;font-size:12px">This email and any attachments are confidential and may be privileged. If you are not the intended recipient, you did not see this.</p>' };
 }
 function silent(a) {
   var u = a.split('@')[0];
