@@ -2,7 +2,7 @@
    declarations (not a US person, not sanctioned, silly ones), background checks, an appropriateness test, tax
    self-certification, a ~25,000-word Client Agreement she must scroll to the end of, and a drawn digital signature.
    The capital comes from "the Introducing Broker", never named. Done once per Cup: localStorage "cup_kyc".
-   Use: if (!KYC.done()) { KYC.run(function () { ...place the order... }); return; } */
+   Use: if (!KYC.done()) { KYC.run(function () { ...tell her she can now place orders... }); return; } (the blocked order is not sent; operator 2026-12-21) */
 (function () {
   var css = '' +
     '#kyc{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(20,24,33,.78);padding:12px;font:14px/1.5 Arial,Helvetica,sans-serif;color:#1f2933}' +
@@ -111,7 +111,6 @@
     ['Have you ever pulled a rug, or been present when a rug was pulled?', null],
     ['Do you currently own, lease or adopt an electric cat?', null],
     ['Are you, or have you ever been, a robot cat?', 'No'],
-    ['Is anyone pressuring you to trade today (excluding Hamish)?', 'No'],
     ['Do you agree that the answer to this question is "No"?', 'No'],
     ['Have you read all of the questions above?', 'Yes']
   ];
@@ -134,7 +133,7 @@
     if (step === 0) {
       b.innerHTML = '<h2>Before your first order</h2><p>Your team has advanced to the Live Trading Round. Your trading capital is provided by a <b>third-party brokerage</b> (the "Introducing Broker"), which extends credit to your team account.</p>' +
         '<p>Before you can place an order, we are required to verify your identity, run background checks, assess whether leveraged products are appropriate for you, and obtain your digital signature on the Client Agreement.</p>' +
-        '<p>This usually takes 3&ndash;5 minutes.</p><p class="note">Average completion time for Pemberton Cup participants: 41 minutes. Your order has been saved and will be sent when you finish.</p>';
+        '<p>This usually takes 3&ndash;5 minutes.</p><p class="note">Average completion time for Pemberton Cup participants: 41 minutes. Your order has not been saved.</p>';
       gate(true);
     } else if (step === 1) {
       var R = ['I understand that leveraged trading is high risk and that I can lose all of the capital in my account.', 'I understand that I can lose more than the capital in my account, and that I will owe any shortfall.',
@@ -159,15 +158,14 @@
     } else if (step === 3) {
       b.innerHTML = '<h2>Declarations</h2><p>Please answer every question truthfully. False declarations may be reported to the relevant authorities.</p>' +
         DECL.map(function (q, i) { return '<div class="q" id="kq' + i + '"><div>' + q[0] + '</div><div class="yn"><label><input type="radio" name="kd' + i + '" value="Yes"> Yes</label><label><input type="radio" name="kd' + i + '" value="No"> No</label></div>' +
-          '<div class="err">' + (i === 9 ? 'Incorrect. Please try again.' : 'We are unable to open an account with this answer. Please select a different answer.') + '</div></div>'; }).join('');
+          '<div class="err">' + (/answer to this question/.test(q[0]) ? 'Incorrect. Please try again.' : 'We are unable to open an account with this answer. Please select a different answer.') + '</div></div>'; }).join('');
       var u3 = function () { var ok = true;
         DECL.forEach(function (q, i) { var c = b.querySelector('input[name=kd' + i + ']:checked'); var bad = c && q[1] && c.value !== q[1]; el('kq' + i).classList.toggle('bad', !!bad); if (!c || bad) ok = false; });
         gate(ok); };
       [].forEach.call(b.querySelectorAll('input[type=radio]'), function (x) { x.onchange = u3; }); u3();
     } else if (step === 4) {
       var C = [['Identity verification (document and liveness)', 'VERIFIED', 'ok'], ['Global sanctions lists (OFAC, UN, EU, HM Treasury)', 'CLEAR', 'ok'], ['Politically Exposed Persons database', 'CLEAR', 'ok'],
-        ['Credit reference agencies', 'CLEAR', 'ok'], ['Interpol notices', 'CLEAR', 'ok'], ['Adverse media screening', '1 MATCH (birthday) &mdash; DISMISSED', 'wa'],
-        ['National Rug Registry', '1 MATCH (Persian, 2&times;3 m) &mdash; RESOLVED', 'wa'], ['NZ Electric Cat Authority register', 'ZAP-412 FOUND &mdash; NOTED', 'wa'],
+        ['Credit reference agencies', 'CLEAR', 'ok'], ['Interpol notices', 'CLEAR', 'ok'], 
         ['Contacting your mum for a reference', 'NO ANSWER &mdash; SKIPPED', 'wa'], ['Source of funds', 'A BROKERAGE &mdash; ACCEPTED', 'ok']];
       b.innerHTML = '<h2>Background checks</h2><p>Please do not close this window.</p><div class="chk" id="kchk"></div>';
       gate(false); el('kyn').textContent = 'Running checks...';
