@@ -680,9 +680,9 @@ function clip(b, t, off, dur, g, dest, rate, rev) {
 /* the piano's own chain for one pass: a little crunch from stage 4 on, pumping on every beat from 5 on */
 function pianoBus(t, lvl) {
   const a = ac(), g = a.createGain(), L = Math.min(lvl, 5), x = Math.max(0, lvl - 5);
-  const base = [1, 1, .95, .3, .4, .5][L], k = [0, 0, 0, 0, 14, 36][L] + x * 15;   // quiet and clean under his singing at first
+  const base = [1, 1, 1, 1, .95, .9][L], k = [0, 0, 0, 0, 7, 18][L] + x * 7;   // same loudness throughout (operator 2026-12-21: no dip when his singing comes in); crunch halved
   g.gain.value = base; g.connect(master());
-  if (lvl >= 4) for (let b = 0; b < 24; b++) { const tb = t + b * BEAT; g.gain.setValueAtTime(base * .35, tb); g.gain.linearRampToValueAtTime(base, tb + BEAT * .7); }
+  if (lvl >= 4) for (let b = 0; b < 24; b++) { const tb = t + b * BEAT; g.gain.setValueAtTime(base * .65, tb); g.gain.linearRampToValueAtTime(base, tb + BEAT * .7); }
   if (!k) return g;
   const sh = a.createWaveShaper(), c = new Float32Array(1024);
   for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = (1 + k) * v / (1 + k * Math.abs(v)); }
@@ -705,13 +705,13 @@ function pianoPass(t, lvl, pass) {
   for (let i = 0; i < 24; i++) {                                                        // beat by beat
     const tb = t + i * BEAT; let off = PIANO_A + i * BEAT, cents = 0, rev = false;
     if (lvl === 2) cents = 22 * Math.sin(tb / 4.3 * 2 * Math.PI) + (R() < .25 ? -40 : 0);   // some notes flat
-    else if (lvl === 3) cents = 25 * Math.sin(tb * 1.4) + (R() - .5) * 50;
-    else if (lvl === 4) cents = -30 - i / 24 * 140 + (R() - .5) * 150;                 // drifting flat
+    else if (lvl === 3) cents = 22 * Math.sin(tb / 4.3 * 2 * Math.PI) + (R() < .25 ? -40 : 0);   // like song 3, so the join is seamless
+    else if (lvl === 4) cents = -15 - i / 24 * 70 + (R() - .5) * 75;                 // drifting flat
     else {
-      cents = (R() - .5) * (220 + 60 * x); if (R() < .07 + .02 * x) cents += R() < .5 ? 1200 : -1200;
-      if (R() < .25 + .04 * x) off = PIANO_A + Math.floor(R() * 24) * BEAT;           // loses its place
+      cents = (R() - .5) * (110 + 30 * x); if (R() < .035 + .01 * x) cents += R() < .5 ? 1200 : -1200;   // half as bad as first built (operator 2026-12-21)
+      if (R() < .13 + .02 * x) off = PIANO_A + Math.floor(R() * 24) * BEAT;           // loses its place
     }
-    if (lvl >= 4 && R() < (lvl === 4 ? .08 : .15 + .03 * x)) rev = true;                 // a beat backwards
+    if (lvl >= 4 && R() < (lvl === 4 ? .04 : .08 + .015 * x)) rev = true;                 // a beat backwards
     const rate = Math.pow(CENT, cents);
     if (tape && i === 23) { const s = clip(P, tb, off, BEAT, 1, bus, 1, false); s.playbackRate.setValueAtTime(1, tb); s.playbackRate.exponentialRampToValueAtTime(.2, tb + BEAT); continue; }
     if (lvl >= 4 && R() < (lvl === 4 ? .03 : .05 + .01 * x)) {        // a rare stutter (operator 2026-12-21: not often)
@@ -759,7 +759,7 @@ function verses(t, lvl, count) {
   for (let p = 0; p < count; p++) { pianoPass(t + p * VERSE, lvl, p); xmas(t + p * VERSE, lvl); }
   return t + count * VERSE;
 }
-function vox(t) { const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 1.8, master()); }   // his singing on top, clearly
+function vox(t) { const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 3, master()); }   // his singing on top, clearly, louder than the piano
 function rec(t) { const b = BUFS.rec; if (b) clip(b, t, b.head, b.len, .22, master()); }
 const PIECES = [
   t => pianoIntro(t),                                                      // 1: the piano, clean
