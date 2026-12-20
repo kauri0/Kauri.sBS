@@ -503,10 +503,11 @@ let heat = 0, heatT = performance.now(), lastChase = -1e9;
 function heatNow() { const now = performance.now(); heat *= Math.exp(-(now - heatT) / 14000); heatT = now; return heat; }
 function chased() {
   const now = performance.now(); if (now - (chased.t || 0) < 350) return; chased.t = now;
-  const before = heatNow(); heat += 1; lastChase = now;
+  const before = heatNow(); heat += 1; lastChase = now; play.go = true;   // the music moves on from song 2
   [4, 8].forEach(th => { if (before < th && heat >= th) setTimeout(() => pop98(null, true), 600 + Math.random() * 900); });   // one extra, a moment later (subtle)
 }
 function pop98(force, urgent) {
+  if (early()) return;
   const h = heatNow(), cap = Math.min(10, Math.max(ST.popMax[stage], h >= 3 ? 2 : 0) + Math.floor(h / 3));
   if (!urgent && (document.querySelectorAll('.pop98').length >= cap || $('dial').classList.contains('on'))) return;
   const z = zl ? Math.min(10, zl + Math.floor(popN / POPS.length)) : 0;       // each time round the list, a little more broken
@@ -838,7 +839,7 @@ function aiLayer(t, until, k) {
   const nt = Math.max((k % 2 ? outOfTune(t) : orchestra(t, true)), t + 1);
   setTimeout(() => aiLayer(nt, until, k + 1), Math.max(0, (nt - a.currentTime - 2.5) * 1000));
 }
-const ORDER = [0, 1, 1, 3, 4, 5], LOOP = [5];   // song 2 twice, song 3 skipped (operator 2026-12-21: the chaos is more of a surprise)
+const ORDER = [0, 1, 1, 3, 4, 5], LOOP = [5];   // song 3 is never played (operator 2026-12-21); play() repeats song 2 until she chases the Enter button, then goes to song 4
 const STAGE_AT = [0, 1, 1, 2, 3, 3];             // how far the page has escalated during each song
 function play(n, t0) {
   const a = ac(), idx = n < ORDER.length ? ORDER[n] : LOOP[(n - ORDER.length) % LOOP.length];
@@ -851,7 +852,7 @@ function play(n, t0) {
   const nt = Math.max(BUFS.piano || idx ? PIECES[idx](t0, n) : sweet(t0), t0 + 1);
   if (n === 4) setTimeout(franticInFrame, Math.max(0, (nt - 4.8 - a.currentTime) * 1000));   // two frantic loops just before she breaks out
   setTimeout(() => { if (!play.t0) play.t0 = t0; play.n = n; danceFor(n, t0); setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
-  setTimeout(() => play(n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));     // build the next song 2.5 s early
+  setTimeout(() => play(n === 1 ? (play.go ? 3 : 1) : n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));   // build the next song 2.5 s early; song 2 loops until she goes for the Enter button, then song 4 (operator 2026-12-21)
 }
 /* temporary (operator 2026-12-21): a clock under the visitor counter, time since the music started and the song number, for tuning */
 setInterval(function () {
@@ -888,7 +889,7 @@ setInterval(function () {
     done = true; evs.forEach(function (e) { removeEventListener(e, go); });
     const gate = $('gate'); gate.classList.add('off'); setTimeout(function () { gate.remove(); }, 450);   // the present fades away
     const skip = /[?&]song=(\d+)/.exec(location.search), from = skip ? Math.max(0, +skip[1] - 1) : /[?&]orch/.test(location.search) ? 2 : 0;   // ?song=5 starts at song 5 (for tuning)
-    if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
+    if (from >= 2) play.go = true; if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
     for (let k = 1; k <= STAGE_AT[Math.min(from, STAGE_AT.length - 1)]; k++) setStage(k);
     play(from, a.currentTime + .15);
   };
@@ -901,7 +902,9 @@ setInterval(function () {
    (keyboard, a very fast mouse, the odd lucky tap) only makes it jump again. */
 const TAUNTS = ['nope', 'too slow', 'lol', 'nice try', 'almost', 'not today', 'ur not ready', 'skill issue', 'try the keyboard', 'no', 'jade pls', 'still no', 'hahaha', 'have u tried being faster'];
 let dodges = 0, home = null;
+const early = () => !AC || !play.t0 || AC.currentTime - play.t0 < 20;   // the first 20 s of the music: the button never jumps, no popups (operator 2026-12-21)
 function dodge() {
+  if (early()) return;
   const g = $('enters'), btn = g.querySelector('.enter');
   if (!home) { const r = btn.getBoundingClientRect(); home = { x: r.left, y: r.top, w: r.width, h: r.height }; }
   const W = innerWidth, H = innerHeight, cur = btn.getBoundingClientRect();
@@ -915,6 +918,7 @@ function dodge() {
 addEventListener('scroll', () => { home = null; $('enters').style.transform = 'none'; });
 addEventListener('resize', () => { home = null; $('enters').style.transform = 'none'; });
 if (fine) addEventListener('pointermove', e => {
+  if (!play.go) return;                              // songs 1-2: it stays put; it only jumps when she clicks it (operator 2026-12-21)
   const r = $('enters').querySelector('.enter').getBoundingClientRect();
   const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
   if (Math.hypot(dx, dy) < 90) dodge();
