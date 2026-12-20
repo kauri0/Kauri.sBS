@@ -97,7 +97,7 @@
     <a id="nSent" onclick="view('sent')"><span>Sent</span></a>
     <a class="dead"><span>Drafts</span><span>1</span></a>
     <a class="dead"><span>Spam</span><span>3</span></a>
-    <a class="dead"><span>Rugs</span></a>
+    <a class="dead"><span>Receipts</span></a>
   </nav>
   <div class="main">
     <div id="list">
@@ -167,14 +167,14 @@ function seed() {
     { from: 'GB Underwater Hockey', addr: 'selection@gbunderwaterhockey.org.uk', col: '#012169', t: ago(1, 19), subj: 'Selection: GB Senior Women, 2027 Underwater Hockey World Championships',
       body: card(['background:#012169;color:#fff', '<b style="font:800 22px Arial;letter-spacing:.08em">GB UNDERWATER HOCKEY</b><br><span style="font-size:12px;letter-spacing:.2em;color:#c8102e">&#9679;</span> <span style="font-size:12px;letter-spacing:.2em">OCTOPUSH &middot; EST. 1954</span>'],
         '<p>Dear Jade,</p><p>Following a recommendation from a member of our scouting network, the GB selection panel would like to invite you to join the <b>GB Senior Women\'s squad</b> for the <b>2027 Underwater Hockey World Championships</b>.</p>' +
-        '<p>Our scouts were particularly impressed by your breath-hold, your stick work and your "general composure underwater". We understand you may not currently hold a British passport; the panel considers this a minor administrative matter.</p>' +
+        '<p>Our scouts were particularly impressed by your breath-hold, your stick work and your "general composure underwater".</p>' +
         '<table><tr><td>Squad camp</td><td>Crystal Palace National Sports Centre</td></tr><tr><td>Kit</td><td>Fins, mask, snorkel, glove, stick (provided)</td></tr><tr><td>Reply by</td><td>Friday</td></tr></table>' +
         '<p>Places are limited and are offered in order of confirmation.</p>' + cta('Confirm your place in the squad', RICK, '#c8102e') +
         '<p>Yours in the deep end,<br><b>Graham Pike</b><br>Head of Selection, GB Underwater Hockey</p>',
         'GB Underwater Hockey is a volunteer-run sports body. You are receiving this email because you were nominated. <a href="#" onclick="return false">Unsubscribe</a>') },
     { from: 'NZ Post', addr: 'tracking@nzpost.co.nz', col: '#e4002b', t: ago(1, 11), subj: 'Your parcel has been delivered', tag: 'Updates',
       body: card(['background:#e4002b;color:#fff', '<b style="font:900 24px Arial">NZ Post</b>'], '<p style="text-align:center">Kia ora,</p><h2 style="text-align:center;margin:6px 0">Your parcel has been delivered.</h2>' +
-        '<p style="text-align:center">From <b>THE RUG SHOP LTD (AUCKLAND)</b></p><p style="text-align:center;font-size:20px"><b>Delivered</b><br>' + (function () { var d = new Date(now - DAY); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); })() + '<br>11:41</p>' +
+        '<p style="text-align:center">From <b>WHITTAKER'S CHOCOLATE (PORIRUA)</b></p><p style="text-align:center;font-size:20px"><b>Delivered</b><br>' + (function () { var d = new Date(now - DAY); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); })() + '<br>11:41</p>' +
         '<p style="text-align:center">Left in a safe place: <b>under the doormat</b></p>' + cta('Track your parcel', '', '#e4002b') + '<p style="text-align:center"><a href="#" onclick="return false">Report loss or damage</a></p>',
         'How was your delivery today? <a href="#" onclick="return false">We\'d love your feedback</a>') },
     { old: 1, from: 'Jmail Accounts', addr: 'no-reply@login.jmail.com', col: '#1a73e8', t: ago(1, 9), subj: 'Verify your identity',
@@ -206,8 +206,8 @@ function seed() {
     { old: 1, from: 'Talent | Northbridge Trust', addr: 'talent@northbridgetrust.com', col: '#0b3d2e', t: ago(3, 12), subj: 'The end of year is in sight, our hiring is not slowing down. Open to new opportunities?',
       body: card(['background:linear-gradient(120deg,#0b3d2e,#14532d 70%,#1f2937);color:#fff;padding:40px', '<b style="letter-spacing:.2em">&#9875; NORTHBRIDGE TRUST</b>'],
         '<p>Hi Jade,</p><p>As the year draws to a close, it\'s a great opportunity to reflect on the connections, experiences and opportunities that have shaped 2026, while also looking ahead to what\'s next.</p>' +
-        '<p>At Northbridge Trust, we are proud to say we are continuing to grow and with that comes new opportunities across our global teams. We have opportunities across all of our major hubs in APAC including:</p>' +
-        '<p style="color:#0f766e;font-weight:bold">&#9875; Auckland<br>&#9875; Sydney<br>&#9875; Singapore<br>&#9875; plus more</p><p>Explore our latest roles below and take the next step when the time feels right.</p>' + cta('View open roles', '', '#0b3d2e')) },
+        '<p>At Northbridge Trust, we are proud to say we are continuing to grow and with that comes new opportunities across our global teams. Your background in execution trading caught our eye, and we have opportunities across our major hubs including:</p>' +
+        '<p style="color:#0f766e;font-weight:bold">&#9875; London<br>&#9875; Dublin<br>&#9875; Auckland<br>&#9875; Singapore<br>&#9875; plus more</p><p>Explore our latest roles below and take the next step when the time feels right.</p>' + cta('View open roles', '', '#0b3d2e')) },
     { old: 1, from: 'Lime', addr: 'no-reply@li.me', col: '#00b140', t: ago(4, 18), subj: 'Your Lime receipt', tag: 'Updates',
       body: card(['background:#00de00;color:#fff', '<b style="font:900 28px Arial">lime</b>'], '<p>Thanks for riding with Lime, Jade!</p><table><tr><td>Ride</td><td>Ponsonby Rd to K Rd</td></tr><tr><td>Duration</td><td>11 min</td></tr><tr><td>Unlock</td><td>$1.00</td></tr><tr><td>Ride time</td><td>$4.95</td></tr><tr class="total"><td>Total</td><td>$5.95</td></tr></table>') },
     { old: 1, from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: ago(4, 9), subj: 'Your 2026 Wrapped is here',
@@ -215,7 +215,7 @@ function seed() {
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', '', '#0067ac')) }
   ];
-  var s = { v: 3, seq: 0, mails: [], due: [], f: {}, reg: null };
+  var s = { v: 4, seq: 0, mails: [], due: [], f: {}, reg: null };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   return s;
 }
@@ -225,11 +225,11 @@ var AFTER = {
         body: '<p>Your electric cat (registration ZAP-412) is at 100%.</p><p>It has also eaten the charging cable. A replacement cable has been dispatched. Please do not stand near the cat when it arrives.</p>' },
       { from: 'Moggy Insurance Direct', addr: 'quotes@moggyinsure.co.nz', col: '#188038', subj: 'Is your electric cat covered?',
         body: card(['background:#188038;color:#fff', '<b style="font:800 22px Arial">MOGGY INSURANCE</b>'], '<h2>Is your electric cat covered?</h2><p>Comprehensive cover from $9 a month.</p><p>Excludes: biting, solar flares, sleepiness below 8&deg;C, sheep, the rider.</p>' + cta('Get a quote', '', '#188038')) }],
-  1: [{ from: 'LinkedIn', addr: 'notifications-noreply@linkedin.com', col: '#0a66c2', subj: 'Dr. Reginald Pemberton endorsed you for Soil',
+  1: [{ from: 'LinkedIn', addr: 'notifications-noreply@linkedin.com', col: '#0a66c2', subj: 'Dr. Reginald Pemberton endorsed you for Leverage',
         body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
-          '<p>Dr. Reginald Pemberton endorsed you for: <b>Soil</b>, <b>Leverage</b>, <b>Conviction</b>.</p><p>You appeared in 0 searches this week.</p>' + cta('Endorse Reginald back', '', '#0a66c2')) },
-      { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', subj: '99% OFF Persian Rug (it is a photo of a rug)',
-        body: '<p><b>Persian Rug (Photo)</b>: $0.49. Free shipping.</p><p>"It was a photo of a rug. As described." 4.1 stars.</p>' }],
+          '<p>Dr. Reginald Pemberton endorsed you for: <b>Leverage</b>, <b>Conviction</b>, <b>Electric Cats</b>.</p><p>You and Reginald have 0 connections in common. He has viewed your profile 41 times this week.</p>' + cta('Endorse Reginald back', '', '#0a66c2')) },
+      { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', subj: '99% OFF Bloomberg Terminal (it is a photo of a Bloomberg Terminal)',
+        body: '<p><b>Professional Trading Terminal (Photo)</b>: $0.49. Free shipping.</p><p>"It was a photo of a terminal. As described. Execution was slow." 4.1 stars.</p>' }],
   live: [{ from: 'The Rug Shop', addr: 'bookings@therugshop.co.nz', col: '#8a3b1d', subj: 'Your appointment is confirmed (party of 2)',
         body: '<p>Kia ora Jade,</p><p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.<br>The Rug Shop, Auckland</p>' }]
 };
@@ -240,7 +240,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 3) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 4) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
