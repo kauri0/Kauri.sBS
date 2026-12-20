@@ -110,6 +110,12 @@
   /* stage 0 (the first song): calm. The heading is still, the frame turns slowly */
   body.calm h1 .l, body.calm .grad { animation: none; }
   body.calm .frame { animation-duration: 14s; }
+  /* stage 3: she leaves the frame and dances loose over the page */
+  #loose { position: fixed; left: 0; top: 0; z-index: 25; width: min(44vmin, 360px); pointer-events: none; will-change: transform; transition: transform .19s cubic-bezier(.3,1.4,.5,1); }
+  #loose img { display: block; width: 100%; transition: transform .12s; }
+  .frame .gone { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; gap: .5rem; text-align: center; background: #150d28; color: rgba(255,255,255,.78); font-weight: 700; font-size: 1.1rem; }
+  .frame .gone div { font-size: 2.6rem; }
+  body.stomp main { transform: translateY(6px); }
   /* later stages: everything faster */
   body.s2 h1 .l { animation-duration: .8s; } body.s3 h1 .l { animation-duration: .32s; }
   body.s2 .frame { animation-duration: 1.1s; } body.s3 .frame { animation-duration: .35s; }
@@ -240,9 +246,37 @@ function setZ(z) {
   if (z <= zl) return; zl = z; banners(Math.min(8, zl)); pill();
   if (zl >= 3) document.querySelector('.sub').textContent = [...SUB].map(c => c !== ' ' && Math.random() < .12 ? zalgo(c, 1) : c).join('');   // just a touch
 }
+/* she breaks out of the frame at stage 3 (operator 2026-12-21: one of her only). Her gif assets/pink-flipper-frantic.gif
+   is 36 frames over 2.4 s: 12 poses of 0.2 s. Pose 1 is a jumping kick and pose 7 a jumping split; 0 and 8 are stomps.
+   She moves one hop per pose, leaps on the jumps, bounces off the screen edges and faces the way she is going. */
+new Image().src = 'assets/pink-flipper-frantic.gif';          // fetch it early so she is ready
+function breakout() {
+  if (breakout.on) return; breakout.on = true;
+  const inner = $('frame').querySelector('.inner'), r = inner.getBoundingClientRect();
+  const gone = document.createElement('div'); gone.className = 'gone'; gone.innerHTML = '<div>&#128269;</div>Jade has left the frame';
+  const box = document.createElement('div'), img = new Image(); box.id = 'loose'; img.alt = ''; box.appendChild(img);
+  let x = r.left, y = r.top, dx = 1, dy = -1, t0 = 0, last = -1;
+  img.onload = function () {
+    inner.appendChild(gone); document.body.appendChild(box); t0 = performance.now();
+    box.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+    setInterval(step, 40);
+  };
+  img.src = 'assets/pink-flipper-frantic.gif';
+  function step() {
+    const p = Math.floor(((performance.now() - t0) % 2400) / 200); if (p === last) return; last = p;
+    const w = box.offsetWidth, W = innerWidth - w, H = innerHeight - w, jump = p === 1 || p === 7;
+    x += dx * (jump ? 80 : 30); y += dy * (jump ? 36 : 14);
+    if (x < 0 || x > W) { dx = -dx; x = Math.max(0, Math.min(W, x)); }
+    if (y < 0 || y > H) { dy = -dy; y = Math.max(0, Math.min(H, y)); }
+    box.style.transform = 'translate(' + x.toFixed(0) + 'px, ' + (y - (jump ? 70 : 0)).toFixed(0) + 'px)';
+    img.style.transform = dx < 0 ? 'scaleX(-1)' : '';
+    if (p === 0 || p === 8) { document.body.classList.add('stomp'); setTimeout(function () { document.body.classList.remove('stomp'); }, 120); }
+  }
+}
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
   pill();
+  if (k === 3) breakout();
   const a = AC; if (MASTER && a) MASTER.gain.setTargetAtTime(ST.vol[k], a.currentTime, 1.2);
   burst(innerWidth * .25, innerHeight * .6, 40 * k); burst(innerWidth * .75, innerHeight * .6, 40 * k);
 }
@@ -277,7 +311,11 @@ every('quake', () => { document.body.classList.add('quake'); setTimeout(() => do
 let vis = 1; $('ctr').textContent = '0000001';
 (function count() {
   if (stage === 1) vis += 1; else if (stage === 2) vis += Math.floor(rnd(3, 70)); else if (stage === 3) vis += Math.floor(rnd(400, 9000));
-  $('ctr').textContent = String(Math.min(vis, 9999999)).padStart(7, '0');
+  /* operator 2026-12-21: it sticks at 99999, then turns hexadecimal and speeds up; at FFFFFFF it overflows, wraps to 1 and stays hex */
+  if (vis >= 99999 && !count.hex) { if (!count.hold) count.hold = Date.now(); vis = 99999; if (Date.now() - count.hold > 2000) count.hex = true; }
+  else if (count.hex) vis += Math.floor(vis * .012) + Math.floor(rnd(40, 900));
+  if (vis > 0xFFFFFFF) { $('ctr').textContent = 'OVERFLOW'; vis = 1; count.hold = 0; setTimeout(count, 3000); return; }
+  $('ctr').textContent = count.hex ? vis.toString(16).toUpperCase().padStart(7, '0') : String(vis).padStart(7, '0');
   setTimeout(count, ST.count[stage] || 1000);
 })();
 
