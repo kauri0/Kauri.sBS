@@ -102,7 +102,7 @@
   .marquee { position: fixed; left: -5vw; right: -5vw; z-index: 3; overflow: hidden; white-space: nowrap; padding: .8rem 0;
     border-block: 1px solid rgba(255,255,255,.14); background: rgba(10,6,20,.82); }
   .marquee.bot { bottom: 0; }
-  .marquee.top { top: 0; transform-origin: 30% 50%;  /* tilt set by the script */ background: rgba(255,78,205,.85); padding: .45rem 0; }
+  .marquee.top { top: 0; left: -15vw; right: -15vw; transform-origin: 50% 50%;  /* tilt set by the script */ background: rgba(255,78,205,.85); padding: .45rem 0; }
   .marquee div { display: inline-block; will-change: transform; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
   .marquee.top div { color: #12091f; font-size: .85rem; }   /* both banners are moved by the script, faster each stage */
   .marquee span { margin: 0 1.4rem; } .marquee em { font-style: normal; color: var(--a); } .marquee.top em { color: #fff; }
@@ -376,7 +376,8 @@ addEventListener('resize', widths); if (document.fonts) document.fonts.ready.the
   mq2X = (mq2X + ST.mq2[stage] * dt) % (mq2W || 1); $('mq2').style.transform = 'translateX(' + (mq2X - mq2W).toFixed(1) + 'px)';
   /* the top banner starts level and slowly tips over: a little more each stage, and at the last stage it swings */
   tilt = Math.max(ST.tilt[stage], tilt - ST.tiltRate[stage] * dt); swing += dt;
-  mqTop.style.transform = 'rotate(' + (tilt + (stage === 3 ? Math.sin(swing * 2.2) * 5 : 0)).toFixed(2) + 'deg) translateY(-6px)';
+  const ang = tilt + (stage === 3 ? Math.sin(swing * 2.2) * 5 : 0), drop = innerWidth * .5 * Math.sin(Math.abs(ang) * Math.PI / 180);   // tips about its middle and drops so the high end stays on screen: always edge to edge (operator 2026-12-21)
+  mqTop.style.transform = 'translateY(' + (drop - 6).toFixed(1) + 'px) rotate(' + ang.toFixed(2) + 'deg)';
   hueA = (hueA + ST.hue[stage] * dt) % 360; blobs.style.filter = 'hue-rotate(' + hueA.toFixed(1) + 'deg)';
   requestAnimationFrame(move);
 })(performance.now());
