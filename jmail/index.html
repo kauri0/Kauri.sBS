@@ -200,14 +200,14 @@ function seed() {
         '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
         '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
         '<p>To proceed, kindly reply with your full name, home address, phone number and a copy of your passport. A small processing fee of USD $340 will be required for the Certificate of Inheritance.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
-    { from: 'Paul Norris', addr: 'cio-desk@pemberton-brokerage.co', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook: 2027, fragmentation not collapse',
+    { from: 'Paul Norris', addr: 'cio-desk@kauribbrokerage.co.nz', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook: 2027, fragmentation not collapse',
       body: '<p><b>Capital Market Outlook</b><br>Chief Investment Office &middot; Week of 14 December 2026</p>' +
         '<p><b>2027 Outlook: Fragmentation, Not Collapse.</b> Our base case for 2027 is slower but positive global growth of around 2.6%, with the main risks political rather than cyclical. We expect tariff escalation to resume after the mid-year reviews of existing trade deals, and effective US tariff rates to stay near their highest levels since the 1930s. Supply chains are rerouting through Mexico, Vietnam and India rather than coming home, and we prefer the beneficiaries of that rerouting to purely domestic plays.</p>' +
         '<p><b>Geopolitics: Russia and China, an Uneasy Partnership.</b> Markets price the Russia&ndash;China relationship as a single bloc. We think that is too simple. Friction over Central Asian gas pricing, Arctic shipping lanes and the terms of yuan settlement is growing, and a visible cooling would be a modest positive for European risk assets. We keep a small overweight to gold as a hedge against both escalation and sanction-driven diversification of central bank reserves.</p>' +
         '<p><b>The Dollar: Peak Exceptionalism?</b> The US dollar remains overvalued on most long-run measures. The Federal Reserve is closer to the end of its easing cycle than the ECB or the RBNZ, so rate differentials are narrowing, while large fiscal deficits and tariff uncertainty weigh on foreign demand for Treasuries. We expect a gradual rather than disorderly decline of 5&ndash;8% on a trade-weighted basis over 2027. For NZD- and GBP-based investors this argues for partially hedging US equity exposure.</p>' +
         '<p><b>Electric Cats: The Quiet Megatrend.</b> Few investors are positioned for what we believe is the defining consumer theme of the decade. New Zealand electric cat registrations rose 38% year on year, yet South Island adoption has stalled on cold weather, distance between towns and a shortage of qualified vets. In our view that is the opportunity: we would overweight charging infrastructure and veterinary property, and stay cautious on wool, where farmers increasingly cite electric cats as a reason for lost sleep. Leopard-class models remain expensive; tabbies offer better value.</p>' +
         '<p><b>Positioning.</b> Neutral equities; overweight quality and dividend growers; modest extension of duration; overweight gold; underweight the US dollar. Volatility around tariff deadlines is an opportunity to add, not to chase.</p>' +
-        '<p>Sincerely,<br>Paul Norris<br>Chief Investment Officer, Pemberton Brokerage</p>' +
+        '<p>Sincerely,<br>Paul Norris<br>Chief Investment Officer, Kauri B Brokerage</p>' +
         '<p class="legal">Past performance is not a reliable indicator of future results. Investment products are not insured, are not a deposit and may lose value. This material is for information only and is not a recommendation to buy or sell any security, or any cat.</p>' },
     { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
@@ -346,20 +346,20 @@ function crashMails(t) {
         '<p class="legal">Document 41 of 3. Released under the Freedom of Rugs Act. Some names withheld. Most names withheld. All names withheld.</p>' },
     { from: 'BLOOMBURG Alerts', addr: 'alerts@bloomburg.terminal', col: '#e37400', subj: 'Price alert: ' + sym + ' moved -99.6%',
       body: '<p>Your alert <b>"tell me if anything bad happens"</b> was triggered 41 times.</p><p>We have disabled it, as it was not helping.</p>' },
-    { from: 'Pemberton Brokerage Ltd', addr: 'margin-desk@pemberton-brokerage.co', col: '#c5221f', tag: 'LEGAL', subj: 'URGENT: Margin call and closure of account ' + team,
+    { from: 'Kauri B Brokerage', addr: 'margin-desk@kauribbrokerage.co.nz', col: '#c5221f', tag: 'LEGAL', subj: 'URGENT: Margin call and closure of your Kauri B Brokerage account',
       body: '<p>Dear ' + NAME + ',</p>' +
-        '<p>We refer to your ' + side + ' position in <b>' + esc(sym) + '</b> (' + esc(company) + '), opened today at ' + time + ' at <b>' + lev + 'x leverage</b>, as part of the Pemberton Cup.</p>' +
+        '<p>We refer to your ' + side + ' position in <b>' + esc(sym) + '</b> (' + esc(company) + '), opened today at ' + time + ' at <b>' + lev + 'x leverage</b>, as part of the Pemberton Cup, through <b>your Kauri B Brokerage account</b>. As a reminder, Kauri B Brokerage is your broker, and is owned and run by your brother, Kauri. The money you traded with was his. It is now nobody\'s.</p>' +
         '<p><b>1. Margin call.</b> At ' + time + ' your account equity fell below zero. You were required to deposit additional collateral of <b>' + money(loss) + '</b> immediately. You were given 0.4 seconds to do so. You did not.</p>' +
         '<p><b>2. Closure.</b> We have therefore closed your account. The rug has been pulled. We are not the rugpullers. We have never met the rugpullers. Please stop asking.</p>' +
         '<p><b>3. Fees.</b> Under clause 14(b) of the agreement you accepted by registering, the following fees now apply:</p>' +
         '<table><tr><td>Trading loss</td><td>' + money(loss) + '</td></tr><tr><td>Liquidation fee</td><td>$4,000.00</td></tr><tr><td>Rugpull handling fee</td><td>$12,500.00</td></tr>' +
         '<tr><td>Electric cat charging levy</td><td>$311.00</td></tr><tr><td>Emotional damages (Dr. Pemberton)</td><td>$90,000.00</td></tr><tr><td>Fee for this email</td><td>$45.00</td></tr>' +
         '<tr><td>Fee for reading this email</td><td>$45.00</td></tr><tr class="total"><td>Total payable</td><td>' + money(Math.abs(loss) + 106901) + '</td></tr></table>' +
-        '<p class="big">' + money(Math.abs(loss) + 106901) + ' is payable to Kauri by 31 February 2027.</p>' +
+        '<p class="big">You now owe your brother ' + money(Math.abs(loss) + 106901) + '.<br>Payable to Kauri B Brokerage (Kauri) by 31 February 2027.</p>' +
         '<p>This is a legal contract. By reading this email you have agreed to it. By not reading it you have also agreed to it.</p>' +
         '<a class="paybtn" href="payment.html" target="_blank">Click here to see your payment options</a>' +
-        '<p>Kind regards,<br>The Margin Desk<br>Pemberton Brokerage Ltd<br><i>"We were there when it happened."</i></p>' +
-        '<p class="legal">Pemberton Brokerage Ltd is not regulated by anyone. Past performance is not indicative of anything. If you received this email in error, you still owe the money. Please consider the environment before printing this email; the electric cats are watching.</p>' }
+        '<p>Kind regards,<br>Kauri<br>Managing Director, Head of Margin and Your Brother<br>Kauri B Brokerage<br><i>"Family first. Margin second. Actually margin first."</i></p>' +
+        '<p class="legal">Kauri B Brokerage is not regulated by anyone, including Mum. Past performance is not indicative of anything. If you received this email in error, you still owe the money. Please consider the environment before printing this email; the electric cats are watching.</p>' }
   ];
 }
 
