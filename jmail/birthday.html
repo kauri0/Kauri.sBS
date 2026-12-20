@@ -239,7 +239,7 @@ document.querySelectorAll('h1 .wob').forEach(el => {
    (0 = song 1, 1 = the orchestra, 2 = the recording, 3 = the recording with the recorder, and it stays at 3).
    Banners in px/s, hue in degrees/s, timers in ms (0 = off), vol = the music's master volume. */
 const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95, 320], trail: [.35, .75, 1, 1.4], emo: [0, .1, .22, .45],
-  balloon: [4500, 1300, 650, 300], pop: [0, 20000, 9500, 3500], popMax: [0, 2, 4, 7], glitch: [0, 2600, 1400, 700], quake: [0, 0, 7000, 2800],
+  balloon: [4500, 1300, 650, 300], pop: [0, 20000, 9500, 3500], popMax: [0, 2, 4, 7], glitch: [0, 0, 1400, 700], quake: [0, 0, 7000, 2800],
   count: [0, 350, 110, 45], xmas: [.06, .12, .22, .4], vol: [.5, .72, .9, 1], tilt: [0, 0, -4, -10], tiltRate: [0, 0, .12, .5] };   // level until the recording, then it starts to tip
 let stage = 0;
 /* Zalgo level (operator 2026-12-21: not before song 5): 1 in song 5, 3 in song 6, then one more every time song 6 comes round */
@@ -811,7 +811,7 @@ function rockLayer(t, k) {
   for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = 21 * v / (1 + 20 * Math.abs(v)); }
   sh.curve = c; s.buffer = b; s.connect(dry); s.connect(sh); sh.connect(wet); dry.connect(out); wet.connect(out); out.connect(master());
   const clean = k === 0 ? 14 : 0, worst = k === 0 ? 40 : 0;                     // first time: 14 s clean, then worse until 40 s
-  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.8, t + (k ? .05 : 1.5)); out.gain.setValueAtTime(.8, t + len - .3); out.gain.linearRampToValueAtTime(0, t + len);
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + (k ? .05 : 1.5)); out.gain.setValueAtTime(1, t + len - .3);   // 25% louder (operator 2026-12-21) out.gain.linearRampToValueAtTime(0, t + len);
   dry.gain.setValueAtTime(k ? .35 : 1, t); wet.gain.setValueAtTime(k ? .6 : 0, t);
   if (!k) { dry.gain.setValueAtTime(1, t + clean); dry.gain.linearRampToValueAtTime(.35, t + worst); wet.gain.setValueAtTime(0, t + clean); wet.gain.linearRampToValueAtTime(.6, t + worst); }
   s.playbackRate.setValueAtTime(ROCK_RATE, t);
