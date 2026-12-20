@@ -76,7 +76,7 @@
     16: 'Without limiting the foregoing, an Event of Default shall occur if the Participant opens a position of more than fifty (50) times leverage, an event which the Introducing Broker considers to be likely.',
     20: 'The Participant acknowledges that the Introducing Broker may be a member of the Participant\'s family, and agrees that this shall not reduce any amount payable and may, at the Introducing Broker\'s discretion, increase it.',
     31: 'Complaints shall be submitted in writing, in triplicate, by fax, and shall be considered by the Organiser at the next Annual General Meeting of the Pemberton Cup, of which there has not yet been one.',
-    50: 'The Participant shall not ride, charge, insure or otherwise rely upon any electric cat for the purpose of meeting any Margin call. Leopard-class models are excluded from Collateral.',
+    50: 'The Participant shall not charge, insure, pledge or otherwise rely upon any electric cat for the purpose of meeting any Margin call. Premium-model cats are excluded from Collateral.',
     51: 'Where any rug is pulled in connection with any Position, the Participant agrees that it was not pulled by the Desk, the Organiser or the Introducing Broker, and that the Participant will stop asking.'
   };
   var docHTML = null, docWords = 0;
@@ -110,7 +110,7 @@
     ['Are you employed by a financial regulator, a stock exchange or the Organiser?', null],
     ['Have you ever pulled a rug, or been present when a rug was pulled?', null],
     ['Do you currently own, lease or ride an electric cat?', null],
-    ['Are you, or have you ever been, a leopard?', 'No'],
+    ['Are you, or have you ever been, a robot cat?', 'No'],
     ['Is anyone pressuring you to trade today (excluding Hamish)?', 'No'],
     ['Do you agree that the answer to this question is "No"?', 'No'],
     ['Have you read all of the questions above?', 'Yes']

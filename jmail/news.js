@@ -112,19 +112,19 @@ window.NEWS = {
     ]
   },
   ECAT: {
-    des: { sector: 'Transport / Electric Big Cats', ceo: 'Dr. Leo Pardus', cap: '$0.3B', pe: '-4.0', hq: 'Tauranga, NZ',
-      about: 'Breeds, charges and leases solar-panelled leopards and lions for road use. Otago division: one large tabby.' },
+    des: { sector: 'Consumer Robotics / Electric Cats', ceo: 'Dr. Leo Pardus', cap: '$0.3B', pe: '-4.0', hq: 'Tauranga, NZ',
+      about: 'Builds, programs and sells robot cats. Bird-safe, DOC-approved, indifferent. Otago division: one unit, location unknown.' },
     items: [
-      { h: '*NZ ELECTRIC CAT ADOPTIONS HIT RECORD; LEOPARD CHARGING QUEUES IN TAURANGA', imp: 4.4,
-        body: 'Adoptions rose 140% in the North Island. Queues at charging rocks stretched round the block, mostly because nobody wants to tell a leopard to wait.' },
-      { h: 'SOLAR LION THROWS RIDER ON STATE HIGHWAY 1; "STILL CHEAPER THAN PETROL"', imp: -2.0,
-        body: 'The rider was unhurt and says she will keep the lion. "Zero emissions, great acceleration, mild hostility," she said.' },
+      { h: '*NZ ELECTRIC CAT ADOPTIONS HIT RECORD; SUNNY WINDOWSILL SHORTAGE IN TAURANGA', imp: 4.4,
+        body: 'Adoptions rose 140% in the North Island. Sunny windowsills now sell at a premium, mostly because nobody wants to tell a cat to move.' },
+      { h: 'ROBOT CAT KNOCKS $40,000 VASE OFF MANTELPIECE; "JUST LIKE THE REAL THING"', imp: -2.0,
+        body: 'The owner says she will keep the cat. "Zero emissions, no litter tray, mild contempt," she said.' },
       { h: 'ECAT: SOUTH ISLAND CATS "SLEEPY BY 3 PM"; SHARES FALL', imp: -3.2,
-        body: 'The company confirmed weak winter sun leaves southern cats asleep by mid-afternoon. A Pemberton Cup team is said to have "a theory about Canterbury".' },
-      { h: 'ECAT UNVEILS "NIGHT LEOPARD" WITH BATTERY PACK', imp: 3.8,
-        body: 'The new model runs after dark on a battery strapped to its back. Early riders praise the range but report "unsettling purring at 2 am".' },
-      { h: 'OTAGO TABBY RETURNS TO WORK AFTER NAP', imp: 1.6,
-        body: 'The only electric cat left in Otago has resumed duties after a nap that lasted most of the quarter. Local adoption is now up 25% (from 4 to 5).' }
+        body: 'The company confirmed weak winter sun sends southern cats into sleep mode by mid-afternoon. A Pemberton Cup team is said to have "a theory about Canterbury".' },
+      { h: 'ECAT UNVEILS "NIGHT CAT" WITH SPARE BATTERY', imp: 3.8,
+        body: 'The new model stays awake after dark on a spare battery. Early owners praise the range but report "unsettling purring at 2 am".' },
+      { h: 'OTAGO UNIT COMES HOME AFTER NAP', imp: 1.6,
+        body: 'The only electric cat left in Otago has come home after a nap that lasted most of the quarter. Local adoption is now up 25% (from 4 to 5).' }
     ]
   }
 };
