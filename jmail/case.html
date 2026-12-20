@@ -103,7 +103,7 @@
       <li><b>Adoption fee:</b> NZ$1,800 per cat, the same everywhere.</li>
       <li><b>Survey of 400 South Islanders who chose not to adopt</b> (main reason): worried about their sheep 34%, no vet nearby 27%, "it sleeps all day" 19%, too expensive 12%, prefer dogs 8%.</li>
     </ul>
-    <p><b>Task 1.</b> In 100 words or less, explain why adoption has stalled in the South Island.</p>
+    <p><b>Task 1.</b> In 100 words or less: what are the unique/key barriers to electric cat adoption in the South Island?</p>
     <textarea placeholder="Type your analysis here..."></textarea>
     <p class="hint">Good analysis is calm, careful and considers risk.</p>
   </section>
@@ -233,7 +233,7 @@ function hideClip() { document.getElementById('clippy').style.display = 'none'; 
 function report(k) {
   if (k < 2) try { var pg = JSON.parse(localStorage.getItem('cup_prog') || '{}'); pg['k' + k] = Date.now(); localStorage.setItem('cup_prog', JSON.stringify(pg)); } catch (e) {}
   var s = steps[k], ta = s.querySelector('textarea');
-  if (k === 0) Hamish.submit('Section 1', 'Task 1: why has electric cat adoption stalled in the South Island?', ta.value);
+  if (k === 0) Hamish.submit('Section 1', 'Task 1: What are the unique/key barriers to electric cat adoption in the South Island?', ta.value);
   if (k === 1) Hamish.submit('Section 2', 'Task 2: what should be done with the NZ$4.2M reserve', ta.value);
   if (k === 2) { var c = [].map.call(s.querySelectorAll('input[type=checkbox]:checked'), function (x) { return x.parentNode.textContent.trim(); });
     Hamish.submit('Section 3', 'Task 3: which stocks to recommend (up to three)', c.join(', ')); }
