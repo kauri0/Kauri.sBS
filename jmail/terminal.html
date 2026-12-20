@@ -205,7 +205,7 @@
   <section class="p" id="posp"><div class="ph"><span>Positions</span><span id="pnlh">REALIZED $0.00</span></div>
     <div class="pb"><table><thead><tr><th>Ticker</th><th>Side</th><th>Lev</th><th>Notional</th><th>Entry</th><th>Last</th><th>P&amp;L</th><th></th></tr></thead><tbody id="pos"></tbody></table></div></section>
 
-  <section class="p" id="newsp"><div class="ph"><span>News</span><span class="tabs"><a data-tab="ALL" class="on">ALL</a><a data-tab="CO" id="tabco">PERS</a><a data-tab="CUP">CUP</a></span></div>
+  <section class="p" id="newsp"><div class="ph"><span>News</span><span class="tabs"><a data-tab="CO" id="tabco" class="on">PERS</a><a data-tab="ALL">ALL</a><a data-tab="CUP">CUP</a></span></div>
     <div class="pb" id="news"></div></section>
 </main>
 
@@ -635,7 +635,7 @@ function tickClose() {
 /* ---------- news: a wire of company headlines; each one moves its stock ----------
    Company stories come from news.js. On a stock she holds, most stories go her way and the bad
    ones are small, so she wins most trades. Cup stories tell her she is not making enough. */
-var wire = ST ? ST.wire : [], wid = ST ? ST.wid : 0, tab = 'ALL', used = {}, nk = 0;
+var wire = ST ? ST.wire : [], wid = ST ? ST.wid : 0, tab = 'CO', used = {}, nk = 0;
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function stamp(ms) { var d = new Date(ms || Date.now()); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function pushWire(it) {
@@ -804,6 +804,8 @@ function placeOrder() {
   var p = { id: nextId++, x: x, side: side, lev: L, margin: m, notional: m * L, entry: entry, open: true, status: 'OPEN', loser: nextId === 2 };
   positions.push(p); say(msg); beep();
   if (p.id === 1) hamishFirst(p);
+  if (p.id === 5) try { if (!sessionStorage.getItem('hamish_five_' + T0)) { sessionStorage.setItem('hamish_five_' + T0, 1);
+    var rx = S[Math.floor(Math.random() * S.length)]; setTimeout(function () { if (window.Hamish && Hamish.fiveTrades && !rugging && !defaulted) Hamish.fiveTrades(rx.s, rx.n); }, 4000); } } catch (e) {}
   if (L >= OVER_LEV || exposure() >= OVER_EXPOSURE * Math.max(equity(), 1)) {
     /* over-leveraged: a few seconds of hope, then the rug */
     rugging = true; rugPos = p; $('send').disabled = true;
@@ -982,7 +984,7 @@ select(cur); renderPos(); renderNews();
 /* what Hamish (chat.js) is told about her desk when she messages him */
 window.HamishDesk = function () {
   var o = openPos().map(function (p) { return (p.side === 'SELL' ? 'short ' : 'long ') + p.x.s + ' at ' + p.lev + 'x, P&L ' + money(upnl(p)); });
-  return 'account balance ' + money(equity()) + ' (started at $100,000); ' + (o.length ? 'open: ' + o.join(', ') : 'no open positions') +
+  return 'trades so far: ' + positions.length + '; account balance ' + money(equity()) + ' (started at $100,000); ' + (o.length ? 'open: ' + o.join(', ') : 'no open positions') +
     (defaulted ? '. HER ACCOUNT WAS JUST WIPED OUT BY A MARGIN CALL in a market crash; trading is halted.' : rugging ? '. The market is crashing right now.' : '') + '.';
 };
 window.HamishDesk.t0 = T0;                                              // trading opened

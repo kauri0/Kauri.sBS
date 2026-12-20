@@ -124,7 +124,7 @@ window.Hamish = (function () {
       try { localStorage.setItem('hamish_in', JSON.stringify({ id: Date.now() + Math.random(), text: t })); } catch (x) {}
     };
     var nop = function () {};
-    return { submit: nop, enter: nop, memoSent: nop, judged: nop, activity: nop, firstTrade: nop, inRed: nop };
+    return { submit: nop, enter: nop, memoSent: nop, judged: nop, activity: nop, firstTrade: nop, inRed: nop, fiveTrades: nop };
   }
   /* what she types in another tab arrives here as if typed in this one */
   addEventListener('storage', function (e) {
@@ -298,16 +298,6 @@ window.Hamish = (function () {
     if (saved) { history = saved.history || []; lines = saved.lines || []; total = lines.length; lines.forEach(function (l) { line(l[0], l[1], l[2], true); }); }
     share();
     box.style.display = ''; restorePos();
-    /* 3 minutes into trading he bursts in once: not enough money, go all in with leverage (once per session, survives a refresh) */
-    var key = String(desk.t0 || '');
-    if (key && sessionStorage.getItem('hamish_push') !== key) setTimeout(function () {
-      if (away || (desk.crashed && desk.crashed())) return;
-      try { sessionStorage.setItem('hamish_push', key); } catch (e) {}
-      open();
-      stage = { text: '[Stage direction: She has been trading for 3 minutes and you have been watching her desk from the lab. Burst in, unprompted, panicking: something like "we need to make MORE MONEY what are you doing??". The other teams are pulling ahead. Push her hard to pick ONE stock, crank the leverage right up and go ALL IN (the margin slider goes to ALL IN). Name a specific ticker. Caps energy, 2 short IMs.]',
-        canned: 'we need to make MORE MONEY. what are u doing??\n\npick one. leverage all the way up. ALL IN. the nephew is miles ahead' };
-      pump();
-    }, Math.max(4000, (desk.t0 || Date.now()) + 180000 - Date.now()));
   }
 
   function activity() {}   // kept for case.html: he no longer nags when she goes quiet
@@ -324,7 +314,15 @@ window.Hamish = (function () {
     setTimeout(pump, 1800);
   }
   function firstTrade(sym, coName) { deskLine('what are you doing??? you didn\'t even consult me? guys seriously?', 'she just opened her first trade, in ' + sym + ', without asking you', sym, coName); }
+  function fiveTrades(sym, coName) {
+    if (mirror) return;
+    if (away) { clearTimeout(awayTimer); away = false; replies = 0; box.classList.remove('away'); box.querySelector('#imst').textContent = buddy + ' (Member ' + num + ') is Online'; line('sys', '', buddy + ' is back Online'); }
+    open();
+    stage = { text: '[Stage direction: She has now made 5 trades and you have been watching the standings from the lab: the team is STILL behind the other teams. Burst in, unprompted: complain that you are still behind after all that, then tell her to stop messing around and YOLO the lot: ALL IN at 1000x leverage (leverage slider all the way up, margin slider to ALL IN) on ' + sym + ' (' + coName + '), a ticker you clearly picked at random; give one made-up reason. Caps energy, 2 short IMs.]',
+      canned: 'five trades and we are STILL behind. this is embarrassing\n\nok stop messing around. ALL IN. 1000x. ' + sym + '. trust me' };
+    pump();
+  }
   function inRed(sym, coName) { deskLine('crap crap we\'re already in the red! what should we do?', 'her first trade, in ' + sym + ', has just gone into loss', sym, coName); }
 
-  return { submit: submit, enter: enter, memoSent: memoSent, judged: judged, activity: activity, firstTrade: firstTrade, inRed: inRed };
+  return { submit: submit, enter: enter, memoSent: memoSent, judged: judged, activity: activity, firstTrade: firstTrade, inRed: inRed, fiveTrades: fiveTrades };
 })();
