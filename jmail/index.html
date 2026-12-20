@@ -32,6 +32,12 @@
   .row .sn, .row .sb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .sb span { color: #5f6368; font-weight: normal; } .row .dt { text-align: right; font-size: 12px; }
   .empty { padding: 40px; text-align: center; color: #5f6368; }
+  .tag.upd { background: #e8eaed; color: #3c4043; font-weight: normal; }
+  .em { max-width: 640px; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; margin: 6px 0 10px; }
+  .em-h { padding: 26px 20px; text-align: center; }
+  .em-b { padding: 6px 28px 14px; } .em-b h2 { font: 600 24px Arial, sans-serif; margin: 18px 0 10px; }
+  .em-f { background: #f5f5f5; color: #5f6368; font-size: 12px; padding: 16px 28px; text-align: center; }
+  .em-btn { display: inline-block; color: #fff !important; text-decoration: none; padding: 12px 28px; border-radius: 24px; font-weight: bold; }
   .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: #fce8e6; color: #c5221f; font-weight: bold; margin-right: 6px; }
   #reader { display: none; padding: 20px 28px 40px; }
   .back { cursor: pointer; color: #5f6368; font-size: 14px; margin-bottom: 14px; display: inline-block; }
@@ -124,7 +130,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_prog', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
@@ -135,37 +141,106 @@ function money(n) { return '$' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?
 function colorFor(a) { var h = 0; for (var i = 0; i < a.length; i++) h = (h * 31 + a.charCodeAt(i)) | 0; return ['#1a73e8', '#188038', '#e37400', '#c5221f', '#7c4dff', '#00897b', '#8a3b1d', '#5f6368'][Math.abs(h) % 8]; }
 function fmt(t) { var d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? d.toTimeString().slice(0, 5) : MON[d.getMonth()] + ' ' + d.getDate(); }
 
-/* ---------- the starting inbox: Kauri's birthday email, and a few days of unread junk ---------- */
+/* ---------- the starting inbox: Kauri's birthday email, genuine-looking mail from the last few days, a few ridiculous ones between ---------- */
+var RICK = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+/* a marketing-email card: header band, content, grey footer */
+function card(head, inner, foot) {
+  return '<div class="em"><div class="em-h" style="' + head[0] + '">' + head[1] + '</div><div class="em-b">' + inner + '</div>' +
+    '<div class="em-f">' + (foot || 'You received this email because you have an account with us. <a href="#" onclick="return false">Unsubscribe</a> &middot; <a href="#" onclick="return false">Privacy Statement</a>') + '</div></div>';
+}
+function cta(label, href, col) { return '<p style="text-align:center;margin:22px 0"><a class="em-btn" style="background:' + (col || '#0b57d0') + '" href="' + (href || '#') + '"' + (href ? ' target="_blank"' : ' onclick="return false"') + '>' + label + '</a></p>'; }
+var MS = '<span style="display:inline-grid;grid-template-columns:11px 11px;gap:2px;vertical-align:middle;margin-right:8px"><i style="background:#f25022;height:11px"></i><i style="background:#7fba00"></i><i style="background:#00a4ef;height:11px"></i><i style="background:#ffb900"></i></span>';
+var GOOG = '<span style="font:500 26px Arial"><b style="color:#4285f4;font-weight:500">G</b><b style="color:#ea4335;font-weight:500">o</b><b style="color:#fbbc04;font-weight:500">o</b><b style="color:#4285f4;font-weight:500">g</b><b style="color:#34a853;font-weight:500">l</b><b style="color:#ea4335;font-weight:500">e</b></span>';
+
 function seed() {
   var now = Date.now(), d0 = new Date(); d0.setHours(7, 2, 0, 0); var k = Math.min(now - 180000, d0.getTime());
-  var ago = function (days, h) { var d = new Date(now - days * DAY); d.setHours(h, Math.floor(Math.random() * 60), 0, 0); return d.getTime(); };
+  var ago = function (days, h) { var d = new Date(now - days * DAY); d.setHours(h, Math.floor(Math.random() * 60), 0, 0); return Math.min(d.getTime(), k - 60000 * (days + 1)); };
+  var code = String(100000 + Math.floor(Math.random() * 900000));
   var m = [
     { from: 'Kauri', addr: KAURI, col: '#7c4dff', t: k, key: 'kauri', subj: 'happy birthday!!',
       body: '<p>happy birthday jadie!</p><p>i made you a website, thought I\'d get you back, note it\'s somewhat unhinged. <a href="birthday.html" target="_blank">click here to see it</a></p>' },
-    { from: 'NZ Electric Cat Authority', addr: 'noreply@nzeca.govt.nz', col: '#1a73e8', t: ago(1, 18), subj: 'Your leopard is fully charged',
-      body: '<p>Your electric leopard (registration ZAP-412) is at 100%.</p><p>It has also eaten the charging cable. A replacement cable has been dispatched. Please do not stand near the leopard when it arrives.</p>' },
-    { from: 'Prince Farhad of Rugs', addr: 'royal.treasury@rugkingdom.biz', col: '#b45309', t: ago(1, 11), subj: 'CONFIDENTIAL BUSINESS PROPOSAL (rugs)',
-      body: '<p>DEAR BELOVED,</p><p>I am a prince with 40,000 rugs trapped in a warehouse. I require only your bank details and a large van.</p><p>You will receive 30% of the rugs.</p>' },
-    { from: 'LinkedIn', addr: 'notifications@linkedin.example', col: '#0a66c2', t: ago(1, 8), subj: 'Dr. R. Pemberton endorsed you for Soil',
-      body: '<p>Dr. R. Pemberton endorsed you for: <b>Soil</b>, <b>Leverage</b>, <b>Rugs</b>.</p><p>You appeared in 0 searches this week.</p>' },
-    { from: 'University Library', addr: 'library@auckland.ac.nz', col: '#5f6368', t: ago(2, 16), subj: 'Overdue: "Capillary Rise in Layered Soils" (1996)',
-      body: '<p>This item is 9,810 days overdue.</p><p>Fine: $22,12,1998 GBP. Payable to Kauri, for some reason.</p>' },
-    { from: 'The Rug Shop', addr: 'bookings@therugshop.co', col: '#8a3b1d', t: ago(2, 10), subj: 'Your appointment is confirmed (party of 2)',
-      body: '<p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.</p>' },
-    { from: 'Leopard Insurance Direct', addr: 'quotes@leopardinsure.co.nz', col: '#188038', t: ago(2, 9), subj: 'Is your electric leopard covered?',
-      body: '<p>Comprehensive cover from $9 a month.</p><p>Excludes: biting, solar flares, sleepiness after 3 pm, the rider.</p>' },
-    { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', t: ago(3, 20), subj: '99% OFF Persian Rug (it is a photo of a rug)',
-      body: '<p><b>Persian Rug (Photo)</b>: $0.49. Free shipping.</p><p>"It was a photo of a rug. As described." 4.1 stars.</p>' },
-    { from: 'Wool Futures Trust', addr: 'investors@woolfutures.example', col: '#7a5a40', t: ago(3, 12), subj: 'Q4 investor update: the sheep are confident',
-      body: '<p>The sheep remain confident.</p><p>Management is less confident.</p>' },
-    { from: 'Spotify', addr: 'no-reply@spotify.example', col: '#1db954', t: ago(3, 7), subj: 'Your 2026 Wrapped: you listened to "Dial-up Modem Sounds" 412 times',
-      body: '<p>You listened to <b>Dial-up Modem Sounds</b> 412 times.</p><p>You are in the top 0.01% of modem listeners worldwide.</p>' }
+    { from: 'Google', addr: 'no-reply@accounts.google.com', col: '#b06000', t: ago(0, 1), subj: 'Security alert', tag: 'Updates',
+      body: card(['background:#fff;border-bottom:1px solid #eee', GOOG], '<h2 style="text-align:center;font-weight:400">A new sign-in on Windows</h2><p style="text-align:center">' + ME + '</p><hr style="border:0;border-top:1px solid #ddd">' +
+        '<p style="text-align:center">We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don\'t need to do anything. If not, we\'ll help you secure your account.</p>' + cta('Check activity') +
+        '<p style="text-align:center;font-size:13px;color:#5f6368">You can also see security activity at<br><a href="#" onclick="return false">https://myaccount.google.com/notifications</a></p>',
+        'You received this email to let you know about important changes to your Google Account and services.<br>&copy; 2026 Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA') },
+    { from: 'GB Underwater Hockey', addr: 'selection@gbunderwaterhockey.org.uk', col: '#012169', t: ago(1, 19), subj: 'Selection: GB Senior Women, 2027 Underwater Hockey World Championships',
+      body: card(['background:#012169;color:#fff', '<b style="font:800 22px Arial;letter-spacing:.08em">GB UNDERWATER HOCKEY</b><br><span style="font-size:12px;letter-spacing:.2em;color:#c8102e">&#9679;</span> <span style="font-size:12px;letter-spacing:.2em">OCTOPUSH &middot; EST. 1954</span>'],
+        '<p>Dear Jade,</p><p>Following a recommendation from a member of our scouting network, the GB selection panel would like to invite you to join the <b>GB Senior Women\'s squad</b> for the <b>2027 Underwater Hockey World Championships</b>.</p>' +
+        '<p>Our scouts were particularly impressed by your breath-hold, your stick work and your "general composure underwater". We understand you may not currently hold a British passport; the panel considers this a minor administrative matter.</p>' +
+        '<table><tr><td>Squad camp</td><td>Crystal Palace National Sports Centre</td></tr><tr><td>Kit</td><td>Fins, mask, snorkel, glove, stick (provided)</td></tr><tr><td>Reply by</td><td>Friday</td></tr></table>' +
+        '<p>Places are limited and are offered in order of confirmation.</p>' + cta('Confirm your place in the squad', RICK, '#c8102e') +
+        '<p>Yours in the deep end,<br><b>Graham Pike</b><br>Head of Selection, GB Underwater Hockey</p>',
+        'GB Underwater Hockey is a volunteer-run sports body. You are receiving this email because you were nominated. <a href="#" onclick="return false">Unsubscribe</a>') },
+    { from: 'NZ Post', addr: 'tracking@nzpost.co.nz', col: '#e4002b', t: ago(1, 11), subj: 'Your parcel has been delivered', tag: 'Updates',
+      body: card(['background:#e4002b;color:#fff', '<b style="font:900 24px Arial">NZ Post</b>'], '<p style="text-align:center">Kia ora,</p><h2 style="text-align:center;margin:6px 0">Your parcel has been delivered.</h2>' +
+        '<p style="text-align:center">From <b>THE RUG SHOP LTD (AUCKLAND)</b></p><p style="text-align:center;font-size:20px"><b>Delivered</b><br>' + (function () { var d = new Date(now - DAY); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); })() + '<br>11:41</p>' +
+        '<p style="text-align:center">Left in a safe place: <b>under the doormat</b></p>' + cta('Track your parcel', '', '#e4002b') + '<p style="text-align:center"><a href="#" onclick="return false">Report loss or damage</a></p>',
+        'How was your delivery today? <a href="#" onclick="return false">We\'d love your feedback</a>') },
+    { from: 'Jmail Accounts', addr: 'no-reply@login.jmail.com', col: '#1a73e8', t: ago(1, 9), subj: 'Verify your identity',
+      body: card(['background:#4b5563;color:#fff', '<b style="font:700 26px Arial">jmail</b>'], '<h3>Verify your identity</h3><p>Please enter this code to verify your identity and complete your sign-in to Jmail.</p>' +
+        '<p style="text-align:center;margin:20px 0"><b>Verification code</b><br><span style="font:bold 40px Arial;letter-spacing:.05em">' + code + '</span><br>(This code is valid for 10 minutes)</p>' +
+        '<p style="font-size:13px;color:#5f6368">Jmail will never email you and ask you to disclose or verify your password, credit card, or banking account number.</p>') },
+    { from: 'Barrister Farhad Rahimi', addr: 'f.rahimi.chambers@outlook-legal.com', col: '#5f6368', t: ago(2, 3), subj: 'Re: Unclaimed estate of the late Mr. Edward J. (your surname) - URGENT',
+      body: '<p>Dear Beneficiary,</p><p>I am Barrister Farhad Rahimi, personal attorney to the late Mr. Edward J., a foreign contractor who died intestate with his wife and only child in a road accident in 2021. He left a deposit of <b>USD $8,500,000.00</b> (Eight Million Five Hundred Thousand United States Dollars) with a bank here.</p>' +
+        '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
+        '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
+        '<p>To proceed, kindly reply with your full name, home address, phone number and a copy of your passport. A small processing fee of USD $340 will be required for the Certificate of Inheritance.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
+    { from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
+      body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
+        '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="#" onclick="return false">Learn about the updates</a>.</p>' +
+        '<p>To keep your existing Copilot history, open the updated experience and sign in by December 31, 2026. Your chats, images, and other <a href="#" onclick="return false">eligible content</a> you\'ve created with Copilot will move with you to the updated experience.</p>' +
+        '<p><b>If you don\'t sign in by December 31, 2026 your Copilot history and content from the older experience will be deleted.</b></p><p><a href="#" onclick="return false">Open Copilot App on Web</a><br><a href="#" onclick="return false">Download Copilot App for Desktop and Mobile</a></p>',
+        'Did you find this email helpful? <a href="#" onclick="return false">Yes</a> <a href="#" onclick="return false">No</a><br><br>Microsoft Corporation, One Microsoft Way, Redmond, WA 98052') },
+    { from: 'Wool Futures Trust', addr: 'investors@woolfutures.example', col: '#7a5a40', t: ago(2, 16), subj: 'Q4 investor update: the sheep are confident',
+      body: '<p>Dear Unitholder,</p><p>The sheep remain confident.</p><p>Management is less confident.</p><p>Distribution for the quarter: one (1) pair of socks per unit, posted separately.</p>' },
+    { from: 'Brilliance by Michael Hill', addr: 'loyalty@emails.michaelhill.co.nz', col: '#7b2c5f', t: ago(3, 19), subj: 'Jade, your headstart to holiday gifting is here',
+      body: card(['background:#fff;border-bottom:1px solid #eee', '<span style="font:400 30px Georgia;letter-spacing:.12em">BRILLIANCE</span><br><span style="font-size:11px;letter-spacing:.25em">BY MICHAEL HILL</span>'],
+        '<p style="text-align:center;background:#222;color:#fff;padding:10px;letter-spacing:.05em">MEMBER EARLY ACCESS</p><h2 style="text-align:center;font-weight:400;font-family:Georgia">The gift of brilliance</h2>' +
+        '<p style="text-align:center">As a Brilliance member, you get first access to our holiday collection. Pounamu, pearls and the pieces everyone will ask about.</p>' + cta('Shop early access', '', '#222')) },
+    { from: 'LinkedIn', addr: 'security-noreply@linkedin.com', col: '#0a66c2', t: ago(3, 18), subj: 'An extra layer of security is coming to your account', tag: 'Updates',
+      body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
+        '<h2>Two-factor authentication is coming to your account</h2><p>Jade,</p><p>We\'re rolling out SMS-based two-factor authentication (2FA) to LinkedIn accounts in phases, and yours is coming up. Starting <b>Jan 2, 2027</b>, you\'ll be automatically enrolled using your phone number <b>+********0561</b>.</p>' +
+        '<p><b>Why LinkedIn is doing this</b><br>With 2FA enabled, your account gains an extra layer of security, blocking up to <a href="#" onclick="return false">99.9%</a> unauthorized access attempts.</p>' +
+        '<p><b>How it works</b><br>Once enabled, you\'ll enter a verification code sent to this number whenever you sign in from a new device, browser, or incognito window. <a href="#" onclick="return false">Learn more</a></p>') },
+    { from: 'Talent | Northbridge Trust', addr: 'talent@northbridgetrust.com', col: '#0b3d2e', t: ago(3, 12), subj: 'The end of year is in sight, our hiring is not slowing down. Open to new opportunities?',
+      body: card(['background:linear-gradient(120deg,#0b3d2e,#14532d 70%,#1f2937);color:#fff;padding:40px', '<b style="letter-spacing:.2em">&#9875; NORTHBRIDGE TRUST</b>'],
+        '<p>Hi Jade,</p><p>As the year draws to a close, it\'s a great opportunity to reflect on the connections, experiences and opportunities that have shaped 2026, while also looking ahead to what\'s next.</p>' +
+        '<p>At Northbridge Trust, we are proud to say we are continuing to grow and with that comes new opportunities across our global teams. We have opportunities across all of our major hubs in APAC including:</p>' +
+        '<p style="color:#0f766e;font-weight:bold">&#9875; Auckland<br>&#9875; Sydney<br>&#9875; Singapore<br>&#9875; plus more</p><p>Explore our latest roles below and take the next step when the time feels right.</p>' + cta('View open roles', '', '#0b3d2e')) },
+    { from: 'Lime', addr: 'no-reply@li.me', col: '#00b140', t: ago(4, 18), subj: 'Your Lime receipt', tag: 'Updates',
+      body: card(['background:#00de00;color:#fff', '<b style="font:900 28px Arial">lime</b>'], '<p>Thanks for riding with Lime, Jade!</p><table><tr><td>Ride</td><td>Ponsonby Rd to K Rd</td></tr><tr><td>Duration</td><td>11 min</td></tr><tr><td>Unlock</td><td>$1.00</td></tr><tr><td>Ride time</td><td>$4.95</td></tr><tr class="total"><td>Total</td><td>$5.95</td></tr></table>') },
+    { from: 'Spotify', addr: 'no-reply@spotify.com', col: '#1db954', t: ago(4, 9), subj: 'Your 2026 Wrapped is here',
+      body: card(['background:#121212;color:#1db954', '<b style="font:800 24px Arial">Spotify</b>'], '<h2>Your 2026 Wrapped is here.</h2><p>You listened to <b>Dial-up Modem Sounds</b> 412 times.</p><p>You are in the top 0.01% of modem listeners worldwide.</p>' + cta('See your Wrapped', '', '#1db954')) },
+    { from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(5, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
+      body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', '', '#0067ac')) }
   ];
-  var s = { v: 1, seq: 0, mails: [], due: [], f: {}, reg: null };
+  var s = { v: 2, seq: 0, mails: [], due: [], f: {}, reg: null };
   m.forEach(function (x) { x.id = ++s.seq; x.read = false; s.mails.push(x); });
   return s;
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 1) S = seed();
+/* story mail that arrives while she works: after Task 1, after Task 2 (case.html writes localStorage "cup_prog"), and in the trading round */
+var AFTER = {
+  0: [{ from: 'NZ Electric Cat Authority', addr: 'noreply@nzeca.govt.nz', col: '#1a73e8', tag: 'Updates', subj: 'Your electric cat is fully charged',
+        body: '<p>Your electric cat (registration ZAP-412) is at 100%.</p><p>It has also eaten the charging cable. A replacement cable has been dispatched. Please do not stand near the cat when it arrives.</p>' },
+      { from: 'Moggy Insurance Direct', addr: 'quotes@moggyinsure.co.nz', col: '#188038', subj: 'Is your electric cat covered?',
+        body: card(['background:#188038;color:#fff', '<b style="font:800 22px Arial">MOGGY INSURANCE</b>'], '<h2>Is your electric cat covered?</h2><p>Comprehensive cover from $9 a month.</p><p>Excludes: biting, solar flares, sleepiness below 8&deg;C, sheep, the rider.</p>' + cta('Get a quote', '', '#188038')) }],
+  1: [{ from: 'LinkedIn', addr: 'notifications-noreply@linkedin.com', col: '#0a66c2', subj: 'Dr. Reginald Pemberton endorsed you for Soil',
+        body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
+          '<p>Dr. Reginald Pemberton endorsed you for: <b>Soil</b>, <b>Leverage</b>, <b>Conviction</b>.</p><p>You appeared in 0 searches this week.</p>' + cta('Endorse Reginald back', '', '#0a66c2')) },
+      { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', subj: '99% OFF Persian Rug (it is a photo of a rug)',
+        body: '<p><b>Persian Rug (Photo)</b>: $0.49. Free shipping.</p><p>"It was a photo of a rug. As described." 4.1 stars.</p>' }],
+  live: [{ from: 'The Rug Shop', addr: 'bookings@therugshop.co.nz', col: '#8a3b1d', subj: 'Your appointment is confirmed (party of 2)',
+        body: '<p>Kia ora Jade,</p><p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.<br>The Rug Shop, Auckland</p>' }]
+};
+function checkProg() {
+  var p = null; try { p = JSON.parse(localStorage.getItem('cup_prog') || 'null'); } catch (e) {}
+  if (!p) return;
+  ['0', '1'].forEach(function (k) {
+    if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
+  });
+}
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 2) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -254,7 +329,8 @@ function checkCrash() {
   S.f.crash = t.ts; save();
   crashMails(t).forEach(function (m, i) { setTimeout(function () { deliver(m); }, 400 + i * 900); });
 }
-addEventListener('storage', function (e) { if (e.key === 'cup_trade') checkCrash(); if (e.key === 'cup_sub') checkSub(); });
+addEventListener('storage', function (e) { if (e.key === 'cup_trade') checkCrash(); if (e.key === 'cup_sub') checkSub(); if (e.key === 'cup_prog') checkProg(); });
+checkProg();
 checkCrash();
 
 /* the written round, from the case tab (localStorage "cup_sub"): the judging panel replies with a critique; pass or fail */
@@ -278,6 +354,7 @@ function checkSub() {
           : '<div class="notice" style="border-color:#c5221f;background:#fce8e6"><b>DECISION: NOT ADVANCED</b><br>Revise your written round in the case materials and submit it again.</div>') };
       setTimeout(function () {
         deliver(m);
+        if (j.pass && !S.f.rugshop) { S.f.rugshop = 1; schedule(120000, JSON.parse(JSON.stringify(AFTER.live[0]))); }
         try { localStorage.setItem('cup_verdict', JSON.stringify({ ts: sub.ts, pass: !!j.pass, crit: String(j.text || '').slice(0, 700) })); } catch (e) {}
       }, Math.max(1500, 25000 - (Date.now() - start)));
     });
@@ -329,14 +406,14 @@ function draw() {
   rows.innerHTML = list.length ? '' : '<div class="empty">' + (mode === 'sent' ? 'No sent messages.' : 'Your inbox is empty.') + '</div>';
   list.forEach(function (m) {
     var r = document.createElement('div'); r.className = 'row ' + (m.read ? 'read' : 'unread') + (m.fresh ? ' new' : '');
-    r.innerHTML = '<div class="sn">' + (m.out ? 'To: ' + esc(m.toName || m.addr) : m.from) + '</div><div class="sb">' + (m.tag ? '<span class="tag">' + m.tag + '</span>' : '') + esc(m.subj) +
-      ' <span>- ' + esc(plain(m.body.replace(/<\/(p|div|li|h\d)>|<br>/g, ' $& ')).replace(/\s+/g, ' ').slice(0, 140)) + '</span></div><div class="dt">' + fmt(m.t) + '</div>';
+    r.innerHTML = '<div class="sn">' + (m.out ? 'To: ' + esc(m.toName || m.addr) : m.from) + '</div><div class="sb">' + (m.tag ? '<span class="tag' + (m.tag === 'Updates' ? ' upd' : '') + '">' + m.tag + '</span>' : '') + esc(m.subj) +
+      ' <span>- ' + esc(plain(m.body.replace(/<div class="em-h"[^>]*>[\s\S]*?<\/div>/, '').replace(/<\/(p|div|li|h\d)>|<br>/g, ' $& ')).replace(/\s+/g, ' ').slice(0, 140)) + '</span></div><div class="dt">' + fmt(m.t) + '</div>';
     r.onclick = function () { openMail(m.id); }; rows.appendChild(r);
   });
   S.mails.forEach(function (m) { delete m.fresh; });
   var u = unread();
   document.getElementById('cnt').textContent = u || '';
-  document.title = 'Inbox' + (u ? ' (' + u + ')' : '') + ' - ' + ME + ' - Jmail';
+  document.title = 'Inbox' + (u ? ' (' + u + ')' : '') + ' - ' + ME + ' - Jmail'; favicon(u);
 }
 function view(v) { mode = v; closeMail(); document.getElementById('nIn').classList.toggle('on', v === 'inbox'); document.getElementById('nSent').classList.toggle('on', v === 'sent'); draw(); }
 function find(id) { for (var i = 0; i < S.mails.length; i++) if (S.mails[i].id === id) return S.mails[i]; }
@@ -392,7 +469,22 @@ function ding() {
   try { var ac = new (window.AudioContext || window.webkitAudioContext)(), t = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); g.connect(ac.destination);
     [880, 1320].forEach(function (f, i) { var o = ac.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t + i * .12); o.stop(t + .6); }); } catch (e) {}
 }
-function notify(m) { ding(); toast('New email from <b>' + m.from + '</b>: ' + esc(m.subj), function () { view('inbox'); openMail(m.id); }); }
+var flashT = null;
+function favicon(n) {
+  var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d');
+  x.fillStyle = '#ea4335'; x.fillRect(4, 12, 56, 40); x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(6, 14); x.lineTo(32, 36); x.lineTo(58, 14); x.stroke();
+  if (n) { x.fillStyle = '#d93025'; x.beginPath(); x.arc(46, 46, 18, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
+    x.fillStyle = '#fff'; x.font = 'bold ' + (n > 9 ? 20 : 26) + 'px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n > 99 ? '99' : n, 46, 47); }
+  var l = document.getElementById('fav'); if (!l) { l = document.createElement('link'); l.id = 'fav'; l.rel = 'icon'; document.head.appendChild(l); }
+  l.href = c.toDataURL();
+}
+function flash(m) {
+  if (!document.hidden) return;
+  clearInterval(flashT); var on = false, base = document.title;
+  flashT = setInterval(function () { on = !on; document.title = on ? '(' + unread() + ') New email from ' + plain(m.from) : 'Inbox (' + unread() + ') - ' + ME + ' - Jmail'; }, 1200);
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { clearInterval(flashT); draw(); } });
+function notify(m) { flash(m); ding(); toast('New email from <b>' + m.from + '</b>: ' + esc(m.subj), function () { view('inbox'); openMail(m.id); }); }
 
 draw();
 </script>

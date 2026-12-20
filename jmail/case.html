@@ -231,6 +231,7 @@ document.addEventListener('change', function (e) { if (window.Hamish && !(e.targ
 function hideClip() { document.getElementById('clippy').style.display = 'none'; }
 /* tell Hamish what she wrote or chose in the section she is leaving */
 function report(k) {
+  if (k < 2) try { var pg = JSON.parse(localStorage.getItem('cup_prog') || '{}'); pg['k' + k] = Date.now(); localStorage.setItem('cup_prog', JSON.stringify(pg)); } catch (e) {}
   var s = steps[k], ta = s.querySelector('textarea');
   if (k === 0) Hamish.submit('Section 1', 'Task 1: why has electric cat adoption stalled in the South Island?', ta.value);
   if (k === 1) Hamish.submit('Section 2', 'Task 2: what should be done with the NZ$4.2M reserve', ta.value);
