@@ -759,15 +759,16 @@ function verses(t, lvl, count) {
   for (let p = 0; p < count; p++) { pianoPass(t + p * VERSE, lvl, p); xmas(t + p * VERSE, lvl); }
   return t + count * VERSE;
 }
-function vox(t) { const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 3, master()); }   // his singing on top, clearly, louder than the piano
+function vox(t) {   // called 1 s before the song starts (operator 2026-12-21: a second earlier); the recorder follows 1.5 s after it
+  const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 3, master()); }   // his singing on top, clearly, louder than the piano
 function rec(t) { const b = BUFS.rec; if (b) clip(b, t, b.head, b.len, .22, master()); }
 const PIECES = [
   t => pianoIntro(t),                                                      // 1: the piano, clean
   t => verses(t, 1, 1),                                                    // 2: the pitch starts to wobble
   t => verses(t, 2, 1),                                                    // 3: notes flat, sleigh bells and Jingle Bells creep in
-  t => { vox(t); return verses(t, 3, 3); },                                // 4: his singing on top, the piano stutters
-  t => { vox(t); rec(t + 1.5); return verses(t, 4, 3); },                  // 5: + the recorder, the piano drifts flat and pumps
-  (t, n) => { vox(t); rec(t + 1.5); if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return verses(t, n, 3); }   // 6+: + the AI songs, worse each time
+  t => { vox(t - 1); return verses(t, 3, 3); },                                // 4: his singing on top, the piano stutters
+  t => { vox(t - 1); rec(t + .5); return verses(t, 4, 3); },                  // 5: + the recorder, the piano drifts flat and pumps
+  (t, n) => { vox(t - 1); rec(t + .5); if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return verses(t, n, 3); }   // 6+: + the AI songs, worse each time
 ];
 /* the AI songs back to back (orchestra, synth, orchestra...) on top, built one at a time.
    Started once by the first song 6 and never stopped, so it runs straight across the joins between passes (operator 2026-12-21) */
