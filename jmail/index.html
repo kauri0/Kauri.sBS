@@ -134,7 +134,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak', 'bday_unlock', 'bday_chaos'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
@@ -164,7 +164,7 @@ function seed() {
   var code = String(100000 + Math.floor(Math.random() * 900000));
   var m = [
     { from: 'Kauri', addr: KAURI, col: '#7c4dff', t: k, key: 'kauri', subj: 'happy birthday!!',
-      body: '<p>happy birthday jadie!</p><p>i made you a website, I hope you enjoy it! <a href="birthday.html" target="_blank">here</a></p>' },
+      body: '<p>happy birthday jadie!</p><p>i made you a website, I hope you enjoy it! <a href="birthday.html" target="bday">here</a></p>' },
     { from: 'Google', addr: 'no-reply@accounts.google.com', col: '#b06000', t: ago(0, 1), subj: 'Security alert', tag: 'Updates',
       body: card(['background:#fff;border-bottom:1px solid #eee', GOOG], '<h2 style="text-align:center;font-weight:400">A new sign-in on Windows</h2><p style="text-align:center">' + ME + '</p><hr style="border:0;border-top:1px solid #ddd">' +
         '<p style="text-align:center">We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don\'t need to do anything. If not, we\'ll help you secure your account.</p>' + cta('Check activity', 'https://myaccount.google.com/notifications') +
@@ -411,6 +411,14 @@ function checkCrash() {
   crashMails(t).forEach(function (m, i) { setTimeout(function () { deliver(m); }, 400 + i * 900); });
 }
 addEventListener('storage', function (e) { if (e.key === 'jm' && e.newValue) { try { var n = JSON.parse(e.newValue); if (n && n.v === S.v) { S = n; draw(); } } catch (x) {} } });
+/* 2 min after the birthday page's chaos starts (localStorage "bday_chaos"), Kauri sends the real present: the rug voucher (operator 2026-12-21) */
+function checkChaos() {
+  var c = +(localStorage.getItem('bday_chaos') || 0); if (!c || S.f.rugmail) return;
+  S.f.rugmail = 1; schedule(Math.max(3000, c + 120000 - Date.now()), { from: 'Kauri', addr: KAURI, col: '#7c4dff', subj: 'ok your actual present',
+    body: '<p>jade.</p><p>sorry about the website. it got a bit out of hand.</p><p>your actual present is <a href="payment.html?gift" target="_blank">here</a></p><p>happy birthday x</p>' });
+}
+checkChaos();
+addEventListener('storage', function (e) { if (e.key === 'bday_chaos') checkChaos(); });
 addEventListener('storage', function (e) { if (e.key === 'cup_trade') checkCrash(); if (e.key === 'cup_sub') checkSub(); if (e.key === 'cup_prog') checkProg(); });
 checkProg();
 checkCrash();

@@ -100,13 +100,21 @@ var msg = document.getElementById('msg');
     var opt = b.querySelector('b').textContent;
     if (b.hasAttribute('data-yes')) {
       b.classList.add('yes'); msg.style.color = '#16a34a'; msg.textContent = 'Processing...';
-      setTimeout(function () { document.getElementById('pay').style.display = 'none'; var g = document.getElementById('gift'); g.style.display = 'block'; g.scrollIntoView({ behavior: 'smooth' }); paint(); }, 1200);
+      /* settling in kind unlocks the birthday page and takes her there (operator 2026-12-21); the rug voucher comes later, by email from Kauri */
+      try { localStorage.setItem('bday_unlock', Date.now()); } catch (e) {}
+      setTimeout(function () {
+        var alive = Date.now() - +(localStorage.getItem('bday_alive') || 0) < 70000;   // the birthday page is open in another tab: it unlocks itself there
+        if (alive) msg.textContent = 'Payment accepted. Your settlement has been delivered.';
+        else location.href = 'birthday.html';                                            // otherwise this tab becomes the birthday page
+      }, 1200);
     } else {
       b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); msg.style.color = ''; msg.textContent = b.getAttribute('data-no');
     }
   };
 });
 
+/* payment.html?gift (the link in Kauri's email): the rug carousel and voucher straight away */
+if (/[?&]gift\b/.test(location.search)) { document.getElementById('pay').style.display = 'none'; document.getElementById('gift').style.display = 'block'; setTimeout(function () { paint(); }, 0); }
 var rugs = document.getElementById('rugs'), n = rugs.children.length, dots = document.getElementById('dots');
 var caps = [
   "Option 1, picked by Kauri. Kauri was told it was 'very bold'. Kauri does not know what that means.",

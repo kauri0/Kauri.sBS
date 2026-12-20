@@ -68,6 +68,10 @@
     transition: transform .25s cubic-bezier(.2,.9,.3,1.4), box-shadow .25s; }
   .enter:hover { transform: translateY(-3px) scale(1.06) rotate(-2deg); box-shadow: 0 0 0 1px #fff, 0 18px 60px -6px var(--a), 0 0 90px -5px var(--c); }
   .enter:active { transform: scale(.97); }
+  .enter .lk { display: none; } body.locked .enter .lk { display: inline; } body.locked .enter svg { display: none; }   /* locked until PemberPay is settled (operator 2026-12-21) */
+  body.locked .enter { filter: grayscale(.85) brightness(.85); } body.locked .enter::after { animation: none; border-color: transparent; }
+  .enter.shake { animation: lockshake .45s; } @keyframes lockshake { 20%,60% { translate: -9px 0; } 40%,80% { translate: 9px 0; } }
+  .enter.unlocked { animation: unlockpop .7s cubic-bezier(.2,1.6,.4,1); } @keyframes unlockpop { 30% { transform: scale(1.25) rotate(-6deg); } }
   .enter svg { transition: transform .25s; }
   .enter:hover svg { transform: translateX(5px); }
   .enter::after { content:""; position:absolute; inset:-6px; border-radius:99px; border:2px solid rgba(255,255,255,.35); animation: ping 2.2s ease-out infinite; }
@@ -180,7 +184,7 @@
       <h1 id="h1"><span class="wob">Happy</span><span class="wob">Birthday,</span><span class="grad">Jade!</span></h1>
       <p class="sub">I made you a little something, but you'll have to work for it. Have a good look around! When you're ready, press the button.</p>
       <div class="enters" id="enters">
-        <button class="enter" data-t="2">Enter
+        <button class="enter" data-t="2"><span class="lk">&#128274;</span>Enter
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
         <span class="taunt" id="taunt"></span>
@@ -215,6 +219,7 @@
 /* Enter cannot be pressed, ever. The way on is in Jmail (the Cup invitation). */
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+window.name = 'bday';   // PemberPay finds this tab by name to unlock it
 const fine = matchMedia('(pointer: fine)').matches;
 
 /* marquees */
@@ -892,7 +897,7 @@ setInterval(function () {
     done = true; evs.forEach(function (e) { removeEventListener(e, go); });
     const gate = $('gate'); gate.classList.add('off'); setTimeout(function () { gate.remove(); }, 450);   // the present fades away
     const skip = /[?&]song=(\d+)/.exec(location.search), from = skip ? Math.max(0, +skip[1] - 1) : /[?&]orch/.test(location.search) ? 2 : 0;   // ?song=5 starts at song 5 (for tuning)
-    if (from >= 2) play.go = true; if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
+    if (from >= 2) { play.go = true; play.hov = play.clk = true; } if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
     for (let k = 1; k <= STAGE_AT[Math.min(from, STAGE_AT.length - 1)]; k++) setStage(k);
     play(from, a.currentTime + .15);
   };
@@ -908,11 +913,36 @@ let dodges = 0, home = null;
 /* the Enter button (operator 2026-12-21): for the first 20 s of the music it only jumps when clicked and there are no popups;
    after that it jumps when the pointer comes near. Once it has run from her pointer (on a phone: from a tap after 20 s) and she
    has clicked anywhere on the page, the music moves on from song 2 to song 4. */
-const early = () => !AC || !play.t0 || AC.currentTime - play.t0 < 20;
-function goCheck() { if (play.hov && play.clk && !play.go) play.go = true; }
-addEventListener('pointerdown', () => { if (play.t0) { play.clk = true; goCheck(); } }, true);   // any click after the music started (not the present's tap)
+const early = () => !AC || !play.t0 || AC.currentTime - play.t0 < 20;   // no popups in the first 20 s of the music
+/* locked until she settles in kind on PemberPay (payment.html writes localStorage "bday_unlock"; operator 2026-12-21).
+   Locked: a padlock, a shake and a cryptic line when clicked; song 2 loops. ?unlock or ?song=3+ unlock it for testing. */
+const LOCKED_LINES = ['Not yet.', 'Locked.', 'Some debts must be settled.', 'You are not ready.', 'Patience.', 'Still locked.', 'Everything has a price.'];
+let unlocked = !!localStorage.getItem('bday_unlock') || /[?&]unlock\b/.test(location.search) || +((/[?&]song=(\d+)/.exec(location.search) || [0, 0])[1]) >= 3;
+document.body.classList.toggle('locked', !unlocked);
+function unlock() {
+  if (unlocked) return; unlocked = true; document.body.classList.remove('locked');
+  const b = $('enters').querySelector('.enter'), r = b.getBoundingClientRect(); b.classList.add('unlocked'); burst(r.left + r.width / 2, r.top + r.height / 2, 90); honk();
+  if (document.hidden) {                                // unlocked from the PemberPay tab: flash this tab's title until she comes back
+    const t0 = document.title; let on = false; const iv = setInterval(() => { on = !on; document.title = on ? '\u{1F513} UNLOCKED' : t0; }, 900);
+    document.addEventListener('visibilitychange', function back() { if (!document.hidden) { clearInterval(iv); document.title = t0; document.removeEventListener('visibilitychange', back); } });
+  }
+}
+addEventListener('storage', e => { if (e.key === 'bday_unlock' && e.newValue) unlock(); });
+/* tell PemberPay this page is open (so it unlocks here instead of opening a second one) */
+(function alive() { try { localStorage.setItem('bday_alive', Date.now()); } catch (e) {} setTimeout(alive, 3000); })();
+addEventListener('pagehide', () => { try { localStorage.removeItem('bday_alive'); } catch (e) {} });
+function lockedPoke() {
+  const now = performance.now(); if (now - (lockedPoke.t || 0) < 350) return; lockedPoke.t = now;
+  const b = $('enters').querySelector('.enter'), tn = $('taunt'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  tn.textContent = LOCKED_LINES[(lockedPoke.n = (lockedPoke.n || 0) + 1) % LOCKED_LINES.length]; tn.classList.add('on'); clearTimeout(dodge.t); dodge.t = setTimeout(() => tn.classList.remove('on'), 1400);
+}
+function goCheck() {
+  if (play.hov && play.clk && !play.go) { play.go = true; try { if (!localStorage.getItem('bday_chaos')) localStorage.setItem('bday_chaos', Date.now()); } catch (e) {} }   // Jmail sends Kauri's rug email 2 min later
+}
+addEventListener('pointerdown', () => { if (play.t0 && unlocked) { play.clk = true; goCheck(); } }, true);   // any click after the music started and the lock is off (not the present's tap)
 function dodge(hover) {
-  if (hover || (!fine && !early())) { play.hov = true; goCheck(); }
+  if (!unlocked) { if (!hover) lockedPoke(); return; }
+  if (hover || !fine) { play.hov = true; goCheck(); }
   const g = $('enters'), btn = g.querySelector('.enter');
   if (!home) { const r = btn.getBoundingClientRect(); home = { x: r.left, y: r.top, w: r.width, h: r.height }; }
   const W = innerWidth, H = innerHeight, cur = btn.getBoundingClientRect();
@@ -926,7 +956,7 @@ function dodge(hover) {
 addEventListener('scroll', () => { home = null; $('enters').style.transform = 'none'; });
 addEventListener('resize', () => { home = null; $('enters').style.transform = 'none'; });
 if (fine) addEventListener('pointermove', e => {
-  if (early()) return;                               // the first 20 s: only a click makes it jump
+  if (!unlocked) return;                             // locked: it stays put
   const r = $('enters').querySelector('.enter').getBoundingClientRect();
   const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
   if (Math.hypot(dx, dy) < 90) dodge(true);
