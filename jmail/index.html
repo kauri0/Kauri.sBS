@@ -130,7 +130,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
@@ -360,7 +360,7 @@ function applyReg(r) {
   S.reg = r;
   try {
     localStorage.setItem('cup_reg', JSON.stringify(r));
-    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
+    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
   } catch (e) {}
 }
 setInterval(function () {
@@ -402,12 +402,13 @@ function checkSub() {
     })
     .then(function (j) {
       var m = { from: 'Pemberton Cup Judging Panel', addr: 'judges@sws.auckland.ac.nz', col: '#8a3b1d', text: j.text,
-        subj: "Judges' decision" + (attempt > 1 ? ' (resubmission' + (attempt > 2 ? ' ' + (attempt - 1) : '') + ')' : '') + ': Team ' + team + (j.pass ? ' advances to the live trading round' : ', revise and resubmit'),
+        subj: "Judges' decision" + (attempt > 1 ? ' (resubmission' + (attempt > 2 ? ' ' + (attempt - 1) : '') + ')' : '') + ': Team ' + team + (j.pass ? ' advances to the live trading round' : ' does not advance'),
         body: html(j.text) + (j.pass
           ? '<div class="notice"><b>DECISION: ADVANCED</b><br>Team ' + esc(team) + ' advances to <b>Section 5: Live Trading</b>. $100,000.00 of live money will be credited at launch. Your score is your account balance at the end of the day.</div><a class="paybtn" href="case.html#live" target="cup">Enter the live trading round &#9654;</a>'
-          : '<div class="notice" style="border-color:#c5221f;background:#fce8e6"><b>DECISION: NOT ADVANCED</b><br>Revise your written round in the case materials and submit it again.</div><a class="paybtn" href="case.html#revise" target="cup">Revise and resubmit &#9654;</a>') };
+          : '<div class="notice" style="border-color:#c5221f;background:#fce8e6"><b>DECISION: NOT ADVANCED</b><br>Decisions of the panel are final.</div>') };
       setTimeout(function () {
         S.f.subDone = sub.ts; deliver(m);
+        S.f.granted = 0;
         if (j.pass && !S.f.rugshop) { S.f.rugshop = 1; schedule(120000, JSON.parse(JSON.stringify(AFTER.live[0]))); }
         try { localStorage.setItem('cup_verdict', JSON.stringify({ ts: sub.ts, pass: !!j.pass, crit: String(j.text || '').slice(0, 700) })); } catch (e) {}
       }, Math.max(1500, 25000 - (Date.now() - start)));
@@ -432,18 +433,34 @@ function send(to, toName, subj, text) {
   var start = Date.now(), delay = 9000 + Math.random() * 12000;
   var re = 'Re: ' + (subj || '').replace(/^(re:\s*|fwd:\s*)+/i, '');
   fetch((window.API_BASE || '') + 'api/mail', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ to: low, toName: toName, name: NAME, subj: subj, text: text, thread: threadWith(low).slice(0, -1), reg: S.reg }) })
+    body: JSON.stringify({ to: low, toName: toName, name: NAME, subj: subj, text: text, thread: threadWith(low).slice(0, -1), reg: S.reg, verdict: verdictState() }) })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .catch(function () { return fallback(low, toName, text); })
     .then(function (j) {
       var reply = { from: j.fromName || toName || low, addr: low, col: low === COMMITTEE ? '#188038' : colorFor(low), subj: (j.auto ? 'Automatic reply: ' : '') + re,
         body: html(j.text || 'Thanks, got it.'), text: j.text };
+      if (low === JUDGES && j.granted && !S.f.granted) {
+        S.f.granted = 1; save(); reply.grant = 1;
+        try { localStorage.setItem('cup_resub', JSON.stringify({ ts: Date.now() })); } catch (e) {} reply.subj = 'Re: your request: resubmission granted (once)';
+        reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup">Open the case materials &#9654;</a>';
+      }
       if (low === COMMITTEE && j.registered && !S.reg) { reply.reg = j.registered; reply.body += acceptBlock(j.registered); reply.subj = 'Registration accepted: Team ' + j.registered.team; }
       schedule(Math.max(2500, delay - (Date.now() - start)), reply);
     });
 }
+/* what the judges know when she writes to them: pass / fail, and whether a resubmission is already granted */
+var JUDGES = 'judges@sws.auckland.ac.nz';
+function verdictState() {
+  var r = null; try { r = JSON.parse(localStorage.getItem('cup_verdict') || 'null'); } catch (e) {}
+  return { result: r ? (r.pass ? 'pass' : 'fail') : null, granted: !!S.f.granted };
+}
 /* without the server: the committee still registers her, everyone else sends a holding reply */
 function fallback(to, toName, text) {
+  if (to === JUDGES) {
+    var vs = verdictState(), ok = vs.result === 'fail' && !vs.granted && text.length > 120 && /please|beg|desperate|sorry/i.test(text);
+    return { fromName: 'The Judging Panel', granted: ok, text: ok ? 'Dear Jade,\n\nMr. Kettle wept. Against the advice of Prof. Thistlewood, the panel grants one resubmission. The case materials are linked below.\n\nThe Judging Panel'
+      : 'Dear Jade,\n\nDecisions of the panel are final. The panel has, on rare occasions, been moved by a sufficiently sincere written plea. This was not one.\n\nThe Judging Panel' };
+  }
   if (to === COMMITTEE && !S.reg) {
     var tm = (text.match(/team(?:\s*name)?\s*[:\-]\s*([^\n,.]+)/i) || [])[1] || ('Team ' + NAME);
     return { fromName: 'Pemberton Cup Committee', text: 'Dear ' + NAME + ',\n\nThank you for your registration, which the committee has approved without reading it.\n\nThe Pemberton Cup Committee',

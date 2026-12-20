@@ -124,7 +124,7 @@ window.Hamish = (function () {
       try { localStorage.setItem('hamish_in', JSON.stringify({ id: Date.now() + Math.random(), text: t })); } catch (x) {}
     };
     var nop = function () {};
-    return { submit: nop, enter: nop, memoSent: nop, judged: nop, activity: nop, firstTrade: nop, inRed: nop, fiveTrades: nop };
+    return { submit: nop, enter: nop, memoSent: nop, judged: nop, blocked: nop, granted: nop, activity: nop, firstTrade: nop, inRed: nop, fiveTrades: nop };
   }
   /* what she types in another tab arrives here as if typed in this one */
   addEventListener('storage', function (e) {
@@ -288,8 +288,16 @@ window.Hamish = (function () {
   function judged(pass, crit) {
     var c = String(crit || '').replace(/\s+/g, ' ').slice(0, 500);
     react(pass ? '[Stage direction: The judges just emailed her: the team ADVANCED to the live trading round! Part of their critique: "' + c + '". Be all excited, something like "we made it through! lets go!", maybe one jab at a line of the critique. The link to the live trading round is in her email. At most 2 short IMs.]'
-               : '[Stage direction: The judges just emailed her: the written round FAILED and they want it revised and resubmitted. Part of their critique: "' + c + '". Be gutted and dramatic, then tell her to fix the answers and resubmit (Continue on the memo page sends it again). At most 2 short IMs.]',
-      pass ? 'WE MADE IT THROUGH!! lets goooo. link is in ur email' : 'they FAILED us?? ok fix it and send it again. quick');
+               : '[Stage direction: The judges just emailed her: the written round FAILED and decisions are final. Part of their critique: "' + c + '". You are CRYING (say so: sobbing, "im literally crying", tears on the keyboard) and BEGGING her: please please email the judges (judges@sws.auckland.ac.nz) and beg them to let us resubmit. It has to be serious grovelling WITH an excuse, any excuse (suggest one or two ridiculous ones). This Cup means everything to you. At most 3 short IMs.]',
+      pass ? 'WE MADE IT THROUGH!! lets goooo. link is in ur email' : 'im literally crying rn. jade PLEASE email the judges and beg them to let us resubmit. like properly beg. make up an excuse. anything. PLEASE');
+  }
+  function blocked() {
+    react('[Stage direction: She just tried to resubmit, but the page says submissions are closed and decisions are final. Still crying, beg her again to email the judges (judges@sws.auckland.ac.nz) and grovel with an excuse. At most 2 short IMs.]',
+      'it wont let us!! u have to email the judges and BEG. with an excuse. please jade im on my knees');
+  }
+  function granted() {
+    react('[Stage direction: The judges just granted ONE resubmission after her begging email; the link is in her email. You are sobbing with relief and joy, call her a legend, and tell her to fix the answers and send it again. At most 2 short IMs.]',
+      'THEY SAID YES 😭😭 ur a legend. ok fix it and send it, link in ur email');
   }
 
   /* trading terminal: the window is there, minimised; he says nothing until she writes */
@@ -324,5 +332,5 @@ window.Hamish = (function () {
   }
   function inRed(sym, coName) { deskLine('crap crap we\'re already in the red! what should we do?', 'her first trade, in ' + sym + ', has just gone into loss', sym, coName); }
 
-  return { submit: submit, enter: enter, memoSent: memoSent, judged: judged, activity: activity, firstTrade: firstTrade, inRed: inRed, fiveTrades: fiveTrades };
+  return { submit: submit, enter: enter, memoSent: memoSent, judged: judged, blocked: blocked, granted: granted, activity: activity, firstTrade: firstTrade, inRed: inRed, fiveTrades: fiveTrades };
 })();
