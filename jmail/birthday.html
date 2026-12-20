@@ -503,7 +503,7 @@ let heat = 0, heatT = performance.now(), lastChase = -1e9;
 function heatNow() { const now = performance.now(); heat *= Math.exp(-(now - heatT) / 14000); heatT = now; return heat; }
 function chased() {
   const now = performance.now(); if (now - (chased.t || 0) < 350) return; chased.t = now;
-  const before = heatNow(); heat += 1; lastChase = now; play.go = true;   // the music moves on from song 2
+  const before = heatNow(); heat += 1; lastChase = now;
   [4, 8].forEach(th => { if (before < th && heat >= th) setTimeout(() => pop98(null, true), 600 + Math.random() * 900); });   // one extra, a moment later (subtle)
 }
 function pop98(force, urgent) {
@@ -902,9 +902,14 @@ setInterval(function () {
    (keyboard, a very fast mouse, the odd lucky tap) only makes it jump again. */
 const TAUNTS = ['nope', 'too slow', 'lol', 'nice try', 'almost', 'not today', 'ur not ready', 'skill issue', 'try the keyboard', 'no', 'jade pls', 'still no', 'hahaha', 'have u tried being faster'];
 let dodges = 0, home = null;
-const early = () => !AC || !play.t0 || AC.currentTime - play.t0 < 20;   // the first 20 s of the music: the button never jumps, no popups (operator 2026-12-21)
-function dodge() {
-  if (early()) return;
+/* the Enter button (operator 2026-12-21): for the first 20 s of the music it only jumps when clicked and there are no popups;
+   after that it jumps when the pointer comes near. Once it has run from her pointer (on a phone: from a tap after 20 s) and she
+   has clicked anywhere on the page, the music moves on from song 2 to song 4. */
+const early = () => !AC || !play.t0 || AC.currentTime - play.t0 < 20;
+function goCheck() { if (play.hov && play.clk && !play.go) play.go = true; }
+addEventListener('pointerdown', () => { if (play.t0) { play.clk = true; goCheck(); } }, true);   // any click after the music started (not the present's tap)
+function dodge(hover) {
+  if (hover || (!fine && !early())) { play.hov = true; goCheck(); }
   const g = $('enters'), btn = g.querySelector('.enter');
   if (!home) { const r = btn.getBoundingClientRect(); home = { x: r.left, y: r.top, w: r.width, h: r.height }; }
   const W = innerWidth, H = innerHeight, cur = btn.getBoundingClientRect();
@@ -918,10 +923,10 @@ function dodge() {
 addEventListener('scroll', () => { home = null; $('enters').style.transform = 'none'; });
 addEventListener('resize', () => { home = null; $('enters').style.transform = 'none'; });
 if (fine) addEventListener('pointermove', e => {
-  if (!play.go) return;                              // songs 1-2: it stays put; it only jumps when she clicks it (operator 2026-12-21)
+  if (early()) return;                               // the first 20 s: only a click makes it jump
   const r = $('enters').querySelector('.enter').getBoundingClientRect();
   const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
-  if (Math.hypot(dx, dy) < 90) dodge();
+  if (Math.hypot(dx, dy) < 90) dodge(true);
 });
 $('enters').querySelector('.enter').addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && Math.random() < .93) dodge(); });
 
