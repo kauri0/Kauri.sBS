@@ -127,6 +127,8 @@
   /* 1990s furniture */
   .counter { position: fixed; top: 2.6rem; right: 1rem; z-index: 5; font: 11px Tahoma, Arial, sans-serif; color: #ccc; text-align: center; }
   #clock { display: block; margin-top: 4px; font: 12px "Courier New", monospace; color: #fff; background: rgba(0,0,0,.55); padding: 1px 4px; }   /* temporary: time since the music started, for tuning */
+  #mailtoast { position: fixed; left: 18px; bottom: 64px; z-index: 60; max-width: min(440px, 90vw); background: #323232; color: #fff; font: 14px Arial, sans-serif; padding: 12px 16px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.4); cursor: pointer; display: none; }
+  #mailtoast.on { display: block; animation: popin .25s ease; } #mailtoast b { color: #8ab4f8; } #mailtoast i { font-style: normal; margin-left: 10px; opacity: .7; }
   .counter b { display: block; margin-top: 3px; font: bold 18px "Courier New", monospace; letter-spacing: 3px; color: #6dff9a; background: #000; border: 2px inset #888; padding: 1px 6px; }
   .badge { position: fixed; bottom: 4.2rem; left: 1rem; z-index: 5; font: 10px/1.25 Tahoma, Arial, sans-serif; color: #000; background: #c0c0c0; border: 2px outset #fff; padding: 3px 6px; transform: rotate(-3deg); }
   .badge b { color: #000080; }
@@ -201,6 +203,7 @@
   </section>
 </main>
 
+<div id="mailtoast"></div>
 <div class="counter">YOU ARE VISITOR<b id="ctr">0000000</b><i id="clock"></i></div>
 <div class="badge">Best viewed in <b>Netscape Navigator 3.0</b><br>at 800x600, 256 colours</div>
 <div class="marquee bot"><div id="mq"></div></div>
@@ -708,6 +711,7 @@ setTimeout(function load() {
 /* one slice of a buffer, faded in and out over 12 ms so the joins do not click */
 function clip(b, t, off, dur, g, dest, rate, rev) {
   const a = ac(), s = a.createBufferSource(), e = a.createGain(), f = .012; rate = rate || 1;
+  if (t < a.currentTime) { const late = a.currentTime - t; off += late * rate; dur -= late; t = a.currentTime; if (dur <= .05) dur = .05; }   // already due: start now, further in
   s.buffer = rev ? b.rev : b; s.playbackRate.value = rate;
   const o = rev ? Math.max(0, b.duration - off - dur * rate) : off;
   e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + f); e.gain.setValueAtTime(g, t + Math.max(f, dur)); e.gain.linearRampToValueAtTime(0, t + dur + f);
@@ -827,7 +831,7 @@ const PIECES = [
   t => verses(t, 2, 1),                                                    // 3: notes flat, sleigh bells and Jingle Bells creep in
   t => { vox(t - 1); return verses(t, 3, 3); },                                // 4: his singing on top, the piano stutters
   t => { vox(t - 1); rec(t + .5); if (!rockLayer.on) { rockLayer.on = true; rockLayer(t, 0); } return verses(t, 4, 3); },   // 5: + the recorder and the rock (the piano steps back), drifting, pumping
-  (t, n) => { vox(t - 1); rec(t + .5); if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return verses(t, 5, 3); }   // 6+: + the AI songs; song 6's level is the most it gets (operator 2026-12-21), looped for ever
+  (t, n) => { vox(t - 1); rec(t + .5); if (!rockLayer.on) { rockLayer.on = true; rockLayer(t, 1); } if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return verses(t, 5, 3); }   // 6+: + the AI songs; song 6's level is the most it gets (operator 2026-12-21), looped for ever
 ];
 /* the AI songs back to back (orchestra, synth, orchestra...) on top, built one at a time.
    Started once by the first song 6 and never stopped, so it runs straight across the joins between passes (operator 2026-12-21) */
@@ -840,7 +844,7 @@ const ORDER = [0, 1, 1, 3, 4, 5], LOOP = [5];   // song 2 twice, song 3 skipped 
 const STAGE_AT = [0, 1, 1, 2, 3, 3];             // how far the page has escalated during each song
 function play(n, t0) {
   const a = ac(), idx = n < ORDER.length ? ORDER[n] : LOOP[(n - ORDER.length) % LOOP.length];
-  if (!BUFS.piano && LOADING > 0 && n === 0 && (play.waits = (play.waits || 0) + 1) <= 12) {   // give the piano up to 3 s to arrive first
+  if (!BUFS.piano && LOADING > 0 && !play.t0 && (play.waits = (play.waits || 0) + 1) <= 12) {   // give the piano up to 3 s to arrive first
     setTimeout(() => play(n, a.currentTime + .1), 250); return;
   }
   if (!BUFS.piano && LOADING > 0 && (play.fills = (play.fills || 0) + 1) <= 3) {   // the piano is still loading: the sweet synth fills in (up to 3 times)
@@ -857,6 +861,24 @@ setInterval(function () {
   const e = Math.max(0, a.currentTime - play.t0), m = Math.floor(e / 60), sec = (e % 60).toFixed(1);
   el.textContent = m + ':' + (sec < 10 ? '0' : '') + sec + '  song ' + (play.n + 1);
 }, 100);
+/* new email in the Jmail tab shows up here as well (operator 2026-12-21): Jmail-style, 20 s unless dismissed; a click goes to Jmail */
+(function () {
+  const count = v => { try { return (JSON.parse(v || 'null') || { mails: [] }).mails.filter(m => !m.out && !m.spam); } catch (e) { return null; } };
+  let seen = (count(localStorage.getItem('jm')) || []).length, t = 0;
+  addEventListener('storage', function (e) {
+    if (e.key !== 'jm') return; const ms = count(e.newValue); if (!ms) return;
+    if (ms.length > seen) {
+      const m = ms.sort((a, b) => a.t - b.t)[ms.length - 1], el = $('mailtoast'), esc = x => String(x).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+      el.innerHTML = '&#128231; New email from <b>' + esc(m.from) + '</b>: ' + esc(m.subj) + ' <i title="Dismiss">&times;</i>'; el.classList.add('on');
+      el.querySelector('i').onclick = ev => { ev.stopPropagation(); el.classList.remove('on'); };
+      el.onclick = () => { el.classList.remove('on'); const w = window.open('', 'jmail'); if (w) { try { if (w.location.href === 'about:blank') w.location = './'; } catch (x) {} w.focus(); } };
+      clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 20000);
+      try { const a = ac(), tt = a.currentTime, g = a.createGain(); g.gain.setValueAtTime(.08, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .6); g.connect(a.destination);
+        [880, 1320].forEach((fq, i) => { const o = a.createOscillator(); o.frequency.value = fq; o.connect(g); o.start(tt + i * .12); o.stop(tt + .6); }); } catch (x) {}
+    }
+    seen = ms.length;
+  });
+})();
 /* a browser that blocks sound until a tap or key starts the music on the first one */
 (function () {
   const evs = ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click'];   // some iPhones only unlock sound on touchend or click
@@ -867,7 +889,10 @@ setInterval(function () {
     if (a.state !== 'running') { a.resume().then(function () { if (a.state === 'running') go(); }).catch(function () {}); return; }
     done = true; evs.forEach(function (e) { removeEventListener(e, go); });
     const gate = $('gate'); gate.classList.add('off'); setTimeout(function () { gate.remove(); }, 450);   // the present fades away
-    play(/[?&]orch/.test(location.search) ? 2 : 0, a.currentTime + .15);
+    const skip = /[?&]song=(\d+)/.exec(location.search), from = skip ? Math.max(0, +skip[1] - 1) : /[?&]orch/.test(location.search) ? 2 : 0;   // ?song=5 starts at song 5 (for tuning)
+    if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
+    for (let k = 1; k <= STAGE_AT[Math.min(from, STAGE_AT.length - 1)]; k++) setStage(k);
+    play(from, a.currentTime + .15);
   };
   evs.forEach(function (e) { addEventListener(e, go); });
   setTimeout(go, 0);
