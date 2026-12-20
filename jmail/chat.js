@@ -12,6 +12,7 @@
      and the count starts again. */
 window.Hamish = (function () {
   var desk = window.HamishDesk || null;                // set by terminal.html: a one-line summary of her trading desk
+  var mirror = !!window.HAMISH_MIRROR;                 // set by jmail.html: a live copy of the chat; the case or terminal tab runs him
   var LEAVE_AFTER = desk ? 12 : 6, MAX_PARTS = 2, AWAY_MS = 180000, lines = [];
   var EXCUSES = ['brb my mum is ringing the landline and she will not stop', 'gotta move my car before the warden gets it, brb', 'the lab is kicking everyone off this computer, gimme 5',
     'brb queue for the microwave in the common room just cleared', 'my flatmate locked himself out again. brb', 'someone thinks i jammed the library printer. i did. brb',
@@ -42,7 +43,7 @@ window.Hamish = (function () {
     '#im .typing{color:#808080;font-size:11px;height:14px;margin:0 6px}' +
     '@keyframes imbuzz{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(5px,3px)}75%{transform:translate(-3px,1px)}90%{transform:translate(2px,-1px)}}' +
     '.imbuzz{animation:imbuzz .45s linear}' +
-    (desk ? '#im{left:auto;right:16px;bottom:30px}' : '') +
+    (desk ? '#im{left:auto;right:16px;bottom:30px}' : '') + (mirror ? '#im{left:auto;right:16px;bottom:16px}' : '') +
     '@media(max-width:700px){#im{left:6px;right:6px;bottom:6px;width:auto}#im .log{height:170px}body{padding-bottom:300px}}';
   document.head.appendChild(css);
 
@@ -75,8 +76,9 @@ window.Hamish = (function () {
   addEventListener('resize', function () { if (box.style.top) place(box.offsetLeft, box.offsetTop); });
 
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  var total = 0;                                       // lines ever written in this run (other tabs use it to spot new ones)
   function line(cls, who, text, quiet) {
-    if (!quiet) { lines.push([cls, who, text]); save(); }
+    if (!quiet) { lines.push([cls, who, text]); total++; save(); share(); }
     var p = document.createElement('p');
     p.innerHTML = who ? '<span class="' + cls + '">' + esc(who) + ':</span> ' + esc(text) : '<span class="sys">' + esc(text) + '</span>';
     log.appendChild(p); log.scrollTop = log.scrollHeight;
@@ -91,6 +93,50 @@ window.Hamish = (function () {
   function buzz() { box.classList.remove('imbuzz'); void box.offsetWidth; box.classList.add('imbuzz'); setTimeout(function () { box.classList.remove('imbuzz'); }, 500); }
   function hamishLine(text) { line('h', buddy, text); uhoh(); buzz(); }
 
+  /* ---- other tabs. The case or terminal tab writes localStorage "hamish_live" (the log, his status, typing, a heartbeat);
+     Jmail renders it and sends what she types there back through "hamish_in". ---- */
+  function share() {
+    if (mirror) return;
+    try { localStorage.setItem('hamish_live', JSON.stringify({ on: !!(signedOn || (desk && shown)), n: total, lines: lines.slice(-40), away: away, num: num,
+      ty: ty.textContent, beat: Date.now() })); } catch (e) {}
+  }
+  if (mirror) {
+    var seenN = 0, beat = 0, first = true;
+    var render = function (v) {
+      var st = null; try { st = JSON.parse(v || 'null'); } catch (e) {}
+      if (!st || !st.on) { box.style.display = 'none'; log.innerHTML = ''; seenN = 0; return; }
+      if (box.style.display === 'none') { box.style.display = ''; restorePos(); }
+      beat = st.beat || 0; num = st.num || num;
+      var L = st.lines || [], fresh = st.n - seenN;
+      if (fresh < 0 || fresh > L.length) { log.innerHTML = ''; fresh = L.length; }
+      L.slice(L.length - fresh).forEach(function (l) { line(l[0], l[1], l[2], true); if (l[0] === 'h' && !first) { open(); uhoh(); buzz(); } });
+      seenN = st.n; first = false;
+      ty.textContent = st.ty || '';
+      box.classList.toggle('away', !!st.away);
+      box.querySelector('#imst').textContent = st.away ? buddy + ' is Away' : buddy + ' (Member ' + num + ') is Online';
+    };
+    addEventListener('storage', function (e) { if (e.key === 'hamish_live') render(e.newValue); });
+    render(localStorage.getItem('hamish_live'));
+    box.querySelector('#imf').onsubmit = function (e) {
+      e.preventDefault(); var inp = box.querySelector('#imin'), t = inp.value.trim(); if (!t) return;
+      inp.value = '';
+      if (Date.now() - beat > 10000) return line('sys', '', buddy + ' is offline. Open the case materials to reach him.', true);
+      try { localStorage.setItem('hamish_in', JSON.stringify({ id: Date.now() + Math.random(), text: t })); } catch (x) {}
+    };
+    var nop = function () {};
+    return { submit: nop, enter: nop, memoSent: nop, judged: nop, activity: nop };
+  }
+  /* what she types in another tab arrives here as if typed in this one */
+  addEventListener('storage', function (e) {
+    if (e.key !== 'hamish_in' || !e.newValue) return;
+    var m; try { m = JSON.parse(e.newValue); } catch (x) { return; }
+    if (!m || !m.text) return;
+    line('j', name, String(m.text).slice(0, 500));
+    if (away) return autoReply();
+    inbox.push(String(m.text).slice(0, 500)); pump();
+  });
+  setInterval(share, 1500);
+
   /* which page she is on, in words, for the stage direction (the server holds the full description) */
   var PAGE = ['Section 1 (Task 1)', 'Section 2 (Exhibit A and Task 2, the reserve)', 'Section 3 (the equity screen, pick up to three stocks)',
               'Section 4 (the memo to the board)', 'Section 5: the judges have just announced that the team ADVANCED to the live trading round'];
@@ -102,7 +148,7 @@ window.Hamish = (function () {
   };
 
   function goAway() {
-    away = true; box.classList.add('away'); inbox = []; stage = null; trips++;
+    away = true; box.classList.add('away'); inbox = []; stage = null; trips++; setTimeout(share, 0);
     box.querySelector('#imst').textContent = buddy + ' is Away';
     setTimeout(function () { line('sys', '', buddy + ' has set status to Away'); }, 600);
     awayTimer = setTimeout(comeBack, AWAY_MS);
@@ -155,7 +201,7 @@ window.Hamish = (function () {
     if (stage) { parts.push(stage.text); cannedLine = stage.canned; stage = null; }
     if (inbox.length) { parts.push(inbox.join('\n')); inbox = []; counts = true; cannedLine = cannedLine || canned.chat[Math.floor(Math.random() * canned.chat.length)]; }
     if (!parts.length) return;
-    busy = true; ty.textContent = buddy + ' is typing...';
+    busy = true; ty.textContent = buddy + ' is typing...'; share();
     history.push({ role: 'user', content: parts.join('\n') });
     var start = Date.now();
     fetch((window.API_BASE || '') + 'api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name, mates: mates, page: section, desk: desk ? desk() : undefined, messages: history }) })
@@ -249,7 +295,8 @@ window.Hamish = (function () {
   /* trading terminal: the window is there, minimised; he says nothing until she writes */
   if (desk) {
     section = 5; shown = true;
-    if (saved) { history = saved.history || []; lines = saved.lines || []; lines.forEach(function (l) { line(l[0], l[1], l[2], true); }); }
+    if (saved) { history = saved.history || []; lines = saved.lines || []; total = lines.length; lines.forEach(function (l) { line(l[0], l[1], l[2], true); }); }
+    share();
     box.style.display = ''; restorePos();
     /* 3 minutes into trading he bursts in once: not enough money, go all in with leverage (once per session, survives a refresh) */
     var key = String(desk.t0 || '');

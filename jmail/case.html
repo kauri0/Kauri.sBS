@@ -260,7 +260,7 @@ function sendToJudges() {
   sentTs = Date.now();
   try { localStorage.removeItem('cup_verdict'); localStorage.setItem('cup_sub', JSON.stringify({ ts: sentTs, team: team, captain: sessionStorage.getItem('captain') || 'Jade', answers: answers() })); } catch (e) {}
   if (window.Hamish) Hamish.memoSent();
-  tx.textContent = 'YOUR WRITTEN ROUND HAS BEEN SUBMITTED TO THE JUDGING PANEL.\n\nTHE JUDGES ARE DELIBERATING.\nTHEIR DECISION WILL BE SENT BY EMAIL.';
+  tx.textContent = 'Thanks for your submission.\n\nThe judges are reviewing all entries and will get back to you shortly.';
   v.style.display = 'grid';
 }
 document.getElementById('vgo').onclick = function () { document.getElementById('verdict').style.display = 'none'; };
@@ -268,8 +268,6 @@ addEventListener('storage', function (e) {
   if (e.key !== 'cup_verdict' || !e.newValue) return;
   var r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
   if (!r || r.ts !== sentTs) return;
-  document.getElementById('vtext').textContent = 'THE JUDGES HAVE REPLIED.\n\nCHECK YOUR EMAIL.';
-  document.getElementById('verdict').style.display = 'grid';
   if (window.Hamish) Hamish.judged(r.pass, r.crit);
 });
 function goLive() {

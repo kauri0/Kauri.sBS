@@ -131,7 +131,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_prog', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_prog', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
@@ -258,7 +258,7 @@ var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is an intercollegiate 
   '<p>Prizes: $10,000 (subject to availability) and the Cup. Everyone: experience.</p>';
 function priyaMail() {
   return { from: 'Priya Nair', addr: PRIYA, col: '#00897b', subj: 'Fwd: The 1st Annual Pemberton Cup - registrations open',
-    body: '<p>hey jade!! happy birthday first of all 🎂</p><p>i thought you\'d enjoy this, i\'m unfortunately away (rarotonga, family thing, the wifi is a coconut). you should totally do it though</p><p>p x</p>' +
+    body: '<p>hey jade!! happy birthday first of all 🎂</p><p>i thought you\'d enjoy this, i\'m unfortunately away (rarotonga, family thing, the wifi is a coconut). you should totally do it though</p><p>entries have technically closed but i asked dr pemberton and he said he can squeeze you in as a late entry. he did say late teams get less time on the case so maybe don\'t leave it too long x</p><p>p x</p>' +
       '<div class="fwd"><div class="meta">---------- Forwarded message ----------<br>From: Pemberton Cup Committee &lt;' + COMMITTEE + '&gt;<br>Subject: The 1st Annual Pemberton Cup - registrations open</div>' +
       CUP_DETAILS + '<p>To register, reply to the committee\'s email with your team name, captain and members.</p></div>' };
 }
@@ -266,7 +266,7 @@ function inviteMail() {
   return { from: 'Pemberton Cup Committee', addr: COMMITTEE, col: '#188038', subj: 'Invitation: The 1st Annual Pemberton Cup',
     body: '<p>Dear ' + NAME + ',</p><p>You have been recommended for the 1st Annual Pemberton Cup by a fellow student.</p>' + CUP_DETAILS +
       '<p><b>How to sign up:</b> reply to this email with</p><ul><li>your <b>team name</b></li><li>the <b>team captain</b></li><li>the other <b>members</b> (up to four people in total)</li></ul>' +
-      '<p>Registration closes Friday. Rules, schedule and the committee\'s philosophy are on <a href="retro-uni.html" target="_blank">Dr. Pemberton\'s home page</a>.</p>' +
+      '<p>Please note that registrations have formally closed. Dr. Pemberton has agreed to accept your team as a <b>late entry</b>; late entries have a shorter time window to complete the case, so we recommend replying promptly. Rules, schedule and the committee\'s philosophy are on <a href="retro-uni.html" target="_blank">Dr. Pemberton\'s home page</a>.</p>' +
       '<p>Judges prefer conviction.</p><p>The Pemberton Cup Committee<br>Dept. of Soil and Water Sciences, The University of Auckland</p>' };
 }
 function acceptBlock(r) {
@@ -331,7 +331,7 @@ function applyReg(r) {
   S.reg = r;
   try {
     localStorage.setItem('cup_reg', JSON.stringify(r));
-    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
+    ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
   } catch (e) {}
 }
 setInterval(function () {
@@ -508,5 +508,6 @@ function notify(m) { flash(m); ding(); toast('New email from <b>' + m.from + '</
 
 draw();
 </script>
+<script>window.HAMISH_MIRROR = 1;</script><script src="chat.js"></script>
 </body>
 </html>
