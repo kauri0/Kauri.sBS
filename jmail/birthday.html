@@ -193,7 +193,7 @@
         <span class="chip four">&#128008; 9/10 electric cats agree</span>
         <span class="chip five">&#9888;&#65039; DO NOT PRESS ENTER</span>
         <div class="inner">
-          <img src="assets/pink-flipper.gif" alt="Jade dancing" style="object-fit:cover;background:#fff" onerror="this.remove()">
+          <img src="assets/pink-flipper-calm.gif" alt="Jade dancing" style="object-fit:cover;background:#fff" onerror="this.remove()">
         </div>
       </div>
     </div>
@@ -251,7 +251,7 @@ function setZ(z) {
    and placed so she is exactly the size and position of the calm one. Song 6: she breaks out at that same size and position, runs
    LEFT, and on the loose cycles run -> frantic (2 loops) -> run -> meltdown (2 loops) -> run ... The frame stays an empty white box.
    Each gif is fetched once and replayed from a fresh blob: URL, so every dance starts on its first frame with no new download. */
-const GIF = { frantic: 'assets/pink-flipper-frantic.gif', melt: 'assets/pink-flipper-meltdown.gif', run: 'assets/pink-flipper-travel.gif' };
+const GIF = { party: 'assets/pink-flipper.gif', livelier: 'assets/pink-flipper-livelier.gif', frantic: 'assets/pink-flipper-frantic.gif', melt: 'assets/pink-flipper-meltdown.gif', run: 'assets/pink-flipper-travel.gif' };
 const BLOB = {};
 if (window.fetch) Object.keys(GIF).forEach(k => fetch(GIF[k]).then(r => r.blob()).then(b => { BLOB[k] = b; }).catch(() => {}));
 function gifURL(k, img) {
@@ -281,6 +281,11 @@ function fit() {
   const s = Math.max(W / 428, H / 528), k = s * 509 / 531 * .83;   // .83: she is drawn bigger in the dance gifs (glasses 104 px vs 85)
   const cx = (W - 428 * s) / 2 + 216 * s, feet = (H - 528 * s) / 2 + 516 * s;
   return { w: 576 * k, left: cx - 290 * k, top: feet - 533 * k };   // first frame: feet at y 533, centre x 290
+}
+/* the calm gif in the frame swaps for a livelier one as the songs go on (same size and place, so it looks seamless) */
+function frameGif(k) {
+  const g = $('frame').querySelector('.inner img'); if (!g || runAway.on) return;
+  g.src = gifURL(k, g);
 }
 function franticInFrame() {
   const g = $('frame').querySelector('.inner img'); if (!g || runAway.on) return;
@@ -337,7 +342,7 @@ function runAway() {
   }
 }
 /* called by the music when song n (0-based) starts */
-function danceFor(n) { if (n >= 5) runAway(); }
+function danceFor(n) { if (n === 1) frameGif('party'); else if (n === 3) setTimeout(() => frameGif('livelier'), 4000); else if (n >= 5) runAway(); }   // livelier: shortly into the recording
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
   pill();
