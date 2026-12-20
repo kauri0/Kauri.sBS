@@ -677,7 +677,7 @@ function orchestra(t0, hard) {                     // hard: falls apart from the
    We Wish You a Merry Christmas (recorder.mp3), the piano drifting flat, pumping, bits backwards, a tape stop; 6. + the AI songs,
    the piano jumping about, worse every time round, Christmas everywhere; then 6 for ever. Every song starts on the verse's pickup,
    so the page's stage changes land on the beat. ?orch starts at song 3. */
-let MASTER = null, LOADING = 3;
+let MASTER = null, LOADING = 4;
 function master() {
   const a = ac(); if (!a) return null;
   if (!MASTER) { const comp = a.createDynamicsCompressor(); comp.threshold.value = -12; comp.connect(a.destination);
@@ -690,7 +690,7 @@ const BUFS = {};
 const PIANO_A = 21.34, PIANO_B = 36.19, VERSE = PIANO_B - PIANO_A, BEAT = VERSE / 24;   // verse 2 of the piano, pickup to pickup (100 bpm, 3/4)
 setTimeout(function load() {
   const a = ac(); if (!a || !window.fetch) { LOADING = 0; return; }
-  [['piano', 'assets/piano.m4a'], ['vox', 'assets/birthday.mp3'], ['rec', 'assets/recorder.mp3']].forEach(function ([k, u]) {
+  [['piano', 'assets/piano.m4a'], ['vox', 'assets/birthday.mp3'], ['rec', 'assets/recorder.mp3'], ['rock', 'assets/rock.mp3']].forEach(function ([k, u]) {
     fetch(u).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => a.decodeAudioData(b, res, rej))).then(b => {
       /* skip any silence at either end of the file, so nothing goes quiet */
       const d = b.getChannelData(0), loud = i => Math.abs(d[i]) > .02; let i = 0, j = d.length - 1;
@@ -714,11 +714,14 @@ function clip(b, t, off, dur, g, dest, rate, rev) {
   s.connect(e); e.connect(dest); s.start(t, o); s.stop(t + dur + f + .03); return s;
 }
 /* the piano's own chain for one pass: a little crunch from stage 4 on, pumping on every beat from 5 on */
-function pianoBus(t, lvl) {
+function pianoBus(t, lvl, pass) {
   const a = ac(), g = a.createGain(), L = Math.min(lvl, 5), x = Math.max(0, lvl - 5);
   const base = [1, 1, 1, 1, .95, .9][L], k = [0, 0, 0, 0, 7, 18][L] + x * 7;   // same loudness throughout (operator 2026-12-21: no dip when his singing comes in); crunch halved
   g.gain.value = base; g.connect(master());
-  if (lvl >= 4) for (let b = 0; b < 24; b++) { const tb = t + b * BEAT; g.gain.setValueAtTime(base * .65, tb); g.gain.linearRampToValueAtTime(base, tb + BEAT * .7); }
+  if (lvl >= 4) for (let b = 0; b < 24; b++) {
+    const tb = t + b * BEAT, v = lvl === 4 ? (pass === 0 ? base - .5 * Math.min(1, b / 6) : base - .5) : base;   // song 5: the piano steps back for the rock
+    g.gain.setValueAtTime(v * .65, tb); g.gain.linearRampToValueAtTime(v, tb + BEAT * .7);
+  }
   if (!k) return g;
   const sh = a.createWaveShaper(), c = new Float32Array(1024);
   for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = (1 + k) * v / (1 + k * Math.abs(v)); }
@@ -731,7 +734,7 @@ function pianoIntro(t) {
 }
 /* one pass of verse 2 at level lvl (1 = a slow wobble ... 5+ = coming apart, worse every time round) */
 function pianoPass(t, lvl, pass) {
-  const P = BUFS.piano, a = ac(), R = Math.random, bus = pianoBus(t, lvl), x = Math.max(0, lvl - 5);
+  const P = BUFS.piano, a = ac(), R = Math.random, bus = pianoBus(t, lvl, pass), x = Math.max(0, lvl - 5);
   if (lvl <= 1) {                                                                       // one take, pitch drifting a little
     const s = clip(P, t, PIANO_A, VERSE, 1, bus);
     for (let i = 0; i <= 40; i++) s.playbackRate.linearRampToValueAtTime(Math.pow(CENT, 14 * Math.sin(i / 40 * VERSE * 2 * Math.PI / 4.3)), t + i / 40 * VERSE);
@@ -795,6 +798,26 @@ function verses(t, lvl, count) {
   for (let p = 0; p < count; p++) { pianoPass(t + p * VERSE, lvl, p); xmas(t + p * VERSE, lvl); }
   return t + count * VERSE;
 }
+/* the rock version (operator 2026-12-21): from its tune at 22.1 s to its last chord, a semitone up (E into the piano's F).
+   Starts with song 5, clean, then wobbles and distorts; loops under everything for ever after */
+const ROCK_A = 22.05, ROCK_B = 77.2, ROCK_RATE = Math.pow(2, 1 / 12);
+function rockLayer(t, k) {
+  const b = BUFS.rock, a = ac(); if (!b || !a) return;
+  const R = Math.random, len = (ROCK_B - ROCK_A) / ROCK_RATE, s = a.createBufferSource(), dry = a.createGain(), wet = a.createGain(), out = a.createGain(), sh = a.createWaveShaper(), c = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = 21 * v / (1 + 20 * Math.abs(v)); }
+  sh.curve = c; s.buffer = b; s.connect(dry); s.connect(sh); sh.connect(wet); dry.connect(out); wet.connect(out); out.connect(master());
+  const clean = k === 0 ? 14 : 0, worst = k === 0 ? 40 : 0;                     // first time: 14 s clean, then worse until 40 s
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.8, t + (k ? .05 : 1.5)); out.gain.setValueAtTime(.8, t + len - .3); out.gain.linearRampToValueAtTime(0, t + len);
+  dry.gain.setValueAtTime(k ? .35 : 1, t); wet.gain.setValueAtTime(k ? .6 : 0, t);
+  if (!k) { dry.gain.setValueAtTime(1, t + clean); dry.gain.linearRampToValueAtTime(.35, t + worst); wet.gain.setValueAtTime(0, t + clean); wet.gain.linearRampToValueAtTime(.6, t + worst); }
+  s.playbackRate.setValueAtTime(ROCK_RATE, t);
+  for (let u = clean; u < len; u += .5) {                                         // the tape starts to wobble
+    const amt = k ? 70 : 70 * Math.min(1, (u - clean) / (worst - clean));
+    s.playbackRate.linearRampToValueAtTime(ROCK_RATE * Math.pow(CENT, (R() - .5) * amt), t + u);
+  }
+  s.start(t, ROCK_A); s.stop(t + len + .05);
+  setTimeout(() => rockLayer(t + len - .05, k + 1), Math.max(0, (t + len - a.currentTime - 3) * 1000));
+}
 function vox(t) {   // called 1 s before the song starts (operator 2026-12-21: a second earlier); the recorder follows 1.5 s after it
   const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 3, master()); }   // his singing on top, clearly, louder than the piano
 function rec(t) { const b = BUFS.rec; if (b) clip(b, t, b.head, b.len, .22, master()); }
@@ -803,7 +826,7 @@ const PIECES = [
   t => verses(t, 1, 1),                                                    // 2: the pitch starts to wobble
   t => verses(t, 2, 1),                                                    // 3: notes flat, sleigh bells and Jingle Bells creep in
   t => { vox(t - 1); return verses(t, 3, 3); },                                // 4: his singing on top, the piano stutters
-  t => { vox(t - 1); rec(t + .5); return verses(t, 4, 3); },                  // 5: + the recorder, the piano drifts flat and pumps
+  t => { vox(t - 1); rec(t + .5); if (!rockLayer.on) { rockLayer.on = true; rockLayer(t, 0); } return verses(t, 4, 3); },   // 5: + the recorder and the rock (the piano steps back), drifting, pumping
   (t, n) => { vox(t - 1); rec(t + .5); if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return verses(t, 5, 3); }   // 6+: + the AI songs; song 6's level is the most it gets (operator 2026-12-21), looped for ever
 ];
 /* the AI songs back to back (orchestra, synth, orchestra...) on top, built one at a time.
@@ -813,7 +836,7 @@ function aiLayer(t, until, k) {
   const nt = Math.max((k % 2 ? outOfTune(t) : orchestra(t, true)), t + 1);
   setTimeout(() => aiLayer(nt, until, k + 1), Math.max(0, (nt - a.currentTime - 2.5) * 1000));
 }
-const ORDER = [0, 1, 2, 3, 4, 5], LOOP = [5];
+const ORDER = [0, 1, 1, 3, 4, 5], LOOP = [5];   // song 2 twice, song 3 skipped (operator 2026-12-21: the chaos is more of a surprise)
 const STAGE_AT = [0, 1, 1, 2, 3, 3];             // how far the page has escalated during each song
 function play(n, t0) {
   const a = ac(), idx = n < ORDER.length ? ORDER[n] : LOOP[(n - ORDER.length) % LOOP.length];
