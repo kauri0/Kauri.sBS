@@ -353,7 +353,32 @@ function pop98() {
 }
 every('pop', pop98);
 
-/* song 1: Happy Birthday, synthesised here (the tune is public domain). The first line is sweet and in tune (operator 2026-12-21);
+/* song 1 (operator 2026-12-21): a genuinely nice Happy Birthday. A warm piano-like melody, perfectly in tune, soft chords,
+   a bass note on each chord change, steady tempo and a gentle slow-down at the end. Returns when the next song should start. */
+function sweet(t0) {
+  const a = ac(); if (!a) return t0;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const mel = [[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2], [67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
+               [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2], [77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
+  const chord = 'CCCCCGGGGGGCCCCCFFFFFCCGC', CH = { C: [60, 64, 67], G: [59, 62, 67], F: [60, 65, 69] }, BASS = { C: 48, G: 43, F: 41 };
+  const out = a.createGain(); out.gain.value = .9; out.connect(master());
+  function note(t, f, d, vol, type, decay) {
+    const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+    o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 2600;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(vol * .25, t + d * decay); g.gain.linearRampToValueAtTime(0, t + d + .25);
+    o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + d + .3);
+  }
+  let t = t0, prev = '', lastStart = t0;
+  mel.forEach(function (n, i) {
+    const beat = .46 * (i >= 22 ? 1 + (i - 21) * .12 : 1), d = n[1] * beat, ch = chord[i];          // slows down gently at the end
+    if (i === mel.length - 1) lastStart = t;
+    note(t, hz(n[0]), d, .12, 'triangle', .9); note(t, hz(n[0] + 12), d, .025, 'sine', .5);      // melody, with a little shimmer
+    if (ch !== prev) { note(t, hz(BASS[ch]), d * 2.2, .1, 'sine', 1); CH[ch].forEach(m => note(t + .02, hz(m), d * 2.2, .035, 'sine', 1.2)); }
+    prev = ch; t += d;
+  });
+  return lastStart + 1.1;                                                                         // the next song comes in as the last chord fades
+}
+/* song 2: Happy Birthday, synthesised here (the tune is public domain). The first line is sweet and in tune (operator 2026-12-21);
    then a second player joins, both drift further out of tune each line, one comes in an octave wrong, the tempo wobbles,
    and the last note lands a semitone flat. Starts at audio time t0; returns the time the next song should start (mid last note). */
 function outOfTune(t0) {
@@ -391,7 +416,7 @@ function outOfTune(t0) {
 /* song 2 (operator 2026-12-20, cut 2026-12-21): an orchestra that starts as a genuine, nice Happy Birthday and falls apart line by line, stopping on a crash after the third line
    into complete chaos: strings, violins, flute, horns, cello, timpani, cymbals, a hall reverb; horns in the wrong key, glissandos,
    wrong octaves, a collapsing cluster, a crash, one sad tuba. Returns the seconds until it ends. */
-function orchestra(t0) {
+function orchestra(t0, hard) {                     // hard: falls apart from the second line on (song 3)
   const a = ac(); if (!a) return t0;
   const R = Math.random, hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
   const comp = a.createDynamicsCompressor(); comp.connect(master());
@@ -433,8 +458,8 @@ function orchestra(t0) {
   timp(t, 43, .2);
   /* cut after the third line (operator 2026-12-21: no wind-down, straight into the recording); the third line gets all the chaos */
   mel.slice(0, 19).forEach(function (n, i) {
-    const line = i < 6 ? 0 : i < 12 ? 1 : 2, p = i / 18, c = Math.pow(p, 1.8), wild = i >= 13;
-    const beat = .5 * (line < 2 ? 1 : 1 + (R() - .5) * c * 1.3);
+    const line = i < 6 ? 0 : i < 12 ? 1 : 2, p = i / 18, c = hard ? Math.max(.35, Math.pow(p, 1.1)) : Math.pow(p, 1.8), wild = i >= (hard ? 6 : 13);
+    const beat = .5 * (line < (hard ? 1 : 2) ? 1 : 1 + (R() - .5) * c * 1.3);
     const d = n[1] * beat, ch = chord[i], wobble = function (max) { return (R() - .5) * 2 * (2 + c * max); };
     let m = n[0]; if (wild && R() < .35) m += R() < .5 ? 12 : -12;               // wrong octaves
     const gl = wild && R() < .5 ? hz(m) * Math.pow(2, (R() - .5) * 2) : 0;       // glissandos
@@ -456,9 +481,10 @@ function orchestra(t0) {
   return t - .1;
 }
 /* the music (operator 2026-12-21). All songs play on one audio clock and overlap a little, so there is never a quiet bit:
-   1. the synth (sweet, then out of tune), 2. the orchestra that falls apart, 3. his recording assets/birthday.mp3,
-   4. the recording again with a very bad recorder playing We Wish You a Merry Christmas over it;
-   then 4 again, then 4 with the AI songs layered on top, for ever. Each new song turns the page up one stage. ?orch starts at the orchestra. */
+   1. a nice Happy Birthday (sweet()), 2. the synth that starts sweet and degrades (outOfTune()), 3. the orchestra, fully degraded,
+   4. his recording assets/birthday.mp3, 5. the recording with a very bad recorder playing We Wish You a Merry Christmas,
+   6. the recording + the recorder + the AI songs back to back on top, and 6 again for ever. STAGE_AT sets how far the page
+   has escalated in each song. ?orch starts at song 3. */
 let MASTER = null, BUF = null, LOADING = true;
 function master() {
   const a = ac(); if (!a) return null;
@@ -525,26 +551,28 @@ function recorder(t0, until) {
   }
 }
 const PIECES = [
+  t => sweet(t),
   t => outOfTune(t),
-  t => orchestra(t),
+  t => orchestra(t, true),
   t => recording(t),
   t => { const len = BUF ? BUF.len : 30; recorder(t, t + len); return BUF ? recording(t) : t + len; },
-  t => { const end = PIECES[3](t); aiLayer(t, end, 0); return end; }       // all three at once: recording, recorder and the AI songs
+  t => { const end = PIECES[4](t); aiLayer(t, end, 0); return end; }       // all three at once: recording, recorder and the AI songs
 ];
 /* the AI songs back to back (orchestra, synth, orchestra...) under the recording and the recorder, built one at a time */
 function aiLayer(t, until, k) {
   const a = ac(); if (!a || t > until - 2) return;
-  const nt = Math.max((k % 2 ? outOfTune : orchestra)(t), t + 1);
+  const nt = Math.max((k % 2 ? outOfTune(t) : orchestra(t, true)), t + 1);
   setTimeout(() => aiLayer(nt, until, k + 1), Math.max(0, (nt - a.currentTime - 2.5) * 1000));
 }
-const ORDER = [0, 1, 2, 3, 3], LOOP = [4];       // then the recording with the recorder twice, then all three for ever
+const ORDER = [0, 1, 2, 3, 4, 5], LOOP = [5];   // nice, degrading, degraded, recording, + recorder, + AI songs (then that for ever)
+const STAGE_AT = [0, 1, 1, 2, 3, 3];             // how far the page has escalated during each song
 function play(n, t0) {
   const a = ac(), idx = n < ORDER.length ? ORDER[n] : LOOP[(n - ORDER.length) % LOOP.length];
-  if (idx >= 2 && !BUF && LOADING && (play.fills = (play.fills || 0) + 1) <= 3) {   // up to 3 fills, then go on without it                                                    // the recording is still loading: the synth fills in
+  if (idx >= 3 && !BUF && LOADING && (play.fills = (play.fills || 0) + 1) <= 3) {   // up to 3 fills, then go on without it                                                    // the recording is still loading: the synth fills in
     const ft = outOfTune(t0); setTimeout(() => play(n, ft), Math.max(0, (ft - a.currentTime - 2.5) * 1000)); return;
   }
   const nt = Math.max(PIECES[idx](t0), t0 + 1);
-  setTimeout(() => setStage(Math.min(3, n)), Math.max(0, (t0 - a.currentTime) * 1000));
+  setTimeout(() => setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]), Math.max(0, (t0 - a.currentTime) * 1000));
   setTimeout(() => play(n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));     // build the next song 2.5 s early
 }
 /* a browser that blocks sound until a tap or key starts the music on the first one */
@@ -556,7 +584,7 @@ function play(n, t0) {
     const a = ac(); if (!a) return;
     if (a.state !== 'running') { a.resume().then(function () { if (a.state === 'running') go(); }).catch(function () {}); return; }
     done = true; evs.forEach(function (e) { removeEventListener(e, go); });
-    play(/[?&]orch/.test(location.search) ? 1 : 0, a.currentTime + .15);
+    play(/[?&]orch/.test(location.search) ? 2 : 0, a.currentTime + .15);
   };
   evs.forEach(function (e) { addEventListener(e, go); });
   setTimeout(go, 0);
