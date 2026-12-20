@@ -124,7 +124,7 @@ window.Hamish = (function () {
       try { localStorage.setItem('hamish_in', JSON.stringify({ id: Date.now() + Math.random(), text: t })); } catch (x) {}
     };
     var nop = function () {};
-    return { submit: nop, enter: nop, memoSent: nop, judged: nop, activity: nop };
+    return { submit: nop, enter: nop, memoSent: nop, judged: nop, activity: nop, firstTrade: nop, inRed: nop };
   }
   /* what she types in another tab arrives here as if typed in this one */
   addEventListener('storage', function (e) {
@@ -312,5 +312,19 @@ window.Hamish = (function () {
 
   function activity() {}   // kept for case.html: he no longer nags when she goes quiet
 
-  return { submit: submit, enter: enter, memoSent: memoSent, judged: judged, activity: activity };
+  /* terminal: her first trade. He says the operator's line word for word, then one more IM of invented gossip about the stock. */
+  var GOSSIP = [' ceo got caught buying his own shares with a store card last week', ' is literally 3 guys and a fax machine in timaru', ' auditor is the ceos uncle. look it up', ' tried to rebrand as an ai company in march and the share price went up 40% for no reason',
+    ' factory got shut down for "ambient smell" twice this year', ' cfo resigned by carrier pigeon'];
+  function deskLine(fixed, why, sym, coName) {
+    if (mirror) return;
+    if (away) { clearTimeout(awayTimer); away = false; replies = 0; box.classList.remove('away'); box.querySelector('#imst').textContent = buddy + ' (Member ' + num + ') is Online'; line('sys', '', buddy + ' is back Online'); }
+    open(); hamishLine(fixed); history.push({ role: 'assistant', content: fixed }); save();
+    stage = { text: '[Stage direction: You just sent her: "' + fixed + '" (' + why + '). Now send ONE more short IM about ' + sym + ' (' + coName + '): make up some specific, ridiculous but plausible-sounding gossip or "fact" about the company that makes the trade look worse. Lowercase, no greeting, do not repeat what you just said.]',
+      canned: 'u know ' + sym.toLowerCase() + GOSSIP[Math.floor(Math.random() * GOSSIP.length)] };
+    setTimeout(pump, 1800);
+  }
+  function firstTrade(sym, coName) { deskLine('what are you doing??? you didn\'t even consult me? guys seriously?', 'she just opened her first trade, in ' + sym + ', without asking you', sym, coName); }
+  function inRed(sym, coName) { deskLine('crap crap we\'re already in the red! what should we do?', 'her first trade, in ' + sym + ', has just gone into loss', sym, coName); }
+
+  return { submit: submit, enter: enter, memoSent: memoSent, judged: judged, activity: activity, firstTrade: firstTrade, inRed: inRed };
 })();

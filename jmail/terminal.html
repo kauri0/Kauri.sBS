@@ -803,6 +803,7 @@ function placeOrder() {
   }
   var p = { id: nextId++, x: x, side: side, lev: L, margin: m, notional: m * L, entry: entry, open: true, status: 'OPEN', loser: nextId === 2 };
   positions.push(p); say(msg); beep();
+  if (p.id === 1) hamishFirst(p);
   if (L >= OVER_LEV || exposure() >= OVER_EXPOSURE * Math.max(equity(), 1)) {
     /* over-leveraged: a few seconds of hope, then the rug */
     rugging = true; rugPos = p; $('send').disabled = true;
@@ -814,6 +815,19 @@ function placeOrder() {
   }
   if (x.s !== cur) select(x.s);
   renderPos(); updTicket();
+}
+/* Hamish on her first trade: "what are you doing???" at once, "crap crap we're already in the red!" when it first shows a loss */
+function hamishFirst(p) {
+  var key = 'hamish_first_' + T0;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, 'open'); } catch (e) {}
+  setTimeout(function () { if (window.Hamish && Hamish.firstTrade) Hamish.firstTrade(p.x.s, p.x.n); }, 1500);
+  var t0 = Date.now(), iv = setInterval(function () {
+    if (!p.open || rugging || defaulted) return clearInterval(iv);
+    if (Date.now() - t0 > 12000 && upnl(p) < 0) {
+      clearInterval(iv); try { sessionStorage.setItem(key, 'red'); } catch (e) {}
+      if (window.Hamish && Hamish.inRed) Hamish.inRed(p.x.s, p.x.n);
+    }
+  }, 1000);
 }
 /* The crash, in three acts so it builds instead of snapping:
    1. GREEN (8 s): it is working, the position climbs.
