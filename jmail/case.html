@@ -275,9 +275,14 @@ function goLive() {
   if (location.hash !== '#live' || !r || !r.pass) return false;
   document.getElementById('verdict').style.display = 'none'; i = N - 1; show(); return true;
 }
-addEventListener('hashchange', goLive);
+/* a failed written round: the email's "Revise and resubmit" opens the case again at Section 1 (her answers are still there if the tab was open) */
+function goRevise() {
+  if (location.hash !== '#revise') return false;
+  document.getElementById('verdict').style.display = 'none'; i = 0; show(); scrollTo(0, 0); return true;
+}
+addEventListener('hashchange', function () { goLive() || goRevise(); });
 document.getElementById('back').onclick = function () { if (i > 0) { i--; show(); } };
-if (!goLive()) show();
+if (!goLive() && !goRevise()) show();
 
 /* sidebar ticker */
 var syms = ['PERS', 'KAUR', 'JADE', 'WOOL', 'LOOM', 'TILE', 'DUST'], rows = '';
