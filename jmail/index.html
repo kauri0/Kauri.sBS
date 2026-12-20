@@ -187,6 +187,14 @@ function seed() {
         '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
         '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
         '<p>To proceed, kindly reply with your full name, home address, phone number and a copy of your passport. A small processing fee of USD $340 will be required for the Certificate of Inheritance.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
+    { from: 'Paul Norris', addr: 'cio-desk@pemberton-brokerage.co', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook',
+      body: '<p><b>Capital Market Outlook</b><br>Chief Investment Office</p><p>Capital Market Outlook from our Chief Investment Office delivers a balanced mix of macroeconomic insights and global market views, with in-depth analysis from the CIO\'s investment strategists and analysts. It offers timely commentary that can help you navigate markets and take advantage of emerging trends across the globe.</p>' +
+        '<p>This week\'s topics are:</p>' +
+        '<p><b>Macro Strategy: Why 1000x?</b> While brokerage policy has always been focused on the goal of client conviction, the specific meaning of conviction has been refined over the years from a general and non-specified, vague concept to the current very specific quantitative definition of a 1000x maximum leverage. We describe the evolution and rationale for the more specific target, and why anything less is, in our view, a form of saving.</p>' +
+        '<p><b>Global Market View: Global R&amp;D: From Looms, to Rugs, to Electric Cats?</b> The recent unfolding tech cold war between the North and South Islands will likely only accelerate the pace of spending on electric cat research as the two parties vie for feline supremacy. The South faces significant technological hurdles, chiefly the cold, while the North needs to rethink and rebalance the role of public and private sector charging cables.</p>' +
+        '<p><b>Thought of the Week: A Woollen Diversifier.</b> Wool\'s recent underperformance versus the NZ dollar has potentially triggered a bullish technical pattern known to analysts as "the sheep". In our view, the market\'s expectation for looser monetary policy has been a tailwind. However, a comprehensive trade deal with the leopards would likely constitute a more significant headwind for the woolly metal.</p>' +
+        '<p>Find out more in this edition of Capital Market Outlook, and feel free to contact us with any questions you have about our market views.</p><p>Sincerely,</p><p>Paul</p>' +
+        '<p class="legal">Pemberton Brokerage Ltd. Investment products: are not insured, are not a deposit, may lose value, will lose value, have lost value.</p>' },
     { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
         '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="#" onclick="return false">Learn about the updates</a>.</p>' +
@@ -216,7 +224,7 @@ function seed() {
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', '', '#0067ac')) }
   ];
-  var s = { v: 4, seq: 0, mails: [], due: [], f: {}, reg: null };
+  var s = { v: 5, seq: 0, mails: [], due: [], f: {}, reg: null };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   return s;
 }
@@ -241,7 +249,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 4) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 5) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -273,6 +281,15 @@ function crashMails(t) {
   var sym = t.sym || 'PERS', company = t.name || 'PERSIAN RUG & CARPET CO', lev = t.lev || 100, loss = t.loss || -996000, time = t.time || '00:13',
     side = t.side === 'SELL' ? 'short' : 'long', team = ((S.reg && S.reg.team) || 'PEMBERTON-CUP').toUpperCase();
   return [
+    { from: 'R', addr: 'rpvacation@jmail.com', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'list for the nephew',
+      body: '<p style="color:#5f6368;font-size:12px">to R &lt;rpvacation@jmail.com&gt;</p>' +
+        '<p>thistlewood, kettle barry, the nephew, nephews accountant. hamish?? hamish again, margin desk, margn desk, priya (away), rarotonga. wool futures trust, the sheep, other sheep. dustbuster robtos, loom auditor (resignd), kauri capital, the tree, , moggy insurance, nzeca board, ZAP-412, the leopard. the other leopard. barister farhad, graham pike underwater, temu. clippy, bloomburg, , the rug shop party of 2. rug, other rug, carpet (persian), carpet (not persian). jade. jade again. kauri???. paul cio. paul norris. soil. mum, mums bridge club, , whittakers, the judges, the cats, all cats, .</p>' +
+        '<p>--</p><p><b>please note</b></p><p style="font-size:12px;color:#5f6368">The information contained in this communication is confidential, may be soil-scientist-client privileged, may constitute inside information, and is intended only for the use of the addressee. It is the property of RP. Unauthorized use, disclosure or copying of this communication or any part thereof is strictly prohibited and may be unlawful. If you have received this communication in error, please notify us immediately by return e-mail or by e-mail to rpvacation@jmail.com, and destroy this communication and all copies thereof, including all attachments, rugs and cats. copyright -all rights reserved</p>' +
+        '<p class="legal">Document 1116 of 3.</p>' },
+    { from: 'Baamax', addr: 'baamax1@woolfutures.example', col: '#000', tag: 'LEAKED', noreply: 1, subj: '(no subject)',
+      body: '<p style="color:#5f6368;font-size:12px">to rpvacation@jmail.com</p><p>Dear Dr. Pemberton:</p><p>I am writing today with a somewhat unusual request.</p>' +
+        '<p>First and foremost, I am asking that you return New Zealand to its 1982 sheep count (70 million) so that the electric cats are no longer necessary and you are no longer a soil scientist.</p>' +
+        '<p>Sincerely,<br>Chairman<br>Wool Futures Trust</p><p class="legal">Document 1558 of 3.</p>' },
     { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@sws.auckland.ac.nz', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Cup logistics (DO NOT FORWARD)',
       body: '<p>Flight to <span class="rd">████████</span> is booked. Bring the <span class="rd">█████</span> and the soil samples.</p>' +
         '<p>The judges are ready. Rule 4 is in place. <span class="rd">████████████</span> end of the day. <span class="rd">██████████</span> she will not see the end of the day.</p>' +
