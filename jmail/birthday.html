@@ -102,7 +102,7 @@
   .marquee { position: fixed; left: -5vw; right: -5vw; z-index: 3; overflow: hidden; white-space: nowrap; padding: .8rem 0;
     border-block: 1px solid rgba(255,255,255,.14); background: rgba(10,6,20,.6); backdrop-filter: blur(14px); }
   .marquee.bot { bottom: 0; }
-  .marquee.top { top: 0; transform: rotate(-1.2deg) translateY(-6px); background: rgba(255,78,205,.85); padding: .45rem 0; }
+  .marquee.top { top: 0; transform-origin: 30% 50%;  /* tilt set by the script */ background: rgba(255,78,205,.85); padding: .45rem 0; }
   .marquee div { display: inline-block; will-change: transform; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
   .marquee.top div { color: #12091f; font-size: .85rem; }   /* both banners are moved by the script, faster each stage */
   .marquee span { margin: 0 1.4rem; } .marquee em { font-style: normal; color: var(--a); } .marquee.top em { color: #fff; }
@@ -214,7 +214,7 @@ document.querySelectorAll('h1 .wob').forEach(el => {
    Banners in px/s, hue in degrees/s, timers in ms (0 = off), vol = the music's master volume. */
 const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95, 320], trail: [.35, .75, 1, 1.4], emo: [0, .1, .22, .45],
   balloon: [4500, 1300, 650, 300], pop: [0, 8000, 3800, 1400], popMax: [0, 2, 4, 7], glitch: [0, 2600, 1400, 700], quake: [0, 0, 7000, 2800],
-  count: [0, 350, 110, 45], vol: [.5, .72, .9, 1] };
+  count: [0, 350, 110, 45], vol: [.5, .72, .9, 1], tilt: [-1.5, -4, -8, -11], tiltRate: [.06, .25, .5, 1] };
 let stage = 0;
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
@@ -225,14 +225,17 @@ function setStage(k) {
 function every(key, fn) { (function loop() { setTimeout(function () { if (ST[key][stage]) fn(); loop(); }, ST[key][stage] || 1000); })(); }
 
 /* the banners and the background colour, moved every frame at the stage's speed */
-const blobs = document.querySelector('.blobs');
-let mqX = 0, mq2X = 0, hueA = 0, mqW = 0, mq2W = 0, lastF = performance.now();
+const blobs = document.querySelector('.blobs'), mqTop = document.querySelector('.marquee.top');
+let mqX = 0, mq2X = 0, hueA = 0, tilt = 0, swing = 0, mqW = 0, mq2W = 0, lastF = performance.now();
 const widths = () => { mqW = $('mq').scrollWidth / 2; mq2W = $('mq2').scrollWidth / 2; };
 addEventListener('resize', widths); if (document.fonts) document.fonts.ready.then(widths);
 (function move(now) {
   const dt = Math.min(.1, (now - lastF) / 1000); lastF = now; if (!mqW) widths();
   mqX = (mqX + ST.mq[stage] * dt) % (mqW || 1); $('mq').style.transform = 'translateX(' + (-mqX).toFixed(1) + 'px)';
   mq2X = (mq2X + ST.mq2[stage] * dt) % (mq2W || 1); $('mq2').style.transform = 'translateX(' + (mq2X - mq2W).toFixed(1) + 'px)';
+  /* the top banner starts level and slowly tips over: a little more each stage, and at the last stage it swings */
+  tilt = Math.max(ST.tilt[stage], tilt - ST.tiltRate[stage] * dt); swing += dt;
+  mqTop.style.transform = 'rotate(' + (tilt + (stage === 3 ? Math.sin(swing * 2.2) * 5 : 0)).toFixed(2) + 'deg) translateY(-6px)';
   hueA = (hueA + ST.hue[stage] * dt) % 360; blobs.style.filter = 'hue-rotate(' + hueA.toFixed(1) + 'deg)';
   requestAnimationFrame(move);
 })(performance.now());
