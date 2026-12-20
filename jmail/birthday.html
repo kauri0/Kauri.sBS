@@ -497,7 +497,18 @@ function orchestra(t0, hard) {                     // hard: falls apart from the
     if (wild && R() < .6) timp(t + R() * d, 36 + Math.floor(R() * 12), .25);       // timpani at random
     t += d;
   });
-  crash(t, .45); timp(t, 31, .45);                                                   // one big crash, and the recording comes straight in
+  crash(t, hard ? .3 : .45); timp(t, 31, .45);                                     // one big crash
+  if (hard) {                                     // the fully degraded one ends in a short siren (operator 2026-12-21)
+    [0, 1].forEach(function (k) {
+      const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter(), lo = k ? 440 : 560, hi = k ? 900 : 1150;
+      o.type = k ? 'square' : 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 3200;
+      o.frequency.setValueAtTime(lo, t);
+      for (let w = 0; w < 2; w++) { o.frequency.linearRampToValueAtTime(hi, t + w * .95 + .5); o.frequency.linearRampToValueAtTime(lo, t + w * .95 + .95); }
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k ? .05 : .08, t + .12); g.gain.setValueAtTime(k ? .05 : .08, t + 1.7); g.gain.linearRampToValueAtTime(0, t + 2.05);
+      o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + 2.1);
+    });
+    return t + 1.8;                                                                   // the recording comes in as the siren dies
+  }
   return t - .1;
 }
 /* the music (operator 2026-12-21). All songs play on one audio clock and overlap a little, so there is never a quiet bit:
