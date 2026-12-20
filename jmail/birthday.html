@@ -351,6 +351,7 @@ function runAway() {
 }
 /* called by the music when song n (0-based) starts */
 function danceFor(n, t0) {   // Party when the piano starts to wobble, Livelier halfway through the first song with his singing (operator 2026-12-21)
+  if (n === 0 && !unlocked) return;                  // locked: she stays a still picture and the clean piano repeats (operator 2026-12-21)
   if (n === 0) {                                     // a still picture of her, then she starts dancing about 6 s in, on the piano's beat
     const P = BUFS.piano, a = AC; let at = 6;
     if (P) { const first = 6.44 - P.head, k = Math.round((6 - first) / .622); at = first + k * .622; }   // verse 1's pickup is at 6.44 s in the file
@@ -419,6 +420,7 @@ document.body.style.cursor = 'url("data:image/svg+xml;utf8,' + encodeURIComponen
 /* tilt the frame with the pointer */
 const frame = $('frame');
 addEventListener('pointermove', e => {
+  if (!unlocked) return;                             // locked: the tile stays still (operator 2026-12-21)
   const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
   frame.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`;
 });
@@ -751,7 +753,7 @@ function pianoPass(t, lvl, pass) {
   const P = BUFS.piano, a = ac(), R = Math.random, bus = pianoBus(t, lvl, pass), x = Math.max(0, lvl - 5);
   if (lvl <= 1) {                                                                       // one take, pitch drifting a little
     const s = clip(P, t, PIANO_A, VERSE, 1, bus);
-    for (let i = 0; i <= 40; i++) s.playbackRate.linearRampToValueAtTime(Math.pow(CENT, 14 * Math.sin(i / 40 * VERSE * 2 * Math.PI / 4.3)), t + i / 40 * VERSE);
+    if (lvl === 1) for (let i = 0; i <= 40; i++) s.playbackRate.linearRampToValueAtTime(Math.pow(CENT, 14 * Math.sin(i / 40 * VERSE * 2 * Math.PI / 4.3)), t + i / 40 * VERSE);
     return t + VERSE;
   }
   const tape = (lvl === 4 && pass === 2) || (lvl >= 5 && R() < .35);
@@ -839,7 +841,7 @@ function vox(t) {   // called 1 s before the song starts (operator 2026-12-21: a
   const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 3, master()); }   // his singing on top, clearly, louder than the piano
 function rec(t) { const b = BUFS.rec; if (b) clip(b, t, b.head, b.len, .22, master()); }
 const PIECES = [
-  t => pianoIntro(t),                                                      // 1: the piano, clean
+  t => play.intro ? verses(t, 0, 1) : (play.intro = true, pianoIntro(t)),  // 1: the piano, clean (intro the first time; while locked, verse 2 clean again and again)
   t => verses(t, 1, 1),                                                    // 2: the pitch starts to wobble
   t => verses(t, 2, 1),                                                    // 3: notes flat, sleigh bells and Jingle Bells creep in
   t => { vox(t - 1); return verses(t, 3, 3); },                                // 4: his singing on top, the piano stutters
@@ -867,7 +869,7 @@ function play(n, t0) {
   if (n === 4) { setTimeout(franticInFrame, Math.max(0, (t0 + 2 - a.currentTime) * 1000));   // song 5: frantic from 2 s into the rock,
     setTimeout(runAway, Math.max(0, (t0 + 11 - a.currentTime) * 1000)); }                 // and she breaks out at 11 s (operator 2026-12-21)
   setTimeout(() => { if (!play.t0) play.t0 = t0; play.n = n; danceFor(n, t0); setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
-  setTimeout(() => play(n === 1 ? (play.go ? 3 : 1) : n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));   // build the next song 2.5 s early; song 2 loops until she goes for the Enter button, then song 4 (operator 2026-12-21)
+  setTimeout(() => play(n === 0 ? (unlocked ? 1 : 0) : n === 1 ? (play.go ? 3 : 1) : n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));   // build the next song 2.5 s early; song 2 loops until she goes for the Enter button, then song 4 (operator 2026-12-21)
 }
 /* temporary (operator 2026-12-21): a clock under the visitor counter, time since the music started and the song number, for tuning */
 setInterval(function () {
@@ -928,6 +930,7 @@ let unlocked = !!localStorage.getItem('bday_unlock') || /[?&]unlock\b/.test(loca
 document.body.classList.toggle('locked', !unlocked);
 function unlock() {
   if (unlocked) return; unlocked = true; document.body.classList.remove('locked');
+  const im = $('frame').querySelector('.inner img'); if (im && /still\.png/.test(im.getAttribute('src') || '') && play.t0) frameGif('intro');   // she starts dancing
   const b = $('enters').querySelector('.enter'), r = b.getBoundingClientRect(); b.classList.add('unlocked'); burst(r.left + r.width / 2, r.top + r.height / 2, 90); honk();
   if (document.hidden) {                                // unlocked from the PemberPay tab: flash this tab's title until she comes back
     const t0 = document.title; let on = false; const iv = setInterval(() => { on = !on; document.title = on ? '\u{1F513} UNLOCKED' : t0; }, 900);
