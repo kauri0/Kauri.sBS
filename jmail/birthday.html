@@ -332,11 +332,16 @@ function outOfTune() {
     t += dur;
   });
 }
-setTimeout(function () {
-  const go = function () { outOfTune(); removeEventListener('pointerdown', later); };
-  const later = function () { setTimeout(go, 200); };
-  const a = ac(); if (a && a.state === 'running') go(); else addEventListener('pointerdown', later, { once: true });
-}, 30000);
+/* the song starts at once (operator 2026-12-20); a browser that blocks sound until a tap or key plays it on the first one */
+(function () {
+  let done = false;
+  const go = function () { if (done) return; done = true; outOfTune(); ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) { removeEventListener(e, later); }); };
+  const later = function () { const a = ac(); if (a && a.state === 'suspended') a.resume(); setTimeout(go, 150); };
+  const a = ac();
+  if (a && a.state === 'running') go();
+  else { ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) { addEventListener(e, later); });
+    if (a) a.resume().then(function () { if (a.state === 'running') go(); }).catch(function () {}); }
+})();
 
 /* the Enter button cannot be pressed (operator 2026-12-20): with a mouse it jumps away whenever the pointer comes near;
    on a touch screen it jumps on touch-down, so the tap lands on nothing. A press that gets through anyway
