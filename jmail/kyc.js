@@ -109,7 +109,7 @@
     ['Have you ever been declared bankrupt or entered into an insolvency arrangement?', null],
     ['Are you employed by a financial regulator, a stock exchange or the Organiser?', null],
     ['Have you ever pulled a rug, or been present when a rug was pulled?', null],
-    ['Do you currently own, lease or ride an electric cat?', null],
+    ['Do you currently own, lease or adopt an electric cat?', null],
     ['Are you, or have you ever been, a robot cat?', 'No'],
     ['Is anyone pressuring you to trade today (excluding Hamish)?', 'No'],
     ['Do you agree that the answer to this question is "No"?', 'No'],
@@ -150,9 +150,9 @@
         '<div><label>Date of birth<input type="date" id="kdob" value="' + (data.dob || '') + '"></label></div>' +
         '<div><label>Country of citizenship<select id="kcit">' + opt(['New Zealand', 'United Kingdom', 'Australia', 'Other'], data.cit || 'New Zealand') + '</select></label></div>' +
         '<div><label>Country of residence<select id="kres">' + opt(['United Kingdom', 'New Zealand', 'Australia', 'Other'], data.res || 'United Kingdom') + '</select></label></div>' +
-        '<div><label>Occupation<select id="kocc">' + opt(['Professional trader', 'Business consultant', 'Dairy industry', 'Electric cat breeder', 'Other'], data.occ || 'Professional trader') + '</select></label></div>' +
+        '<div><label>Occupation<select id="kocc">' + opt(['Professional trader', 'Business consultant', 'Dairy industry', 'Electric cat programmer', 'Other'], data.occ || 'Professional trader') + '</select></label></div>' +
         '<div class="full"><label>Residential address<textarea id="kaddr" rows="2">' + (data.addr || '') + '</textarea></label></div>' +
-        '<div class="full"><label>Source of funds<select id="ksrc">' + opt(['Employment income', 'Savings', 'Inheritance', 'Electric cat breeding', 'A brokerage gave it to me'], data.src || 'A brokerage gave it to me') + '</select></label></div></div>';
+        '<div class="full"><label>Source of funds<select id="ksrc">' + opt(['Employment income', 'Savings', 'Inheritance', 'Electric cat resale', 'A brokerage gave it to me'], data.src || 'A brokerage gave it to me') + '</select></label></div></div>';
       var f = ['kname', 'kdob', 'kaddr'], u2 = function () { data.name = el('kname').value; data.dob = el('kdob').value; data.addr = el('kaddr').value; data.cit = el('kcit').value; data.res = el('kres').value; data.occ = el('kocc').value; data.src = el('ksrc').value;
         gate(f.every(function (i) { return el(i).value.trim(); })); };
       ['kname', 'kdob', 'kaddr', 'kcit', 'kres', 'kocc', 'ksrc'].forEach(function (i) { el(i).oninput = u2; el(i).onchange = u2; }); u2();

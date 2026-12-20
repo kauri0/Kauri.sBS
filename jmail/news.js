@@ -99,7 +99,7 @@ window.NEWS = {
   },
   DUST: {
     des: { sector: 'Technology / Household Robotics', ceo: 'RX-7 (elected)', cap: '$0.9B', pe: 'n/a', hq: 'Auckland, NZ',
-      about: 'Makes robot vacuums. The robots unionised in 1996 and now sit on the board.' },
+      about: 'Makes robot vacuums. The robots unionised in 2024 and now sit on the board.' },
     items: [
       { h: '*DUSTBUSTER ROBOTS VOTE TO UNIONISE; DEMAND "FEWER RUGS"', imp: -2.6,
         body: 'The robots say rug fringes are "a workplace hazard". Talks with management broke down when a robot vacuumed the agenda.' },
@@ -116,7 +116,7 @@ window.NEWS = {
       about: 'Builds, programs and sells robot cats. Bird-safe, DOC-approved, indifferent. Otago division: one unit, location unknown.' },
     items: [
       { h: '*NZ ELECTRIC CAT ADOPTIONS HIT RECORD; SUNNY WINDOWSILL SHORTAGE IN TAURANGA', imp: 4.4,
-        body: 'Adoptions rose 140% in the North Island. Sunny windowsills now sell at a premium, mostly because nobody wants to tell a cat to move.' },
+        body: 'Adoptions rose 124% in the North Island. Sunny windowsills now sell at a premium, mostly because nobody wants to tell a cat to move.' },
       { h: 'ROBOT CAT KNOCKS $40,000 VASE OFF MANTELPIECE; "JUST LIKE THE REAL THING"', imp: -2.0,
         body: 'The owner says she will keep the cat. "Zero emissions, no litter tray, mild contempt," she said.' },
       { h: 'ECAT: SOUTH ISLAND CATS "SLEEPY BY 3 PM"; SHARES FALL', imp: -3.2,

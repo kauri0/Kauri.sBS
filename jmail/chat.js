@@ -1,9 +1,9 @@
-/* Hamish, the member the committee adds to her team (Member 2 to 5, after the names she registered): a 1997 instant-messenger teammate on the case page.
+/* Hamish, the member the committee adds to her team (Member 2 to 5, after the names she registered): an instant-messenger teammate on the case page.
    - Hidden until her first answer; then "got ur number frm the professor" and a reaction to it.
    - Once per page he speaks on his own: when she presses Continue he reacts to her answer and may add one line
      about the new page. After that he is silent until she writes to him.
    - Her messages always go first; if she types while he is mid-burst, he stops and answers her.
-   - Each IM shakes the screen a little (the 1997 "buzz").
+   - Each IM shakes the screen a little (the old MSN "buzz").
    - The server gets the page she is on, so he only talks about that page.
    - No memory between runs: every run he meets her for the first time. Within a run the chat carries over to the
      trading terminal (sessionStorage 'hamish'); there the window starts minimised and he only answers when she writes.
@@ -14,9 +14,9 @@ window.Hamish = (function () {
   var desk = window.HamishDesk || null;                // set by terminal.html: a one-line summary of her trading desk
   var mirror = !!window.HAMISH_MIRROR;                 // set by jmail.html: a live copy of the chat; the case or terminal tab runs him
   var LEAVE_AFTER = desk ? 12 : 6, MAX_PARTS = 2, AWAY_MS = 180000, lines = [];
-  var EXCUSES = ['brb my mum is ringing the landline and she will not stop', 'gotta move my car before the warden gets it, brb', 'the lab is kicking everyone off this computer, gimme 5',
+  var EXCUSES = ['brb my mum is ringing and she will not stop', 'gotta move my car before the warden gets it, brb', 'the lab is kicking everyone off this computer, gimme 5',
     'brb queue for the microwave in the common room just cleared', 'my flatmate locked himself out again. brb', 'someone thinks i jammed the library printer. i did. brb',
-    'dial-up keeps dropping, gonna reboot. brb', 'tutorial starts in 2 min, back after', 'brb theres free pizza in the quad'];
+    'uni wifi keeps dropping, gonna reconnect. brb', 'tutorial starts in 2 min, back after', 'brb theres free pizza in the quad'];
   var excuse = 'back in a bit i gotta take a shit', trips = 0, awayTimer = null;
   var history = [], replies = 0, away = false, busy = false, section = 0, shown = false;
   var inbox = [], stage = null, pendingSub = null, reacted = {};
@@ -311,7 +311,7 @@ window.Hamish = (function () {
   function activity() {}   // kept for case.html: he no longer nags when she goes quiet
 
   /* terminal: her first trade. He says the operator's line word for word, then one more IM of invented gossip about the stock. */
-  var GOSSIP = [' ceo got caught buying his own shares with a store card last week', ' is literally 3 guys and a fax machine in timaru', ' auditor is the ceos uncle. look it up', ' tried to rebrand as an ai company in march and the share price went up 40% for no reason',
+  var GOSSIP = [' ceo got caught buying his own shares with a store card last week', ' is literally 3 guys and a printer in timaru', ' auditor is the ceos uncle. look it up', ' tried to rebrand as an ai company in march and the share price went up 40% for no reason',
     ' factory got shut down for "ambient smell" twice this year', ' cfo resigned by carrier pigeon'];
   function deskLine(fixed, why, sym, coName) {
     if (mirror) return;
