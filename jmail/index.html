@@ -203,7 +203,7 @@ function seed() {
       body: '<p>Dear Beneficiary,</p><p>I am Barrister Farhad Rahimi, personal attorney to the late Mr. Edward J., a foreign contractor who died intestate with his wife and only child in a road accident in 2021. He left a deposit of <b>USD $8,500,000.00</b> (Eight Million Five Hundred Thousand United States Dollars) with a bank here.</p>' +
         '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
         '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
-        '<p>To proceed, kindly reply with your full name, home address, phone number and a copy of your passport. A small processing fee of USD $340 will be required for the Certificate of Inheritance.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
+        '<p><b>Reply with your name</b>, address and advise how I should send you the money.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
     { from: 'Paul Morris', addr: 'cio-desk@kauribbrokerage.co.nz', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook: 2027, fragmentation not collapse',
       body: '<p><b>Capital Market Outlook</b><br>Chief Investment Office &middot; Week of 14 December 2026</p>' +
         '<p><b>2027 Outlook: Fragmentation, Not Collapse.</b> Our base case for 2027 is slower but positive global growth of around 2.6%, with the main risks political rather than cyclical. We expect tariff escalation to resume after the mid-year reviews of existing trade deals, and effective US tariff rates to stay near their highest levels since the 1930s. Supply chains are rerouting through Mexico, Vietnam and India rather than coming home, and we prefer the beneficiaries of that rerouting to purely domestic plays.</p>' +
@@ -248,7 +248,7 @@ function seed() {
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', 'https://at.govt.nz/bus-train-ferry/at-hop-card/', '#0067ac')) }
   ];
-  var s = { v: 7, seq: 0, mails: [], due: [], f: {}, reg: null,
+  var s = { v: 8, seq: 0, mails: [], due: [], f: {}, reg: null,
     drafts: [{ id: 1, to: 'selection@gbunderwaterhockey.org.uk', subj: 'Re: Selection: GB Senior Women', body: 'Hi,\n\nThanks so much for thinking of me! I should mention that I have never played underwater hockey, and I am not', t: ago(3, 22) }], dseq: 1 };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   SPAM(ago).forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; x.spam = 1; x.noreply = 1; s.mails.push(x); });
@@ -302,7 +302,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 7) S = seed();
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || S.v !== 8) S = seed();
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -617,7 +617,7 @@ function find(id) { for (var i = 0; i < S.mails.length; i++) if (S.mails[i].id =
 function markRead(m) {
   if (!m.read) {
     m.read = true;
-    if (m.key === 'kauri' && !S.f.invited) { S.f.invited = 1; schedule(180000, inviteMail()); EARLY.forEach(function (x, n) { schedule([120000, 150000][n] || 150000 + n * 30000, JSON.parse(JSON.stringify(x))); }); }   // while she is on the birthday page: Air NZ at 2 min, the Cup at 3 (operator 2026-12-21)
+    if (m.key === 'kauri' && !S.f.invited) { S.f.invited = 1; schedule(120000, inviteMail()); EARLY.forEach(function (x, n) { schedule([60000, 165000][n] || 165000 + n * 30000, JSON.parse(JSON.stringify(x))); }); }   // Air NZ at 1 min, the Cup at 2, Neighbourly after it (operator 2026-12-21: a couple of minutes to read her emails, Air NZ first)
     if (m.key === 'invite' && !S.f.priya) { S.f.priya = 1; schedule(600000, priyaMail()); }
   }
 }
