@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security error</title>
+<!-- "Track my parcel" in the LUXE JEWELERY email (operator 2026-12-20): a fake Chrome "Dangerous site" warning that
+     really does not want to let her through; past it, a fake virus: glitches, Windows-style popups, a trapped Back button.
+     All of it is this page's own effects, nothing leaves the page. After about 45 s it owns up and sends her back to Jmail. -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 15px/1.6 "Segoe UI", Roboto, Arial, sans-serif; }
+  /* ---- the warning ---- */
+  #warn { min-height: 100%; background: #c5221f; color: #fff; padding: 12vh 8vw 40px; }
+  #warn .w { max-width: 600px; }
+  #warn .ico { width: 54px; height: 54px; margin-bottom: 28px; }
+  #warn h1 { font-size: 26px; font-weight: 400; margin: 0 0 18px; }
+  #warn p { margin: 0 0 14px; color: #fce8e6; }
+  #warn a { color: #fff; }
+  #warn .row { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; flex-wrap: wrap; gap: 14px; }
+  #warn .safe { background: #fff; color: #c5221f; border: 0; border-radius: 4px; padding: 9px 18px; font: 600 14px "Segoe UI", Arial; cursor: pointer; }
+  #warn .det { background: none; border: 0; color: #fff; font: 600 14px "Segoe UI", Arial; cursor: pointer; text-transform: uppercase; letter-spacing: .03em; }
+  #more { display: none; border-top: 1px solid rgba(255,255,255,.35); margin-top: 26px; padding-top: 18px; }
+  #more a { cursor: pointer; text-decoration: underline; }
+  /* ---- a Windows-style dialog ---- */
+  .dlg { position: fixed; z-index: 100; width: min(420px, 92vw); background: #f0f0f0; color: #000; border: 1px solid #555; box-shadow: 0 10px 40px rgba(0,0,0,.6); font: 13px "Segoe UI", Tahoma, Arial, sans-serif; animation: pop .15s ease-out; }
+  .dlg .tb { background: #fff; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; }
+  .dlg .tb b { font-weight: 400; } .dlg .tb i { font-style: normal; cursor: pointer; padding: 0 8px; }
+  .dlg .bd { padding: 16px 18px; display: flex; gap: 14px; background: #fff; }
+  .dlg .bd .x { font-size: 30px; line-height: 1; }
+  .dlg .bt { padding: 10px 14px; text-align: right; background: #f0f0f0; }
+  .dlg .bt button { min-width: 80px; padding: 4px 12px; margin-left: 6px; font: 13px "Segoe UI", Arial; border: 1px solid #0078d7; background: #e1e1e1; cursor: pointer; }
+  @keyframes pop { from { transform: scale(.92); } }
+  /* ---- the "tracking site" and the virus ---- */
+  #site { display: none; min-height: 100%; background: #fff; color: #222; }
+  #site .top { background: #ffcc00; padding: 12px 20px; font: 900 italic 22px Arial; color: #d40511; }
+  #site .in { padding: 30px 20px; max-width: 640px; margin: 0 auto; }
+  #site .bar { height: 14px; background: #eee; border-radius: 7px; overflow: hidden; margin: 14px 0; } #site .bar i { display: block; height: 100%; width: 0; background: #d40511; transition: width 3s linear; }
+  body.sick #site { animation: jit .09s steps(2) infinite; }
+  body.sick.hue { filter: hue-rotate(160deg) saturate(3) contrast(1.3); }
+  body.sick.inv { filter: invert(1); }
+  @keyframes jit { 0% { transform: translate(0, 0); } 50% { transform: translate(-3px, 2px) skewX(1deg); } }
+  body.sick, body.sick * { cursor: none !important; }
+  #fakecur { position: fixed; z-index: 300; width: 18px; height: 26px; pointer-events: none; display: none; }
+  #bsod { position: fixed; inset: 0; z-index: 250; background: #0078d7; color: #fff; display: none; padding: 12vh 10vw; font: 22px "Segoe UI", Arial; }
+  #bsod h1 { font-size: 110px; font-weight: 300; margin: 0 0 20px; }
+  #bars { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+  #bars div { position: absolute; left: 0; right: 0; background: rgba(255,0,80,.25); mix-blend-mode: difference; }
+  #end { position: fixed; inset: 0; z-index: 400; display: none; place-items: center; background: rgba(0,0,0,.85); }
+  #end .dlg { position: static; }
+</style>
+</head>
+<body>
+
+<div id="warn"><div class="w">
+  <svg class="ico" viewBox="0 0 24 24" fill="#fff"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+  <h1>Dangerous site</h1>
+  <p>Attackers on the site you're trying to visit might trick you into installing software or revealing things like your passwords, phone, or credit card numbers. Chrome strongly recommends going back to safety. <a href="https://safebrowsing.google.com/" target="_blank">Learn more about this warning</a></p>
+  <p style="font-size:13px">Turn on <a href="#" onclick="return false">Enhanced Protection</a> to get Chrome's highest level of security</p>
+  <div class="row"><button class="det" id="det">Details</button><button class="safe" id="safe">Back to safety</button></div>
+  <div id="more">
+    <p>Google Safe Browsing recently <a href="#" onclick="return false">detected phishing</a> on <b>gel-express-parcel-track.top</b>. Phishing sites pretend to be other websites to trick you.</p>
+    <p>You can <a href="#" onclick="return false">report a detection problem</a> or, if you understand the risks to your security, <a id="unsafe">visit this unsafe site</a>.</p>
+  </div>
+</div></div>
+
+<div id="site">
+  <div class="top">GEL EXPRESS &middot; Global Express Logistics</div>
+  <div class="in">
+    <h2>Track your parcel</h2>
+    <p>Tracking number: <b>GEL88412076CN</b></p>
+    <div class="bar"><i id="pb"></i></div>
+    <p id="pst">Connecting to courier...</p>
+  </div>
+</div>
+
+<div id="bars"></div>
+<svg id="fakecur" viewBox="0 0 18 26"><path d="M1 1 L1 21 L6 16 L10 25 L13 24 L9 15 L16 15 Z" fill="#fff" stroke="#000" stroke-width="1.4"/></svg>
+<div id="bsod"><h1>:(</h1><p>Your PC ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.</p><p id="bpc">0% complete</p><p style="font-size:14px;margin-top:40px">Stop code: RUG_PULLED_EXCEPTION<br>What failed: luxe_jewelery.sys</p></div>
+<div id="end"><div class="dlg"><div class="tb"><b>Windows Security</b></div><div class="bd"><div class="x">&#127874;</div><div><b>Just kidding.</b><br>No computers were harmed. The parcel is still in transit (15&ndash;45 business days).<br><br>Happy birthday, Jade. Maybe don't click links from LUXE JEWELERY.</div></div><div class="bt"><button id="home">Back to Jmail</button></div></div></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var AC = null, ac = function () { try { return AC || (AC = new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } };
+  function ding(f) {   /* a Windows-ish error chime */
+    var a = ac(); if (!a) return; if (a.state === 'suspended') a.resume();
+    var t = a.currentTime, g = a.createGain(); g.connect(a.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .9);
+    [f || 660, (f || 660) * 1.5].forEach(function (fr, i) { var o = a.createOscillator(); o.type = 'sine'; o.frequency.value = fr; o.connect(g); o.start(t + i * .09); o.stop(t + 1); });
+  }
+  function leave() { try { window.close(); } catch (e) {} setTimeout(function () { location.href = './'; }, 150); }
+
+  /* ---- stage 1: the warning, which really does not want to let her through ---- */
+  $('safe').onclick = leave;
+  $('det').onclick = function () { var m = $('more'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; this.textContent = m.style.display === 'block' ? 'Hide details' : 'Details'; };
+  var tries = 0;
+  var ASK = [
+    ['Chrome', 'This site has been reported for distributing harmful software. Are you sure you want to continue?', ['Back to safety', 'Continue']],
+    ['Chrome', 'Are you REALLY sure? Google Safe Browsing has detected malware, phishing, and a rug on this site.', ['Back to safety', 'Yes, I understand the risks']],
+    ['Windows Security', 'Microsoft Defender SmartScreen prevented an unrecognised site from opening. Opening this site might put your PC at risk.', ['Don\'t open', 'Open anyway']]
+  ];
+  function dialog(title, body, btns, onPick, x, y, icon) {
+    var d = document.createElement('div'); d.className = 'dlg';
+    d.style.left = (x == null ? Math.max(10, innerWidth / 2 - 210) : x) + 'px'; d.style.top = (y == null ? innerHeight / 2 - 110 : y) + 'px';
+    d.innerHTML = '<div class="tb"><b>' + title + '</b><i>&#10005;</i></div><div class="bd"><div class="x">' + (icon || '&#9888;&#65039;') + '</div><div>' + body + '</div></div><div class="bt">' +
+      btns.map(function (b, i) { return '<button data-i="' + i + '">' + b + '</button>'; }).join('') + '</div>';
+    document.body.appendChild(d);
+    [].forEach.call(d.querySelectorAll('button'), function (b) { b.onclick = function () { d.remove(); if (onPick) onPick(+b.dataset.i); }; });
+    d.querySelector('.tb i').onclick = function () { d.remove(); if (onPick) onPick(-1); };
+    return d;
+  }
+  $('unsafe').onclick = function () {
+    var a = this;
+    if (tries >= ASK.length) return infect();
+    var q = ASK[tries];
+    ding(520);
+    dialog(q[0], q[1], q[2], function (i) {
+      if (i !== 1) { leave(); return; }
+      tries++;
+      /* the link runs away a little more each time */
+      a.style.position = 'relative'; a.style.left = rnd(-120, 120) + 'px'; a.style.top = rnd(10, 40) + 'px';
+      if (tries >= ASK.length) a.textContent = 'visit this unsafe site (final warning)';
+    });
+  };
+
+  /* ---- stage 2: the "virus" ---- */
+  var sick = false;
+  function infect() {
+    sick = true; document.title = 'GEL Express - Track';
+    $('warn').style.display = 'none'; $('site').style.display = 'block';
+    setTimeout(function () { $('pb').style.width = '37%'; }, 100);
+    setTimeout(function () { $('pst').textContent = 'Downloading tracking_info.pdf.exe ...'; ding(440); }, 2200);
+    setTimeout(start, 3600);
+    trapBack();
+  }
+  function trapBack() {
+    for (var i = 0; i < 25; i++) history.pushState({ n: i }, '', location.href);
+    addEventListener('popstate', function () { history.pushState({}, '', location.href); if (sick) popup(); });
+    addEventListener('beforeunload', function (e) { if (sick) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('keydown', function (e) { if (sick && e.key !== 'Escape') { e.preventDefault(); popup(); } }, true);
+  }
+  var POPS = [
+    ['Windows Security', '<b>Threat found:</b> Trojan:Win32/Rugpull.A<br>Severity: Severe<br>Status: Active. Your rugs are at risk.'],
+    ['Microsoft Defender', '<b>Your PC is infected with 41 viruses!</b><br>Including: Leopard.exe, ElectricCat.dll, Hamish.bat'],
+    ['System Warning', 'luxe_jewelery.exe has stopped working.<br>Windows is checking for a solution to the problem...'],
+    ['Windows', 'Low on memory. Close programs, rugs and electric cats to free up space.'],
+    ['Internet Explorer', 'Internet Explorer has been set as your default browser. This cannot be undone.'],
+    ['Security Alert', 'Your Jmail password has been changed to <b>birthday123</b>.'],
+    ['Windows Update', 'Installing update 1 of 412. Do not turn off your computer, or your electric cat.'],
+    ['Error', 'An error occurred while displaying the previous error.'],
+    ['Brokerage Antivirus', 'We have detected a margin call on your PC. Please deposit $4,000.00 to continue.'],
+    ['Tech Support', 'Your computer is locked. Please call Hamish immediately.']
+  ];
+  var pn = 0;
+  function popup() {
+    var p = POPS[pn++ % POPS.length];
+    dialog(p[0], p[1], pn % 3 ? ['OK'] : ['Cancel', 'OK'], function () { if (sick) { popup(); if (Math.random() < .5) popup(); } }, rnd(0, Math.max(10, innerWidth - 420)), rnd(0, Math.max(10, innerHeight - 200)), pn % 2 ? '&#10060;' : '&#9888;&#65039;');
+    ding(rnd(400, 900));
+  }
+  var mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+  function start() {
+    document.body.classList.add('sick'); $('fakecur').style.display = 'block';
+    $('pst').innerHTML = '<b style="color:#d40511">YOUR PARCEL HAS BEEN INFECTED</b>';
+    var full = function () { try { if (!document.fullscreenElement && sick) document.documentElement.requestFullscreen(); } catch (e) {} };
+    document.addEventListener('pointerdown', full);
+    for (var i = 0; i < 3; i++) setTimeout(popup, i * 400);
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      var el = Date.now() - t0;
+      if (Math.random() < .35) popup();
+      document.body.classList.toggle('hue', Math.random() < .3);
+      document.body.classList.toggle('inv', Math.random() < .08);
+      var bars = $('bars'); bars.innerHTML = '';
+      for (var k = 0; k < (Math.random() * 4 | 0); k++) { var b = document.createElement('div'); b.style.top = rnd(0, 100) + 'vh'; b.style.height = rnd(4, 40) + 'px'; bars.appendChild(b); }
+      document.title = ['GEL Express - Track', '(41) VIRUS DETECTED', 'Not Responding', 'Jmail - (412) unread'][Math.random() * 4 | 0];
+      if (el > 30000 && el < 30500) bsod();
+      if (el > 45000) { clearInterval(iv); finish(); }
+    }, 700);
+  }
+  addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; });
+  (function cur() {   /* the cursor lags and wanders */
+    cx += (mx - cx) * .08 + (sick ? rnd(-3, 3) : 0); cy += (my - cy) * .08 + (sick ? rnd(-3, 3) : 0);
+    var f = $('fakecur'); f.style.left = cx + 'px'; f.style.top = cy + 'px'; requestAnimationFrame(cur);
+  })();
+  function bsod() {
+    var b = $('bsod'), p = 0; b.style.display = 'block'; ding(300);
+    var iv = setInterval(function () { p = Math.min(100, p + (Math.random() * 18 | 0)); $('bpc').textContent = p + '% complete'; if (p >= 100) { clearInterval(iv); setTimeout(function () { b.style.display = 'none'; }, 800); } }, 600);
+  }
+  function finish() {
+    sick = false; document.body.classList.remove('sick', 'hue', 'inv'); $('fakecur').style.display = 'none'; $('bars').innerHTML = '';
+    [].forEach.call(document.querySelectorAll('body > .dlg'), function (d) { d.remove(); });
+    document.title = 'Happy birthday'; $('end').style.display = 'grid';
+    $('home').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} leave(); };
+  }
+})();
+</script>
+</body>
+</html>

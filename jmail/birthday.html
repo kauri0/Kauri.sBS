@@ -189,7 +189,7 @@
 </div></div>
 
 <script>
-/* Enter cannot be pressed; if it is, lol.html. The way on is in Jmail (Priya's email). */
+/* Enter cannot be pressed, ever. The way on is in Jmail (the Cup invitation). */
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const fine = matchMedia('(pointer: fine)').matches;
@@ -435,7 +435,7 @@ setTimeout(function () {
 
 /* the Enter button cannot be pressed (operator 2026-12-20): with a mouse it jumps away whenever the pointer comes near;
    on a touch screen it jumps on touch-down, so the tap lands on nothing. A press that gets through anyway
-   (keyboard, a very fast mouse, the odd lucky tap) goes to lol.html. */
+   (keyboard, a very fast mouse, the odd lucky tap) only makes it jump again. */
 const TAUNTS = ['nope', 'too slow', 'lol', 'nice try', 'almost', 'not today', 'ur not ready', 'skill issue', 'try the keyboard', 'no', 'jade pls', 'still no', 'hahaha', 'have u tried being faster'];
 let dodges = 0, home = null;
 function dodge() {
@@ -488,10 +488,8 @@ function modem() {
   } catch (e) {}
 }
 
-document.querySelectorAll('.enter').forEach(btn => btn.addEventListener('click', e => {
-  burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 200);
-  setTimeout(() => { location.href = 'lol.html'; }, 350);
-}));
+/* a press that gets through (keyboard, a lucky tap) does nothing but jump again (operator 2026-12-20: completely unclickable) */
+document.querySelectorAll('.enter').forEach(btn => btn.addEventListener('click', e => { e.preventDefault(); btn.blur(); dodge(); }));
 </script>
 </body>
 </html>
