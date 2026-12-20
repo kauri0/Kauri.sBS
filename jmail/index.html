@@ -159,7 +159,7 @@ function seed() {
   var code = String(100000 + Math.floor(Math.random() * 900000));
   var m = [
     { from: 'Kauri', addr: KAURI, col: '#7c4dff', t: k, key: 'kauri', subj: 'happy birthday!!',
-      body: '<p>happy birthday jadie!</p><p>i made you a website, I hope you enjoy it! <a href="birthday.html" target="_blank">here</a></p><p><img src="assets/birthday-dance.gif" alt="" style="max-width:min(360px,100%);height:auto;border-radius:6px"></p>' },
+      body: '<p>happy birthday jadie!</p><p>i made you a website, I hope you enjoy it! <a href="birthday.html" target="_blank">here</a></p>' },
     { from: 'Google', addr: 'no-reply@accounts.google.com', col: '#b06000', t: ago(0, 1), subj: 'Security alert', tag: 'Updates',
       body: card(['background:#fff;border-bottom:1px solid #eee', GOOG], '<h2 style="text-align:center;font-weight:400">A new sign-in on Windows</h2><p style="text-align:center">' + ME + '</p><hr style="border:0;border-top:1px solid #ddd">' +
         '<p style="text-align:center">We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don\'t need to do anything. If not, we\'ll help you secure your account.</p>' + cta('Check activity', 'https://myaccount.google.com/notifications') +
