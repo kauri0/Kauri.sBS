@@ -247,8 +247,8 @@ function seed() {
         '<p><b>Positioning.</b> Neutral equities; overweight quality and dividend growers; modest extension of duration; overweight gold; underweight the US dollar. Volatility around tariff deadlines is an opportunity to add, not to chase.</p>' +
         '<p>Sincerely,<br>Paul Morris<br>Chief Investment Officer, Kauri B Brokerage</p>' +
         '<p class="legal">Past performance is not a reliable indicator of future results. Investment products are not insured, are not a deposit and may lose value. This material is for information only and is not a recommendation to buy or sell any security, or any cat.</p>' },
-    { old: 1, from: 'Max Thorne', addr: 'max@thornefamilyoffice.ky', col: '#263238', t: ago(7, 23), subj: 'thoughts',
-      body: '<p>jade</p><p>good to meet you at stephens lunch on waiheke. you were the only one there who knew what a bid was</p><p>as discussed. if you ever need a steer on a stock, email me. not the phone. i hear things before the market does</p><p>ask nicely</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' },
+    { old: 1, from: 'Stephen Cohen', addr: 'stephen@cohenfamilyoffice.ky', col: '#263238', t: ago(7, 23), subj: 'thoughts',
+      body: '<p>jade</p><p>good to meet you at lunch on waiheke. you were the only one at the table who knew what a bid was</p><p>as discussed. if you ever need a steer on a stock, email me. not the phone. i hear things before the market does</p><p>ask nicely</p><p>delete this</p><p>steve</p><p style="color:#5f6368">sent from my boat</p>' },
     { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
         '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="https://copilot.microsoft.com/" target="_blank">Learn about the updates</a>.</p>' +
@@ -282,7 +282,7 @@ function seed() {
     { old: 1, from: 'Auckland Transport', addr: 'hop@at.govt.nz', col: '#0067ac', t: ago(4, 8), subj: 'Your AT HOP card balance is low', tag: 'Updates',
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', 'https://at.govt.nz/bus-train-ferry/at-hop-card/', '#0067ac')) }
   ];
-  var s = { v: 8, seq: 0, mails: [], due: [], f: {}, reg: null,
+  var s = { v: 9, seq: 0, mails: [], due: [], f: {}, reg: null,
     drafts: [{ id: 1, to: 'selection@gbunderwaterhockey.org.uk', subj: 'Re: Selection: GB Senior Women', body: 'Hi,\n\nThanks so much for thinking of me! I should mention that I have never played underwater hockey, and I am not', t: ago(3, 22) }], dseq: 1 };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   SPAM(ago).forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; x.spam = 1; x.noreply = 1; s.mails.push(x); });
@@ -338,7 +338,7 @@ function checkProg() {
     if (p['k' + k] && !S.f['after' + k]) { S.f['after' + k] = 1; AFTER[k].forEach(function (m, n) { schedule(12000 + n * 35000 + Math.random() * 10000, JSON.parse(JSON.stringify(m))); }); }
   });
 }
-var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || !(S.v >= 8)) S = seed();   // only an older (or missing) state starts again
+var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || !(S.v >= 9)) S = seed();   // only an older (or missing) state starts again
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
@@ -574,9 +574,9 @@ function tipDirs() {
   return S.f.tipdirs;
 }
 function winkMail(m) {
-  var thorne = /thorne/.test(m.addr), cohen = /cohenestate/.test(m.addr), sub = 'Re: ' + String(m.subj).replace(/^(re:\s*)+/i, '');
+  var cohen = /cohen/.test(m.addr), sub = 'Re: ' + String(m.subj).replace(/^(re:\s*)+/i, '');
   return { from: m.from, addr: m.addr, col: m.col, tk: tkey(m), subj: sub,
-    body: cohen ? '<p>told ya, kid ;)</p><p>Steve</p>' : thorne ? '<p>told you ;)</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' : '<p>😉</p><p>Paul</p><p style="color:#5f6368;font-size:12px">This email and any attachments are confidential and may be privileged. If you are not the intended recipient, you did not see this.</p>' };
+    body: cohen ? '<p>told you kid ;)</p><p>delete this</p><p>steve</p><p style="color:#5f6368">sent from my boat</p>' : '<p>😉</p><p>Paul</p><p style="color:#5f6368;font-size:12px">This email and any attachments are confidential and may be privileged. If you are not the intended recipient, you did not see this.</p>' };
 }
 function silent(a) {
   var u = a.split('@')[0];
