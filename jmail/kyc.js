@@ -177,13 +177,13 @@
         var c = C[k]; setTimeout(function () { row.innerHTML = '&#10003; ' + c[0] + ' ... <span class="' + c[2] + '">' + c[1] + '</span>'; k++; setTimeout(next, 250); }, 500 + Math.random() * 700);
       })();
     } else if (step === 5) {
-      var M = [['A position at 1000x leverage moves 0.1% against you. What happens?', ['Nothing', 'I lose my entire margin', 'I lose 0.1%', 'I gain more leverage']],
-        ['What is a margin call?', ['A demand for more collateral', 'A phone call from my margin', 'A type of dance', 'A call from Mum']],
-        ['Which of these is the safest investment?', ['Government bonds', 'A diversified index fund', 'One stock at 1000x leverage', 'Rugs']]];
+      var M = [['A position at 1000x leverage moves 0.1% against you. What happens?', ['Nothing', 'I lose 0.1% of my margin', 'I gain more leverage', 'The position is paused until the price recovers']],
+        ['What is a margin call?', ['A phone call from my margin', 'A refund of unused collateral', 'A type of dance', 'A call from Mum']],
+        ['Which of these is the safest investment?', ['One stock at 1000x leverage', 'Government bonds at 1000x leverage', 'Rugs', 'A tip from a stranger']]];
       b.innerHTML = '<h2>Appropriateness assessment</h2><p>We are required to assess your knowledge and experience of leveraged products.</p>' +
         M.map(function (q, i) { return '<div class="mcq"><b>' + (i + 1) + '. ' + q[0] + '</b>' + q[1].map(function (o) { return '<label><input type="radio" name="km' + i + '"> ' + o + '</label>'; }).join('') + '</div>'; }).join('') + '<div id="kres5"></div>';
       var u5 = function () { var all = M.every(function (q, i) { return b.querySelector('input[name=km' + i + ']:checked'); });
-        el('kres5').innerHTML = all ? '<div class="good"><b>Score: 3 / 3.</b> Your answers indicate that leveraged products are appropriate for you. Your results have been rounded up.</div>' : ''; gate(!!all); };
+        el('kres5').innerHTML = all ? '<div class="good"><b>Score: 0 / 3.</b> Your answers indicate that leveraged products are appropriate for you.</div>' : ''; gate(!!all); };
       [].forEach.call(b.querySelectorAll('input[type=radio]'), function (x) { x.onchange = u5; }); u5();
     } else if (step === 6) {
       b.innerHTML = '<h2>Tax self-certification (FATCA / CRS)</h2><div class="fg"><div class="full"><label>Tax identification number (optional)<input type="text" id="ktin" placeholder="NZ IRD number or UK UTR"></label></div></div>' +
