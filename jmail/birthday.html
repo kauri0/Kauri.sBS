@@ -817,17 +817,20 @@ function layer(k) { const a = ac(); if (!a) return null; if (!BUS[k]) { BUS[k] =
    only while they are actually playing. Now and then the guitar has its turn, or everything plays at once. */
 function shine() {
   if (shine.on) return; shine.on = true; let last = '';
+  { const a = ac(), g = layer('ai').gain; g.cancelScheduledValues(a.currentTime); g.setValueAtTime(g.value, a.currentTime); g.linearRampToValueAtTime(0, a.currentTime + 8); aiLayer.off = true; }
   (function next() {
     const a = ac(); if (!a) return; const now = a.currentTime, R = Math.random;
-    const can = k => (k !== 'vox' || now < (vox.until || 0) - 5) && (k !== 'rec' || now < (rec.until || 0) - 5);
-    const pool = [['keys', 4], ['vox', 4], ['ai', 2], ['rec', 1.5], ['rock', 2.5], ['all', .8]].filter(([k]) => k !== last && (k === 'all' || can(k)));
+    const can = k => (k !== 'vox' || now < (vox.until || 0) - 15) && (k !== 'rec' || now < (rec.until || 0) - 15);
+    const pool = [['rock', 9], ['keys', 1], ['vox', 1], ['rec', 1], ['all', 1]].filter(([k]) => k === 'all' || can(k));   // by time: guitar about 60%, the rest about 10% each (operator 2026-12-22)
     let w = R() * pool.reduce((x, p) => x + p[1], 0), star = pool[0][0]; for (const [k, p] of pool) { if ((w -= p) <= 0) { star = k; break; } }
     last = star;
-    const LV = star === 'all' ? { keys: 1, vox: 1, rec: 1, rock: .8, ai: 1 }
-      : star === 'rock' ? { keys: .55, vox: .6, rec: .6, rock: 1.1, ai: .5 }
-      : { keys: .5, vox: .55, rec: .55, rock: .4, ai: .45, [star]: { keys: 2.2, vox: 1.9, rec: 1.8, ai: 1.5 }[star] };
+    const LV = star === 'all' ? { keys: 1, vox: 1, rec: 1, rock: .8 }
+      : star === 'rock' ? { keys: .55, vox: .6, rec: .6, rock: 1.1 }
+      : { keys: .5, vox: .55, rec: .55, rock: .4, [star]: { keys: 2.2, vox: 1.9, rec: 1.8 }[star] };
     for (const k in LV) { const g = layer(k).gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(LV[k], now + 1.6 + R() * .8); }
-    shine.star = star; setTimeout(next, 7000 + R() * 6000);
+    let dur = star === 'rock' ? 12 + R() * 8 : star === 'rec' ? 25 : 20 + R() * 10;   // longer cameos (operator 2026-12-22)
+    if (star === 'vox' || star === 'rec') dur = Math.min(dur, (star === 'vox' ? vox.until : rec.until) - now + 1);   // not past the end of the recording
+    shine.star = star; setTimeout(next, dur * 1000);
   })();
 }
 /* his three recordings, decoded up front so they can be placed exactly on the clock: the piano (assets/piano.m4a),
@@ -863,7 +866,7 @@ function clip(b, t, off, dur, g, dest, rate, rev) {
 /* the piano's own chain for one pass: a little crunch from stage 4 on, pumping on every beat from 5 on */
 function pianoBus(t, lvl, pass) {
   const a = ac(), g = a.createGain(), L = Math.min(lvl, 5), x = Math.max(0, lvl - 5);
-  const base = [1, 1, 1, 1, .95, .9][L], k = [0, 0, 0, 0, 7, 18][L] + x * 7;   // same loudness throughout (operator 2026-12-21: no dip when his singing comes in); crunch halved
+  const base = [1, 1, 1, 1, .95, .9][L], k = ([0, 0, 0, 0, 7, 18][L] + x * 7) * ((play.sched || 0) >= 6 ? .3 : 1);   // song 7 on: 30% of the crunch (operator 2026-12-22)   // same loudness throughout (operator 2026-12-21: no dip when his singing comes in); crunch halved
   g.gain.value = base; g.connect(layer('keys'));
   if (lvl >= 4) for (let b = 0; b < 24; b++) {
     const tb = t + b * BEAT, v = lvl === 4 ? .38 : base;   // song 5: the piano steps right back from the first beat, so the rock leads (operator 2026-12-21)
@@ -1001,7 +1004,8 @@ function fanfare(t) {
 /* the AI songs back to back (orchestra, synth, orchestra...) on top, built one at a time.
    Started once by the first song 6 and never stopped, so it runs straight across the joins between passes (operator 2026-12-21) */
 function aiLayer(t, until, k) {
-  const a = ac(); if (!a || t > until - 2) return;
+  const a = ac(); if (!a || t > until - 2 || aiLayer.off) return;
+  if (!k) layer('ai').gain.value = .6;   // quieter (operator 2026-12-22)
   const nt = Math.max((k % 2 ? outOfTune(t) : orchestra(t, true)), t + 1);
   setTimeout(() => aiLayer(nt, until, k + 1), Math.max(0, (nt - a.currentTime - 2.5) * 1000));
 }
@@ -1015,7 +1019,7 @@ function play(n, t0) {
   if (!BUFS.piano && LOADING > 0 && (play.fills = (play.fills || 0) + 1) <= 3) {   // the piano is still loading: the sweet synth fills in (up to 3 times)
     const ft = sweet(t0); setTimeout(() => play(n, ft), Math.max(0, (ft - a.currentTime - 2.5) * 1000)); return;
   }
-  const nt = Math.max(BUFS.piano || idx ? PIECES[idx](t0, n) : sweet(t0), t0 + 1);
+  play.sched = n; const nt = Math.max(BUFS.piano || idx ? PIECES[idx](t0, n) : sweet(t0), t0 + 1);
   if (n === 4) { setTimeout(franticInFrame, Math.max(0, (t0 + 2 - a.currentTime) * 1000));   // song 5: frantic from 2 s into the rock,
     setTimeout(runAway, Math.max(0, (t0 + 11 - a.currentTime) * 1000));                  // and she breaks out at 11 s (operator 2026-12-21)
     const mcAt = performance.now() + (nt - 7 - a.currentTime) * 1000; runAway.mcAt = mcAt;   // Minecraft 7 s before song 6 = 50 s before song 7 (operator 2026-12-22); the tile fades to it from her escape
@@ -1058,7 +1062,7 @@ function play(n, t0) {
     const skip = /[?&]song=(\d+)/.exec(location.search), from = skip ? Math.max(0, +skip[1] - 1) : /[?&]orch/.test(location.search) ? 2 : 0;   // ?song=5 starts at song 5 (for tuning)
     if (from >= 2) { play.hov = play.clk = true; goCheck(); }   // the chaos starts here too: chips, and Jmail's present email 8 min later if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
     for (let k = 1; k <= STAGE_AT[Math.min(from, STAGE_AT.length - 1)]; k++) setStage(k);
-    play(from, from === 0 && unlocked ? fanfare(a.currentTime + .15) : a.currentTime + .15);   // unlocked: a celebration first, then the songs (operator 2026-12-21)
+    play(from, a.currentTime + .15);   // straight into the piano, no fanfare (operator 2026-12-22)   // unlocked: a celebration first, then the songs (operator 2026-12-21)
   };
   evs.forEach(function (e) { addEventListener(e, go); });
   setTimeout(go, 0);
