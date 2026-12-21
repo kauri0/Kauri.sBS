@@ -5,7 +5,7 @@
    2. New mail toast: when Jmail (another tab) receives mail, show a small toast with a link back to the "jmail" tab.
       Pages that have their own mail toast (terminal.html) set window.NO_MAIL_TOAST before loading this file. */
 /* The public copy (kauri.sbs/jmail) is static: its AI calls go to the laptop through Tailscale Funnel. */
-window.API_BASE = /(^|\.)kauri\.sbs$/.test(location.hostname) ? 'https://kauri.swordtail-bushmaster.ts.net:10000/' : '';
+window.API_BASE = /(^|\.)kauri\.sbs$/.test(location.hostname) ? 'https://brains16.swordtail-bushmaster.ts.net:10000/' : '';
 (function () {
   try {
     var r = JSON.parse(localStorage.getItem('cup_reg') || 'null');
