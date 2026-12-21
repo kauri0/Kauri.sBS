@@ -259,7 +259,7 @@ function px(n) { return commas(n.toFixed(2)); }
 function pct(n) { return (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
 
 /* ---------- the rig ----------
-   Prices drift in favour of whatever she holds, so ordinary trades make money.
+   Prices drift in favour of whatever she holds on 80% of new positions (20% against), so most ordinary trades make money.
    A position at OVER_LEV or more, or total exposure over OVER_EXPOSURE x equity, gets rugpulled. */
 var START = 100000, OVER_LEV = 50, OVER_EXPOSURE = 60;
 
@@ -765,8 +765,8 @@ setInterval(function () {
     var wild = x.wild > 0; if (wild) x.wild--;
     var f = x.p / (1 + (x.o || 0));                                  // outside moves (news, rug) carry into fair value
     var net = netOn(x), d = Math.sign(net);
-    if (d !== x.hdir) { x.hdir = d; x.held = 0; } else if (d) x.held++;
-    var drift = d * x.v * .08 * Math.min(1, x.held / 50);
+    if (d !== x.hdir) { x.hdir = d; x.held = 0; x.luck = Math.random() < .8 ? 1 : -1; } else if (d) x.held++;   // each new position: 80% it goes her way, 20% against (operator 2026-12-22; was always)
+    var drift = d * (x.luck || 1) * x.v * .08 * Math.min(1, x.held / 50);
     openPos().forEach(function (p) { if (p.x === x && upnl(p) < -.4 * p.margin) drift += dir(p) * x.v * .5; });   // "support": losses bounce before they get big
     openPos().forEach(function (p) {                                   // the first bet: slides to about -20% of its margin over ~1 min, then sits there
       if (p.x !== x || !p.loser) return; var r = upnl(p) / p.margin, ramp = Math.min(1, x.held / 30);
