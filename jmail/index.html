@@ -420,12 +420,11 @@ function crashMails(t) {
 /* ---------- delivery ---------- */
 function schedule(ms, m) { S.due.push({ at: Date.now() + ms, m: m }); save(); }
 function deliver(m) {
-  if (m.addr === PRIYA && /did you get the pemberton/.test(m.subj) && S.reg) { m.subj = 'you registered!!';   // she already did it: Priya just cheers
-    m.body = '<p>hey jade!! happy birthday 🎂🎂</p><p>dr pemberton says you registered for the cup!! i put your name forward, hope that\'s ok, i knew you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t help, but GO GET THEM. tell me everything</p><p>p</p>'; }
+  if (m.addr === PRIYA && /did you get the pemberton/.test(m.subj) && S.reg) return;   // she already registered: Priya does not write at all (operator 2026-12-22)
   m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
   if (m.resub) { try { localStorage.setItem('cup_resub', JSON.stringify(m.resub)); } catch (e) {} delete m.resub; }   // the grant counts from when she can see it
   if (m.reg && !S.reg) { applyReg(m.reg); schedule(60000, caseMail(m.reg)); }
-  save(); draw(); notify(m);
+  save(); draw(); if (!m.quiet) notify(m);   // quiet: no pop-up anywhere, she has to find it (operator 2026-12-22: the present email)
 }
 function applyReg(r) {
   S.reg = r;
@@ -463,7 +462,7 @@ addEventListener('storage', function (e) { if (e.key === 'jm' && e.newValue) { t
    through the Funnel at /api/gift/ (operator 2026-12-21; it replaced the rug voucher). While the gift is on screen the birthday page goes quiet (index.html giftWatch). */
 function checkChaos() {
   var c = +(localStorage.getItem('bday_chaos') || 0); if (!c || S.f.rugmail) return;
-  S.f.rugmail = 1; schedule(Math.max(3000, c + 480000 - Date.now()), { from: 'Kauri', addr: KAURI, col: '#7c4dff', subj: 'ok your actual present',
+  S.f.rugmail = 1; schedule(Math.max(3000, c + 480000 - Date.now()), { quiet: 1, from: 'Kauri', addr: KAURI, col: '#7c4dff', subj: 'ok your actual present',
     body: '<p>jade.</p><p>sorry about the website. it got a bit out of hand.</p><p>your actual present is <a href="' + (window.API_BASE || '') + 'api/gift/" target="_blank">here</a></p><p>happy birthday x</p>' });
 }
 checkChaos();

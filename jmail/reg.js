@@ -18,7 +18,7 @@ window.API_BASE = /(^|\.)kauri\.sbs$/.test(location.hostname) ? 'https://kauri.s
     }
   } catch (e) {}
   if (window.NO_MAIL_TOAST) return;
-  function unread(v) { try { return JSON.parse(v || '{}').mails.filter(function (m) { return !m.out && !m.read; }); } catch (e) { return []; } }
+  function unread(v) { try { return JSON.parse(v || '{}').mails.filter(function (m) { return !m.out && !m.read && !m.quiet; }); } catch (e) { return []; } }
   var seen = unread(localStorage.getItem('jm')).length, el = null, tt = null;
   addEventListener('storage', function (e) {
     if (e.key !== 'jm') return;
