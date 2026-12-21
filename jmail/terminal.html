@@ -294,17 +294,19 @@ S.forEach(function (x) {
 function get(s) { for (var i = 0; i < S.length; i++) if (S[i].s === s) return S[i]; }
 
 var cur = ST ? ST.cur : 'PERS', side = 'BUY', positions = [], cash = ST ? ST.cash : START, realized = ST ? ST.realized : 0, defaulted = ST ? ST.defaulted : false,
-  rugging = false, rugPos = null, crashStarted = false, nextId = ST ? ST.nextId : 1;
+  rugging = false, rugPos = null, crashStarted = false, nextId = ST ? ST.nextId : 1,
+  plainReal = ST ? (ST.plainReal || 0) : 0, LEV_FAIR = 5;   // P&L from positions under 5x: the rival teams stay ahead of this (operator 2026-12-22)
 if (ST) ST.positions.forEach(function (q) { var p = {}; for (var k in q) if (k !== 's') p[k] = q[k]; p.x = get(q.s); positions.push(p); if (ST.rugId === p.id) rugPos = p; });
 var team = 'PEMBERTON-CUP'; try { team = (sessionStorage.getItem('team') || team).toUpperCase(); } catch (e) {}
 $('acct').textContent = team;
 if (!ST) Board.reset(T0);
-if (!ST) try { localStorage.removeItem('cup_rugged'); localStorage.removeItem('cup_actor'); localStorage.setItem('cup_equity', START); localStorage.setItem('cup_peak', START); } catch (e) {}
+if (!ST) try { localStorage.removeItem('cup_rugged'); localStorage.removeItem('cup_actor'); localStorage.setItem('cup_equity', START); localStorage.setItem('cup_peak', START); localStorage.setItem('cup_plain', START); } catch (e) {}
 
 function dir(p) { return p.side === 'BUY' ? 1 : -1; }
 function upnl(p) { return p.open ? p.notional * dir(p) * (p.x.p / p.entry - 1) : 0; }
 function openPos() { return positions.filter(function (p) { return p.open; }); }
 function equity() { return cash + openPos().reduce(function (a, p) { return a + upnl(p); }, 0); }
+function plainEq() { return START + plainReal + openPos().reduce(function (a, p) { return a + (p.lev < LEV_FAIR ? upnl(p) : 0); }, 0); }
 function usedMargin() { return openPos().reduce(function (a, p) { return a + p.margin; }, 0); }
 function exposure() { return openPos().reduce(function (a, p) { return a + p.notional; }, 0); }
 
@@ -607,7 +609,7 @@ $('pos').addEventListener('click', function (e) {
   var p = positions.filter(function (q) { return q.id === +b.getAttribute('data-id'); })[0]; if (p && p.open) closePos(p, 'CLOSED');
 });
 function closePos(p, status) {
-  var pl = upnl(p); p.open = false; p.final = pl; p.exit = p.x.p; p.status = status; cash += pl; realized += pl;
+  var pl = upnl(p); p.open = false; p.final = pl; p.exit = p.x.p; p.status = status; cash += pl; realized += pl; if (p.lev < LEV_FAIR) plainReal += pl;
   if (status === 'CLOSED') {
     var before = myRank(); report(); (pl >= 0 ? snd.closeWin : snd.closeLoss)();
     var rs = Board.rows(), me = rs.filter(function (r) { return r.me; })[0];
@@ -621,7 +623,7 @@ function closePos(p, status) {
 }
 
 /* ---------- standings ---------- */
-function report() { Board.report(equity(), defaulted, team); }
+function report() { Board.report(equity(), defaulted, team, plainEq()); }
 function myRank() { return Board.rows().filter(function (r) { return r.me; })[0].rank; }
 function renderStand() {
   report();
@@ -1027,7 +1029,7 @@ $('sndb').textContent = muted ? 'SND OFF' : 'SND ON';
 function r4(v) { return Math.round(v * 1e4) / 1e4; }
 function save() {
   try {
-    var st = { v: 2, seed: SEED, T0: T0, closeAt: closeAt, cash: cash, realized: realized, defaulted: defaulted, rugging: rugging, crashStarted: crashStarted,
+    var st = { v: 2, seed: SEED, T0: T0, closeAt: closeAt, cash: cash, realized: realized, plainReal: plainReal, defaulted: defaulted, rugging: rugging, crashStarted: crashStarted,
       rugId: rugPos ? rugPos.id : 0, nextId: nextId, cur: cur, mode: mode, dis: dis, bannerIdx: bannerIdx, wid: wid, wire: wire.slice(0, 80), stocks: {},
       positions: positions.map(function (p) { var q = {}; for (var k in p) if (k !== 'x') q[k] = p[k]; q.s = p.x.s; return q; }) };
     S.forEach(function (x) {

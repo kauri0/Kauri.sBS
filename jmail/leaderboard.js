@@ -3,6 +3,9 @@
    - Every team starts at $100,000 when trading opens (seed.t0; the terminal resets it for a new session).
    - Each rival follows its own seeded random path: a drift (some good, some bad), noise, and the odd big win or loss,
      so she can climb past them by making money.
+   - Leverage is the only way up (operator 2026-12-22): the two best rivals stay 5-15% above her (pulling further away over time) "plain" balance (P&L from positions
+     under 5x, written by the terminal as cup_plain) and the others stay just below it, so all-in at 1x she sits about 4th;
+     only leveraged gains take her past them, and leveraged losses drop her down the table.
    - Dr. Pemberton's Nephew stays 20-100% ahead of whoever is highest, her included (the margin drifts slowly).
    - After the crash, "[UNKNOWN ACTOR]" (later "THE RUGPULLERS") appears at the top and she is disqualified. */
 window.Board = (function () {
@@ -41,6 +44,14 @@ window.Board = (function () {
     var eq = +(ls('cup_equity') || START), peak = Math.max(START, +(ls('cup_peak') || START)), rugged = ls('cup_rugged') === '1';
     var name = ls('cup_team') || 'Your team', mins = Math.max(0, (Date.now() - seed.t0) / 60000);
     var out = TEAMS.map(function (t, i) { return { name: t[0], school: t[1], score: START * Math.exp(logAt(i, mins)) }; });
+    var plain = +(ls('cup_plain') || eq), ramp2 = Math.min(1, mins / 2);
+    out.slice().sort(function (a, b) { return b.score - a.score; }).forEach(function (r, k) {
+      var w = Math.sin(mins / 5 + k * 2.1 + seed.s % 5);                                     // a slow wobble so they do not move in lockstep
+      var pull = Math.min(.5, mins * .006);                                                    // and they pull away over time: about +6% per 10 min, up to +50% (operator 2026-12-22)
+      if (k === 0) r.score = Math.max(r.score, plain * (1 + (.12 + .03 * w + pull) * ramp2));
+      else if (k === 1) r.score = Math.max(r.score, plain * (1 + (.06 + .02 * w + pull * .8) * ramp2));
+      else r.score = Math.min(r.score, plain * (1 - (.015 + .012 * k - .006 * w) * ramp2));
+    });
     var best = Math.max(rugged ? peak : eq, Math.max.apply(null, out.map(function (r) { return r.score; })));
     /* the Nephew: 20-100% ahead, wandering slowly; everyone starts level, so the lead opens over the first 3 minutes */
     var lead = 1.6 + .4 * Math.sin(mins / 6 + seed.s % 7) * Math.cos(mins / 17 + seed.s % 3), ramp = Math.min(1, mins / 3);
@@ -58,8 +69,8 @@ window.Board = (function () {
     var top = rs.slice(0, 3).map(function (r) { return r.rank + '. ' + r.name + ' ' + money(r.score); }).join('; ');
     return 'Scoreboard right now: ' + top + '. Your team "' + me.name + '" is ' + (me.dq ? 'DISQUALIFIED' : 'number ' + me.rank + ' of ' + rs.length + ' with ' + money(me.score) + ', ' + money(rs[0].score - me.score) + ' behind first') + '.';
   }
-  function report(equity, rugged, team) {
-    ls('cup_equity', String(equity));
+  function report(equity, rugged, team, plain) {
+    ls('cup_equity', String(equity)); if (plain !== undefined) ls('cup_plain', String(plain));
     if (equity > +(ls('cup_peak') || 0)) ls('cup_peak', String(equity));
     if (rugged) ls('cup_rugged', '1');
     if (team) ls('cup_team', team);
