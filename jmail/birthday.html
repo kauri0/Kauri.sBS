@@ -273,10 +273,31 @@ let zl = 0;
 let SUB = document.querySelector('.sub').textContent;
 const SUB_OPEN = "Congrendulates! You made it through- you've unlocked a special reward!";
 function openSub() { SUB = SUB_OPEN; document.querySelector('.sub').textContent = zl >= 3 ? [...SUB].map(c => c !== ' ' && Math.random() < .12 ? zalgo(c, 1) : c).join('') : SUB; }
+/* 3 minutes after the music starts (unlocked): the subtitle morphs into the debt, with the broker's 4.5% a day ticking up (operator 2026-12-21) */
+let oweAt = 0, oweOn = false, oweMask = null;
+function oweAmount() {
+  let t = null; try { t = JSON.parse(localStorage.getItem('cup_trade') || 'null'); } catch (e) {}
+  const base = (Math.abs((t && t.loss) || 996000) * 1.10 + 90) * 1.475, since = t && t.ts ? Math.max(0, Date.now() - t.ts) : 0;   // the same bill as Jmail and PemberPay
+  return base * Math.pow(1.045, since / 86400000);
+}
+function oweText() { return 'Congrendulates! You now owe Kauri $' + oweAmount().toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function oweDraw() {   // a fixed sprinkle of Zalgo (so it does not jitter every second)
+  SUB = oweText(); const el = document.querySelector('.sub'); if (!oweMask) oweMask = [...SUB].map(() => Math.random() < .12);
+  el.textContent = zl >= 3 ? [...SUB].map((c, i) => c !== ' ' && !/[0-9$,.]/.test(c) && oweMask[i] ? zalgo(c, 1) : c).join('') : SUB;
+}
+function oweMorph() {
+  oweOn = true; const el = document.querySelector('.sub'), from = [...SUB], to = [...oweText()], N = Math.max(from.length, to.length), G = '#$%&@!?*01', t0 = performance.now();
+  (function step() {
+    const p = Math.min(1, (performance.now() - t0) / 2200);
+    el.textContent = Array.from({ length: N }, (_, i) => { const f = i / N; return p > f + .25 ? (to[i] || '') : p > f ? G[Math.floor(Math.random() * G.length)] : (from[i] || ''); }).join('');
+    if (p < 1) requestAnimationFrame(step); else { oweDraw(); setInterval(oweDraw, 1000); }
+  })();
+}
+setInterval(function () { if (oweOn || !unlocked || !play.t0) return; if (!oweAt) oweAt = Date.now() + 180000; else if (Date.now() >= oweAt) oweMorph(); }, 1000);
 function pill() {}   // the LIVE pill never changes (operator 2026-12-21: the only thing on the page that stays correct)
 function setZ(z) {
   if (z <= zl) return; zl = z; banners(Math.min(8, zl)); pill();
-  if (zl >= 3) document.querySelector('.sub').textContent = [...SUB].map(c => c !== ' ' && Math.random() < .12 ? zalgo(c, 1) : c).join('');   // just a touch
+  if (zl >= 3 && !oweOn) document.querySelector('.sub').textContent = [...SUB].map(c => c !== ' ' && Math.random() < .12 ? zalgo(c, 1) : c).join('');   // just a touch
 }
 /* her gifs (operator 2026-12-21), only ever one of her. The frame is a plain white box.
    Songs 1-5: the calm Pink Flipper gif in the frame. The last two loops (4.8 s) before song 6: the frantic gif in the frame, scaled
@@ -287,6 +308,17 @@ const GIF = { intro: 'assets/pink-flipper-intro-beat.gif', party: 'assets/pink-f
   livelier: 'assets/pink-flipper-livelier.gif', frantic: 'assets/pink-flipper-frantic.gif', melt: 'assets/pink-flipper-meltdown.gif', run: 'assets/pink-flipper-travel.gif' };
 const BLOB = {};
 if (window.fetch) Object.keys(GIF).forEach(k => fetch(GIF[k]).then(r => r.blob()).then(b => { BLOB[k] = b; }).catch(() => {}));
+/* the realistic-human turns (operator 2026-12-21): cartoon -> human transitions and back; fetched when she breaks out */
+const HGIF = { hRunIn: 'assets/human-run-in.gif', hDance: 'assets/human-dance.gif', hRunOut: 'assets/human-run-out.gif',
+  hMeltIn: 'assets/human-melt-in.gif', hMelt: 'assets/human-melt.gif', hMeltOut: 'assets/human-melt-out.gif' };
+Object.assign(GIF, HGIF);
+/* sequences, [gif, ms]: one pass of each gif (length minus a few frames so a loop never restarts) */
+const HSEQ = {
+  dance: [['hRunIn', 2600], ['hDance', 7400], ['hRunOut', 2600]],          // before Subway: run -> human, dance x2, human -> run
+  melt: [['hMeltIn', 2720], ['hMelt', 5000], ['hMeltOut', 2720]],          // after Subway: melt -> human, human meltdown x2, back to cartoon
+  mix: [['hRunIn', 2600], ['hDance', 3680], ['hMelt', 2480], ['hMeltOut', 2720]]   // later, now and then
+};
+const RUNS = { run: 1, hRunIn: 1, hRunOut: 1 };   // modes in which she keeps running across the screen
 function gifURL(k, img) {
   if (img.dataset.blob) { const u = img.dataset.blob; setTimeout(() => URL.revokeObjectURL(u), 3000); delete img.dataset.blob; }
   if (BLOB[k]) return img.dataset.blob = URL.createObjectURL(BLOB[k]);
@@ -336,15 +368,17 @@ function runAway() {
   const inner = $('frame').querySelector('.inner'), r = inner.getBoundingClientRect(), old = inner.querySelector('img'), f = fit();
   const box = document.createElement('div'), spin = document.createElement('div'), img = new Image();
   if (!TILE.t1) tileFade(performance.now() + 90000);
+  if (window.fetch) Object.keys(HGIF).forEach(k => { if (!BLOB[k]) fetch(HGIF[k]).then(r => r.blob()).then(b => { BLOB[k] = b; }).catch(() => {}); });
   box.id = 'loose'; spin.className = 'spin'; img.alt = ''; spin.appendChild(img); box.appendChild(spin);
   box.style.width = f.w + 'px';
   let x = r.left + f.left, y = r.top + f.top, dir = -1, t0 = 0, last = 0, mode = 'run', until = 0, next = 'frantic';
-  const loops = { frantic: 2 * 2400, melt: 2 * 2520 };
-  function show(k, now) {
+  const loops = { frantic: 2 * 2400, melt: 2 * 2520 }, queue = [];
+  runAway.seq = function (name) { queue.length = 0; HSEQ[name].forEach(q => queue.push(q)); until = 0; };   // starts at once
+  function show(k, now, dur) {
     mode = k; t0 = now;
     img.onload = function () { if (k !== 'run') follow(k, performance.now(), onMove); img.onload = null; };
     clearInterval(moveTimer); img.src = gifURL(k, img);
-    until = now + (k === 'run' ? rnd(3000, 5000) : loops[k]);
+    until = now + (dur || (k === 'run' ? rnd(3000, 5000) : loops[k]));
   }
   function onMove(e) {
     if (e === 'stomp') stomp();
@@ -362,9 +396,14 @@ function runAway() {
   function move(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     const w = box.offsetWidth;
-    if (now > until) { if (mode === 'run') { show(next, now); next = next === 'frantic' ? 'melt' : 'frantic'; } else show('run', now); }
+    if (now > until) {
+      if (queue.length) { const q = queue.shift(); show(q[0], now, q[1]); }
+      else if (mode !== 'run') show('run', now);
+      else if (subway.subOn && runAway.humanSeen && Math.random() < .4) runAway.seq(pick(['dance', 'melt', 'mix', 'mix']));   // after both set pieces: the human turns now and then
+      else { show(next, now); next = next === 'frantic' ? 'melt' : 'frantic'; }
+    }
     let bob = 0;
-    if (mode === 'run') {
+    if (RUNS[mode]) {
       const W = innerWidth - w * .85, phase = ((now - t0) % 720) / 720;
       x += dir * 270 * dt;
       if (x > W || x < -w * .15) { dir = -dir; x = Math.max(-w * .15, Math.min(W, x)); y = rnd(50, Math.max(60, innerHeight - w - 40)); }
@@ -956,8 +995,10 @@ function play(n, t0) {
   if (n === 4) { setTimeout(franticInFrame, Math.max(0, (t0 + 2 - a.currentTime) * 1000));   // song 5: frantic from 2 s into the rock,
     setTimeout(runAway, Math.max(0, (t0 + 11 - a.currentTime) * 1000)); }                 // and she breaks out at 11 s (operator 2026-12-21)
   if (n === 5) { const mcAt = performance.now() + (nt - 20 - a.currentTime) * 1000;   // Minecraft 20 s before song 7, Subway at song 7 (operator 2026-12-21)
-    subway(); tileFade(mcAt); setTimeout(subway.mc, Math.max(0, mcAt - performance.now())); setTimeout(subway.sub, Math.max(0, (nt - a.currentTime) * 1000)); }
-  setTimeout(() => { if (!play.t0) play.t0 = t0; play.n = n; danceFor(n, t0); if (n >= 6) subway.sub(); setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
+    subway(); tileFade(mcAt); setTimeout(subway.mc, Math.max(0, mcAt - performance.now())); setTimeout(subway.sub, Math.max(0, (nt - a.currentTime) * 1000));
+    setTimeout(() => runAway.seq && runAway.seq('dance'), Math.max(0, (nt - 14 - a.currentTime) * 1000));     // the human dance, back to cartoon as Subway joins
+    setTimeout(() => { if (runAway.seq) { runAway.seq('melt'); runAway.humanSeen = true; } }, Math.max(0, (nt + 12 - a.currentTime) * 1000)); }   // the human meltdown after Subway; then they come sporadically
+  setTimeout(() => { if (!play.t0) play.t0 = t0; play.n = n; danceFor(n, t0); if (n >= 6) { subway.sub(); runAway.humanSeen = true; } setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
   setTimeout(() => play(n === 0 ? (unlocked ? 1 : 0) : n === 1 ? (play.go ? 3 : 1) : n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));   // build the next song 2.5 s early; song 2 loops until she goes for the Enter button, then song 4 (operator 2026-12-21)
 }
 /* new email in the Jmail tab shows up here as well (operator 2026-12-21): Jmail-style, 20 s unless dismissed; a click goes to Jmail */
