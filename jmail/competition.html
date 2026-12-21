@@ -70,7 +70,7 @@
   <button id="rgo">Submit registration</button>
 </form>
 <div id="rdone" style="display:none;border:3px double #006400;background:#f0fff0;padding:10px 16px"></div>
-<p><small>You can also register by replying to the committee's invitation, or by writing to <a href="./" target="jmail" data-real>cup@sws.auckland.ac.nz</a>. Teams are confirmed by return e-mail. The committee may make adjustments.</small></p>
+<p><small>You can also register by replying to the committee's invitation, or by writing to <a href="./" target="_blank" data-real>cup@sws.auckland.ac.nz</a>. Teams are confirmed by return e-mail. The committee may make adjustments.</small></p>
 <script>
 /* the web registration (operator 2026-12-20): written to localStorage "cup_signup"; Jmail sends the confirmation and the committee's reply */
 (function () {
@@ -84,7 +84,7 @@
     if (!team) { $('rerr').textContent = 'Please enter a team name.'; return; }
     if (!why) { $('rerr').textContent = 'Please tell us why we should consider you and your team.'; return; }
     try { localStorage.setItem('cup_signup', JSON.stringify({ ts: Date.now(), team: team, captain: cap, members: mem, why: why })); } catch (e) {}
-    done('<b>Thank you. Your registration has been received.</b><br>It will be reviewed by the committee and the judges. A confirmation has been sent to <b>jade@jmail.com</b>, and you will receive a response by e-mail.<br><br><a href="./" target="jmail" data-real>Open Jmail</a>');
+    done('<b>Thank you. Your registration has been received.</b><br>It will be reviewed by the committee and the judges. A confirmation has been sent to <b>jade@jmail.com</b>, and you will receive a response by e-mail.<br><br><a href="./" target="_blank" data-real>Open Jmail</a>');
   };
 })();
 </script>

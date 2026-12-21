@@ -450,7 +450,17 @@ function applyReg(r) {
     ['cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'hamish_live', 'hamish_in', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog'].forEach(function (k) { localStorage.removeItem(k); });   // a new Cup
   } catch (e) {}
 }
+/* email pop-ups open Jmail in a new tab (operator 2026-12-22), so several Jmail tabs can be open: only the one she used last delivers
+   mail and reacts to the other pages; the rest mirror it through the "jm" storage event. A tab whose owner went quiet for 3 s takes over. */
+var TAB = Math.random().toString(36).slice(2);
+function tabOwner() { try { return JSON.parse(localStorage.getItem('jm_tab') || 'null'); } catch (e) { return null; } }
+function claimTab() { try { localStorage.setItem('jm_tab', JSON.stringify({ id: TAB, at: Date.now() })); } catch (e) {} }
+function activeTab() { var o = tabOwner(); if (!o || o.id === TAB || Date.now() - o.at > 3000) { claimTab(); return true; } return false; }
+claimTab();
+addEventListener('focus', claimTab); addEventListener('pointerdown', claimTab, true);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) claimTab(); });
 setInterval(function () {
+  if (!activeTab()) return;
   var now = Date.now(), ready = S.due.filter(function (d) { return d.at <= now; });
   checkCupNews();
   if (!ready.length) return;
@@ -473,8 +483,8 @@ function checkChaos() {
     body: '<p>jade.</p><p>sorry about the website. it got a bit out of hand.</p><p>your actual present is <a href="' + (window.API_BASE || '') + 'api/gift/" target="_blank">here</a></p><p>happy birthday x</p>' });
 }
 checkChaos();
-addEventListener('storage', function (e) { if (e.key === 'bday_chaos') checkChaos(); });
-addEventListener('storage', function (e) { if (e.key === 'cup_trade') checkCrash(); if (e.key === 'cup_sub') checkSub(); if (e.key === 'cup_prog') checkProg(); });
+addEventListener('storage', function (e) { if (e.key === 'bday_chaos' && activeTab()) checkChaos(); });
+addEventListener('storage', function (e) { if (!activeTab()) return; if (e.key === 'cup_trade') checkCrash(); if (e.key === 'cup_sub') checkSub(); if (e.key === 'cup_prog') checkProg(); });
 checkProg();
 checkCrash();
 
@@ -530,7 +540,7 @@ function checkSignup() {
   askReply(COMMITTEE, 'Pemberton Cup Committee', 'Registration: Team ' + g.team,
     '(Submitted through the online registration form.)\nTeam name: ' + g.team + '\nCaptain: ' + (g.captain || NAME) + '\nOther members: ' + (mem.join(', ') || 'none') + '\nWhy you should consider me and my team: ' + (g.why || ''), 35000 + Math.random() * 15000, false);
 }
-addEventListener('storage', function (e) { if (e.key === 'cup_signup') checkSignup(); });
+addEventListener('storage', function (e) { if (e.key === 'cup_signup' && activeTab()) checkSignup(); });
 /* Paul Morris checks in 30 s after the judges pass her (operator 2026-12-21: it came before live trading when it waited on the terminal) */
 /* 5 minutes into live trading, if she is still trading (no crash, no default): a Cup news email with the standings and the prize (operator 2026-12-21) */
 function checkCupNews() {

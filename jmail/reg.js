@@ -37,7 +37,7 @@ window.API_BASE = /(^|\.)kauri\.sbs$/.test(location.hostname) ? 'https://kauri.s
     el.innerHTML = '<div style="font-size:12px;color:#5f6368;margin-bottom:4px"><b style="display:inline-block;width:16px;height:16px;border-radius:3px;color:#fff;text-align:center;font-size:11px;line-height:16px;' +
       'background:linear-gradient(135deg,#4285f4 0 25%,#ea4335 25% 50%,#fbbc04 50% 75%,#34a853 75%)">J</b> Jmail &middot; now' + (n > 1 ? ' (' + n + ' unread)' : '') + '</div>' +
       '<div style="font-weight:bold"></div><div style="color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>' +
-      '<div style="margin-top:8px;display:flex;gap:10px"><a href="./" target="jmail" style="color:#0b57d0;font-weight:bold;text-decoration:none">Open</a>' +
+      '<div style="margin-top:8px;display:flex;gap:10px"><a href="./" target="_blank" style="color:#0b57d0;font-weight:bold;text-decoration:none">Open</a>' +
       '<a href="#" style="color:#5f6368;text-decoration:none">Dismiss</a></div>';
     el.children[1].textContent = fromName; el.children[2].textContent = m.subj;
     el.querySelectorAll('a')[1].onclick = function (e) { e.preventDefault(); el.style.display = 'none'; };

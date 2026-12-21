@@ -1012,7 +1012,7 @@ function play(n, t0) {
       const m = ms.sort((a, b) => a.t - b.t)[ms.length - 1], el = $('mailtoast'), esc = x => String(x).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
       el.innerHTML = '&#128231; New email from <b>' + esc(m.from) + '</b>: ' + esc(m.subj) + ' <i title="Dismiss">&times;</i>'; el.classList.add('on');
       el.querySelector('i').onclick = ev => { ev.stopPropagation(); el.classList.remove('on'); };
-      el.onclick = () => { el.classList.remove('on'); const w = window.open('', 'jmail'); if (w) { try { if (w.location.href === 'about:blank') w.location = './'; } catch (x) {} w.focus(); } };
+      el.onclick = () => { el.classList.remove('on'); window.open('./', '_blank'); };
       clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 20000);
       try { const a = ac(), tt = a.currentTime, g = a.createGain(); g.gain.setValueAtTime(.08, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .6); g.connect(a.destination);
         [880, 1320].forEach((fq, i) => { const o = a.createOscillator(); o.frequency.value = fq; o.connect(g); o.start(tt + i * .12); o.stop(tt + .6); }); } catch (x) {}
