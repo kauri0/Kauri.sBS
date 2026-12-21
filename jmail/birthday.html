@@ -820,7 +820,7 @@ function shine() {
   { const a = ac(), g = layer('ai').gain; g.cancelScheduledValues(a.currentTime); g.setValueAtTime(g.value, a.currentTime); g.linearRampToValueAtTime(0, a.currentTime + 8); aiLayer.off = true; }
   (function next() {
     const a = ac(); if (!a) return; const now = a.currentTime, R = Math.random;
-    const can = k => (k !== 'vox' || now < (vox.until || 0) - 15) && (k !== 'rec' || now < (rec.until || 0) - 15);
+    const can = k => (k !== 'vox' || now < (vox.until || 0) - 8) && (k !== 'rec' || now < (rec.until || 0) - 15);
     const pool = [['rock', 9], ['keys', 1], ['vox', 1], ['rec', 1.5], ['all', 1]].filter(([k]) => k === 'all' || can(k));   // by time: guitar about 60%, the rest about 10% each (operator 2026-12-22)
     let w = R() * pool.reduce((x, p) => x + p[1], 0), star = pool[0][0]; for (const [k, p] of pool) { if ((w -= p) <= 0) { star = k; break; } }
     last = star;
@@ -828,7 +828,7 @@ function shine() {
       : star === 'rock' ? { keys: .55, vox: .6, rec: .6, rock: 1.1 }
       : { keys: .5, vox: .55, rec: .55, rock: .4, [star]: { keys: 2.2, vox: 2.66, rec: 1.8 }[star] };   // the singing +40% (operator 2026-12-22)
     for (const k in LV) { const g = layer(k).gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(LV[k], now + 1.6 + R() * .8); }
-    let dur = star === 'rock' ? 12 + R() * 8 : star === 'rec' ? 25 : 20 + R() * 10;   // longer cameos (operator 2026-12-22)
+    let dur = star === 'rock' ? 12 + R() * 8 : star === 'rec' ? 25 : star === 'vox' ? 10 + R() * 5 : 20 + R() * 10;   /* the singing's cameo halved (operator 2026-12-22) */   // longer cameos (operator 2026-12-22)
     if (star === 'vox' || star === 'rec') dur = Math.min(dur, (star === 'vox' ? vox.until : rec.until) - now + 1);   // not past the end of the recording
     shine.star = star; setTimeout(next, dur * 1000);
   })();
