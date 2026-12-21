@@ -13,7 +13,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    min-height: 100vh; background: #0a0614; color: #fff;
+    min-height: 100vh; min-height: 100dvh; background: #0a0614; color: #fff;
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     overflow-x: hidden;
   }
@@ -38,14 +38,14 @@
   @keyframes rise { to { transform: translateY(calc(-100vh - 160px)); } }
   @keyframes sway { from { transform: translateX(-18px) rotate(-8deg); } to { transform: translateX(18px) rotate(8deg); } }
 
-  main { position: relative; z-index: 6; min-height: 100vh; display: grid; align-content: center; padding: 9vh 6vw 12vh; }
+  main { position: relative; z-index: 6; min-height: 100vh; overflow-x: clip; display: grid; align-content: center; padding: 9vh 6vw 12vh; }
   .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 5vw; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%; }
   .pill { display: inline-flex; gap: .5rem; align-items: center; padding: .45rem .9rem; border-radius: 99px;
     background: rgba(40,28,70,.7); border: 1px solid rgba(255,255,255,.18);
     font-size: .85rem; letter-spacing: .04em; }
   .pill b { width: .5rem; height: .5rem; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 12px #ff3b3b; animation: blink 1s steps(2) infinite; }
   @keyframes blink { to { opacity: .15; } }
-  h1 { font-family: "Bricolage Grotesque", Inter, sans-serif; font-weight: 800; line-height: .92; letter-spacing: -.035em;
+  h1 { font-family: "Bricolage Grotesque", Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; font-weight: 800; line-height: .92; letter-spacing: -.035em;
     font-size: clamp(3.2rem, 9.5vw, 8rem); margin: 1.2rem 0 1rem; position: relative; }
   h1 > span { display: block; }
   h1 .l { display: inline-block; animation: wob 1.6s ease-in-out infinite; }
@@ -90,6 +90,8 @@
   @keyframes spin { to { --ang: 360deg; } }
   .frame .inner { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #fff; display: grid; place-items: center; }
   .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+  .frame video.subway { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; transition: opacity 6s ease; }   /* from song 7 (operator 2026-12-21) */
+  .frame video.subway.on { opacity: 1; }
   .ph { text-align: center; padding: 1.5rem; color: rgba(255,255,255,.65); font-size: .95rem; line-height: 1.5;
     background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 14px, transparent 14px 28px); width: 100%; height: 100%; display: grid; place-content: center; gap: .6rem; }
   .ph .ico { font-size: 3rem; }
@@ -103,11 +105,12 @@
   .chip.five { top: -5%; right: 8%; transform: translateZ(90px) rotate(4deg); animation-delay: -1.7s; background: #ff3b3b; border-color: #fff; }
   @keyframes bob { to { translate: 0 -12px; } }
 
-  .marquee { position: fixed; left: -5vw; right: -5vw; z-index: 3; overflow: hidden; white-space: nowrap; padding: .8rem 0;
+  .marquee { position: fixed; left: -5vw; right: -5vw; z-index: 3; overflow: hidden; overflow-x: clip; overflow-y: visible; white-space: nowrap; padding: .8rem 0;
     border-block: 1px solid rgba(255,255,255,.14); background: rgba(10,6,20,.82); }
   .marquee.bot { bottom: 0; }
   .marquee.top { top: 0; left: -15vw; right: -15vw; transform-origin: 50% 50%;  /* tilt set by the script */ background: rgba(255,78,205,.85); padding: .45rem 0; }
-  .marquee div { display: inline-block; will-change: transform; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .marquee div { display: inline-block; height: 1.25em; line-height: 1.25; vertical-align: top; will-change: transform;   /* fixed height: the Zalgo marks spill over the edges instead of widening the bar (operator 2026-12-21) */
+    font-family: "Bricolage Grotesque", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
   .marquee.top div { color: #12091f; font-size: .85rem; }   /* both banners are moved by the script, faster each stage */
   .marquee span { margin: 0 1.4rem; } .marquee em { font-style: normal; color: var(--a); } .marquee.top em { color: #fff; } .marquee.top span, .marquee.top em { display: inline-block; will-change: transform; }
   body.s2 .marquee.top { padding: calc(.45rem + 7px) 0; } body.s3 .marquee.top { padding: calc(.45rem + 13px) 0; }   /* room for the wave */
@@ -167,6 +170,16 @@
     .chip { font-size: .7rem; padding: .35rem .6rem; }
     .chip.one { left: -14%; } .chip.two { right: -14%; } .chip.three { right: -30%; } .chip.four { left: -30%; } .chip.five { right: -10%; }
     .counter { top: 2.4rem; right: .5rem; transform: scale(.8); transform-origin: top right; }
+    /* one screen on a phone, no scrolling (operator 2026-12-21) */
+    main { min-height: 100vh; min-height: 100dvh; padding: 2.9rem 5vw 3.7rem; }
+    .hero { gap: .2rem; }
+    .frame-wrap { width: min(46vw, 25vh, 220px); width: min(46vw, 25dvh, 220px); margin-top: .4rem; }
+    .pill { font-size: .72rem; padding: .3rem .7rem; margin-top: .9rem; }
+    h1 { margin: .45rem 0 .5rem; font-size: clamp(2.1rem, min(11.5vw, 6.2vh), 4.5rem); font-size: clamp(2.1rem, min(11.5vw, 6.2dvh), 4.5rem); }
+    h1 > span.wob:first-child { display: inline; margin-right: .22em; } h1 > span.wob:nth-child(2) { display: inline; } h1 .grad { display: block; }
+    .sub { font-size: .95rem; line-height: 1.4; margin-bottom: .9rem; }
+    .enter { padding: .8rem 1.5rem; }
+    .marquee.bot { padding: .55rem 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
@@ -225,11 +238,17 @@ const fine = matchMedia('(pointer: fine)').matches;
 
 /* marquees */
 /* Zalgo (operator 2026-12-21): n random combining marks stacked on every letter */
-const zalgo = (s, n) => n ? [...s].map(c => c === ' ' ? c : c + Array.from({ length: Math.ceil(n * (.4 + Math.random())) }, () => String.fromCharCode(0x300 + Math.floor(Math.random() * 0x70))).join('')).join('') : s;
+const zalgo = (s, n) => n ? [...s].map(c => c === ' ' || c >= '\u2e80' ? c : c + Array.from({ length: Math.ceil(n * (.4 + Math.random())) }, () => String.fromCharCode(0x300 + Math.floor(Math.random() * 0x70))).join('')).join('') : s;
 const MQ2 = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably', 'happy birthday', 'a gift awaits', 'do not trust hamish', 'merry christmas', 'jade > everyone'];
-function banners(n) {   // n = how much Zalgo
-  $('mq').innerHTML = Array.from({ length: 24 }, () => '<span>' + zalgo('Happy Birthday Jade', n) + '</span><em>&#10022;</em>').join('');
-  $('mq2').innerHTML = Array.from({ length: 6 }, () => MQ2.map(s => '<span>' + zalgo(s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
+const CN = { '22 December': '十二月二十二日', 'legally one year older': '法律上又老了一岁', 'no rugs were pulled in the making of this website': '本网站制作过程中没有拉过任何地毯',
+  'probably': '大概吧', 'happy birthday': '生日快乐', 'a gift awaits': '礼物在等你', 'do not trust hamish': '不要相信哈米什', 'merry christmas': '圣诞快乐', 'jade > everyone': '翡翠 > 所有人' };
+const CN_JADE = ['生日快乐 Jade', 'Happy Birthday 翡翠', '生日快乐，翡翠！', 'Happy 生日 Jade', '生日 Birthday 快乐'];
+const HANZI = '生日快乐翡翠礼物地毯猫电钱祝你蛋糕快乐岁圣诞老人杠杆追加保证金破产';
+const hanzi = k => Array.from({ length: k }, () => HANZI[Math.floor(Math.random() * HANZI.length)]).join('');
+function banners(n) {   // n = how much Zalgo; from song 5 (n >= 1) more and more of it is Chinese
+  const cn = n ? Math.min(.7, .18 + .1 * n) : 0, c = () => Math.random() < cn;
+  $('mq').innerHTML = Array.from({ length: 24 }, () => '<span>' + zalgo(c() ? pick(CN_JADE) : 'Happy Birthday Jade', n) + '</span><em>&#10022;</em>').join('');
+  $('mq2').innerHTML = Array.from({ length: 6 }, () => MQ2.map(s => '<span>' + zalgo(c() ? CN[s] || s : s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
   try { if (mqW) widths(); } catch (e) {}   // not yet defined on the first call
 }
 banners(0);
@@ -247,7 +266,9 @@ const ST = { mq: [30, 140, 360, 850], mq2: [40, 200, 460, 950], hue: [5, 26, 95,
 let stage = 0;
 /* Zalgo level (operator 2026-12-21: not before song 5): 1 in song 5, 3 in song 6, then one more every time song 6 comes round */
 let zl = 0;
-const SUB = document.querySelector('.sub').textContent;
+let SUB = document.querySelector('.sub').textContent;
+const SUB_OPEN = "Congrendulates! You made it through- you've unlocked a special reward!";
+function openSub() { SUB = SUB_OPEN; document.querySelector('.sub').textContent = zl >= 3 ? [...SUB].map(c => c !== ' ' && Math.random() < .12 ? zalgo(c, 1) : c).join('') : SUB; }
 function pill() {}   // the LIVE pill never changes (operator 2026-12-21: the only thing on the page that stays correct)
 function setZ(z) {
   if (z <= zl) return; zl = z; banners(Math.min(8, zl)); pill();
@@ -361,6 +382,14 @@ function danceFor(n, t0) {   // Party when the piano starts to wobble, Livelier 
   else if (n === 3) setTimeout(() => frameGif('livelier'), 1.5 * VERSE * 1000);
   else if (n >= 5) runAway();
 }
+function subway(show) {
+  let v = subway.v;
+  if (!v) { v = subway.v = document.createElement('video'); v.className = 'subway'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    v.onerror = () => { v.remove(); subway.v = null; subway.dead = true; }; v.src = 'assets/subway.mp4'; $('frame').querySelector('.inner').appendChild(v); }
+  if (!show || subway.on || subway.dead) return; subway.on = true;
+  v.play().catch(() => {}); requestAnimationFrame(() => v.classList.add('on'));
+  const t0 = performance.now(); setInterval(() => { try { v.playbackRate = Math.min(3, 1 + (performance.now() - t0) / 180000 * 2); } catch (e) {} }, 1000);   // 1x to 3x over 3 minutes
+}
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
   pill();
@@ -397,7 +426,12 @@ every('glitch', () => { const h = $('h1'); h.classList.remove('glitch'); void h.
 /* at the last stage, letters of the heading corrupt for a moment */
 every('glitch', () => { if (zl < 1) return;
   const ls = document.querySelectorAll('h1 .l');
-  for (let i = 0; i < 3; i++) { const l = pick([...ls]), was = l.dataset.c || (l.dataset.c = l.textContent); l.textContent = zalgo(was, 5); setTimeout(() => { l.textContent = was; }, 450); }
+  for (let i = 0; i < 3; i++) { const l = pick([...ls]), was = l.dataset.c || (l.dataset.c = l.textContent); l.textContent = Math.random() < .5 ? zalgo(was, 5) : zalgo(hanzi(1), 2); setTimeout(() => { l.textContent = was; }, 450); }
+  /* and bits of the banners flick into Chinese for a moment */
+  const sp = [...document.querySelectorAll('.marquee span')];
+  for (let i = 0; i < 2 + zl; i++) { const e = pick(sp); if (!e || e.dataset.g) continue; const was = e.innerHTML; e.dataset.g = 1;
+    e.textContent = zalgo(hanzi(Math.max(2, Math.min(9, Math.round(e.textContent.replace(/[\u0300-\u036f]/g, '').length / 2)))), Math.min(4, zl));
+    setTimeout(() => { e.innerHTML = was; delete e.dataset.g; }, rnd(300, 700)); }
 });
 every('quake', () => { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 520); });
 
@@ -848,6 +882,25 @@ const PIECES = [
   t => { vox(t - 1); rec(t + .5); if (!rockLayer.on) { rockLayer.on = true; rockLayer(t, 0); } return verses(t, 4, 3); },   // 5: + the recorder and the rock (the piano steps back), drifting, pumping
   (t, n) => { vox(t - 1); rec(t + .5); if (!rockLayer.on) { rockLayer.on = true; rockLayer(t, 1); } if (!aiLayer.on) { aiLayer.on = true; aiLayer(t, Infinity, 0); } return verses(t, 5, 3); }   // 6+: + the AI songs; song 6's level is the most it gets (operator 2026-12-21), looped for ever
 ];
+/* a celebratory opening (operator 2026-12-21): ta-ta-ta TAAA, then IV V I with a cymbal crash and a timpani roll. Returns its end time */
+function fanfare(t) {
+  const a = ac(); if (!a) return t; const out = master(), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const brass = (t, d, m, v) => [-4, 4].forEach(det => {
+    const o = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(350, t); lp.frequency.linearRampToValueAtTime(2400 + m * 12, t + .05); lp.frequency.exponentialRampToValueAtTime(1300, t + Math.max(.12, d));
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v * .85, t + d * .75); g.gain.linearRampToValueAtTime(0, t + d + .09);
+    o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + d + .15); });
+  if (!NOISE) { NOISE = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const crash = (t, v) => { const s = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain(); s.buffer = NOISE; s.loop = true; hp.type = 'highpass'; hp.frequency.value = 4500;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.8); s.connect(hp); hp.connect(g); g.connect(out); s.start(t); s.stop(t + 1.9); };
+  const timp = (t, m, v) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(hz(m) * 1.3, t); o.frequency.exponentialRampToValueAtTime(hz(m), t + .06);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g); g.connect(out); o.start(t); o.stop(t + .55); };
+  [[0, .12, [72, 65]], [.16, .12, [72, 65]], [.32, .12, [72, 65]], [.48, .62, [77, 72, 69, 65, 53]], [1.16, .2, [74, 70, 65, 58]], [1.4, .2, [76, 72, 67, 60]], [1.64, 1.45, [77, 72, 69, 65, 53, 41]]]
+    .forEach(([o, d, ns]) => ns.forEach(m => brass(t + o, d, m, .05)));
+  crash(t + .48, .1); crash(t + 1.64, .16); for (let i = 0; i < 11; i++) timp(t + 1.16 + i * .043, 41, .1 + i * .02); timp(t + 1.64, 41, .45);
+  setTimeout(() => { burst(innerWidth * .3, innerHeight * .5, 80); burst(innerWidth * .7, innerHeight * .5, 80); }, Math.max(0, (t + 1.64 - a.currentTime) * 1000));
+  return t + 3.1;
+}
 /* the AI songs back to back (orchestra, synth, orchestra...) on top, built one at a time.
    Started once by the first song 6 and never stopped, so it runs straight across the joins between passes (operator 2026-12-21) */
 function aiLayer(t, until, k) {
@@ -860,7 +913,7 @@ const STAGE_AT = [0, 1, 1, 2, 3, 3];             // how far the page has escalat
 function play(n, t0) {
   const a = ac(), idx = n < ORDER.length ? ORDER[n] : LOOP[(n - ORDER.length) % LOOP.length];
   if (!BUFS.piano && LOADING > 0 && !play.t0 && (play.waits = (play.waits || 0) + 1) <= 12) {   // give the piano up to 3 s to arrive first
-    setTimeout(() => play(n, a.currentTime + .1), 250); return;
+    setTimeout(() => play(n, Math.max(t0, a.currentTime + .1)), 250); return;
   }
   if (!BUFS.piano && LOADING > 0 && (play.fills = (play.fills || 0) + 1) <= 3) {   // the piano is still loading: the sweet synth fills in (up to 3 times)
     const ft = sweet(t0); setTimeout(() => play(n, ft), Math.max(0, (ft - a.currentTime - 2.5) * 1000)); return;
@@ -868,7 +921,7 @@ function play(n, t0) {
   const nt = Math.max(BUFS.piano || idx ? PIECES[idx](t0, n) : sweet(t0), t0 + 1);
   if (n === 4) { setTimeout(franticInFrame, Math.max(0, (t0 + 2 - a.currentTime) * 1000));   // song 5: frantic from 2 s into the rock,
     setTimeout(runAway, Math.max(0, (t0 + 11 - a.currentTime) * 1000)); }                 // and she breaks out at 11 s (operator 2026-12-21)
-  setTimeout(() => { if (!play.t0) play.t0 = t0; play.n = n; danceFor(n, t0); setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
+  setTimeout(() => { if (!play.t0) play.t0 = t0; play.n = n; danceFor(n, t0); if (n >= 5) subway(n >= 6); setStage(STAGE_AT[Math.min(n, STAGE_AT.length - 1)]); setZ(n < 4 ? 0 : n === 4 ? 1 : 3 + (n - 5)); }, Math.max(0, (t0 - a.currentTime) * 1000));
   setTimeout(() => play(n === 0 ? (unlocked ? 1 : 0) : n === 1 ? (play.go ? 3 : 1) : n + 1, nt), Math.max(0, (nt - a.currentTime - 2.5) * 1000));   // build the next song 2.5 s early; song 2 loops until she goes for the Enter button, then song 4 (operator 2026-12-21)
 }
 /* temporary (operator 2026-12-21): a clock under the visitor counter, time since the music started and the song number, for tuning */
@@ -908,7 +961,7 @@ setInterval(function () {
     const skip = /[?&]song=(\d+)/.exec(location.search), from = skip ? Math.max(0, +skip[1] - 1) : /[?&]orch/.test(location.search) ? 2 : 0;   // ?song=5 starts at song 5 (for tuning)
     if (from >= 2) { play.go = true; play.hov = play.clk = true; } if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
     for (let k = 1; k <= STAGE_AT[Math.min(from, STAGE_AT.length - 1)]; k++) setStage(k);
-    play(from, a.currentTime + .15);
+    play(from, from === 0 && unlocked ? fanfare(a.currentTime + .15) : a.currentTime + .15);   // unlocked: a celebration first, then the songs (operator 2026-12-21)
   };
   evs.forEach(function (e) { addEventListener(e, go); });
   setTimeout(go, 0);
@@ -928,8 +981,10 @@ const early = () => !AC || !play.t0 || AC.currentTime - play.t0 < 20;   // no po
 const LOCKED_LINES = ['Not yet.', 'Locked.', 'Some debts must be settled.', 'You are not ready.', 'Patience.', 'Still locked.', 'Everything has a price.'];
 let unlocked = !!localStorage.getItem('bday_unlock') || /[?&]unlock\b/.test(location.search) || +((/[?&]song=(\d+)/.exec(location.search) || [0, 0])[1]) >= 3;
 document.body.classList.toggle('locked', !unlocked);
+if (unlocked) openSub();
 function unlock() {
-  if (unlocked) return; unlocked = true; document.body.classList.remove('locked');
+  if (unlocked) return; unlocked = true; document.body.classList.remove('locked'); openSub();
+  if (AC && AC.state === 'running' && play.t0) fanfare(AC.currentTime + .05);   // a celebration, then the chaos (operator 2026-12-21)
   const im = $('frame').querySelector('.inner img'); if (im && /still\.png/.test(im.getAttribute('src') || '') && play.t0) frameGif('intro');   // she starts dancing
   const b = $('enters').querySelector('.enter'), r = b.getBoundingClientRect(); b.classList.add('unlocked'); burst(r.left + r.width / 2, r.top + r.height / 2, 90); honk();
   if (document.hidden) {                                // unlocked from the PemberPay tab: flash this tab's title until she comes back

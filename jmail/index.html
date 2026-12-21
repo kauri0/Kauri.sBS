@@ -86,11 +86,36 @@
     #fab { display: block !important; }
   }
   #fab { display: none; position: fixed; right: 18px; bottom: 18px; z-index: 15; }
+  @supports (height: 100dvh) { body { height: 100dvh; } }
+  @media (max-width: 760px) { body { padding-bottom: 0 !important; } }   /* chat.js adds 300px for Hamish's window on phones; in Jmail it only left a grey band */
+  /* the menu (operator 2026-12-21) */
+  .burger { cursor: pointer; border-radius: 50%; } .burger:hover { background: #e8eaed; }
+  #menu { position: fixed; top: 58px; left: 12px; z-index: 40; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.25); padding: 6px 0; min-width: 230px; display: none; }
+  #menu.on { display: block; } #menu div { padding: 10px 18px; cursor: pointer; display: flex; gap: 12px; align-items: center; } #menu div:hover { background: #f1f3f4; }
+  #menu hr { border: 0; border-top: 1px solid #eee; margin: 4px 0; } #menu .warn { color: #c5221f; }
+  #confirm { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: none; place-items: center; }
+  #confirm.on { display: grid; } #confirm > div { background: #fff; border-radius: 12px; padding: 22px 24px; max-width: 380px; width: 90vw; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+  #confirm h3 { margin: 0 0 8px; font: 400 20px Arial; } #confirm p { color: #5f6368; margin: 0 0 18px; } #confirm .b { display: flex; justify-content: flex-end; gap: 10px; }
+  /* gay mode (operator 2026-12-21): Jmail goes rainbow */
+  body.gay { background: linear-gradient(135deg, #ffd1dc, #ffe4c4, #fff7b0, #d4f7c5, #c9e7ff, #e3d1ff); background-size: 400% 400%; animation: gaybg 12s ease infinite; }
+  @keyframes gaybg { 50% { background-position: 100% 100%; } }
+  body.gay header { background: linear-gradient(90deg, #e40303, #ff8c00, #ffed00, #008026, #004dff, #750787); }
+  body.gay .burger, body.gay .logo { color: #fff; } body.gay .search { background: rgba(255,255,255,.85); }
+  body.gay .logo span { font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  body.gay .avatar { background: conic-gradient(#e40303, #ff8c00, #ffed00, #008026, #004dff, #750787, #e40303); }
+  body.gay .main { background: rgba(255,255,255,.88); }
+  body.gay .compose { background: linear-gradient(90deg, #ffadad, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff); }
+  body.gay nav a.on { background: linear-gradient(90deg, #ffadad, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff); }
+  body.gay .row:nth-child(6n+1) { border-left: 5px solid #e40303; } body.gay .row:nth-child(6n+2) { border-left: 5px solid #ff8c00; } body.gay .row:nth-child(6n+3) { border-left: 5px solid #ffed00; }
+  body.gay .row:nth-child(6n+4) { border-left: 5px solid #008026; } body.gay .row:nth-child(6n+5) { border-left: 5px solid #004dff; } body.gay .row:nth-child(6n) { border-left: 5px solid #750787; }
+  body.gay .tabs .on { color: #750787; border-image: linear-gradient(90deg, #e40303, #ff8c00, #ffed00, #008026, #004dff, #750787) 1; }
+  body.gay #reader h1 { background: linear-gradient(90deg, #e40303, #ff8c00, #c9b800, #008026, #004dff, #750787); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: bold; }
+  body.gay #toast { background: linear-gradient(90deg, #750787, #004dff); }
 </style>
 </head>
 <body>
 <header>
-  <div class="burger">&#9776;</div>
+  <div class="burger" onclick="menu(event)" title="Main menu">&#9776;</div>
   <div class="logo"><b>J</b><span>Jmail</span></div>
   <div class="search">&#128269;&nbsp; Search mail</div>
   <div class="avatar" id="av">J</div>
@@ -121,6 +146,15 @@
   <div class="bar"><button class="btn pri" onclick="sendCompose()">Send</button><button class="btn" onclick="discardCompose()">Discard</button></div>
 </div>
 <div id="toast"></div>
+<div id="menu">
+  <div onclick="allRead()">&#9993;&#65039; Mark all as read</div>
+  <div onclick="gay()" id="gaym">&#127752; Gay mode</div>
+  <div onclick="toast('Undo is not available. Everything you have sent was meant.')">&#8630;&#65039; Undo send</div>
+  <div onclick="toast('You cannot sign out today. It is your birthday.')">&#128682; Sign out</div>
+  <hr><div class="warn" onclick="askReset()">&#9888;&#65039; Reset Jmail</div>
+</div>
+<div id="confirm"><div><h3>Reset Jmail?</h3><p>Are you sure? This deletes every email, your Pemberton Cup team, your trading account and Hamish. It cannot be undone.</p>
+  <div class="b"><button class="btn" onclick="document.getElementById('confirm').classList.remove('on')">Cancel</button><button class="btn pri" style="background:#c5221f;border-color:#c5221f" onclick="location.href='jmail.html?new'">Reset everything</button></div></div></div>
 
 <script>
 /* Jmail is the start of the site and stays open in its own tab (window name "jmail").
@@ -214,7 +248,7 @@ function seed() {
         '<p>Sincerely,<br>Paul Morris<br>Chief Investment Officer, Kauri B Brokerage</p>' +
         '<p class="legal">Past performance is not a reliable indicator of future results. Investment products are not insured, are not a deposit and may lose value. This material is for information only and is not a recommendation to buy or sell any security, or any cat.</p>' },
     { old: 1, from: 'Max Thorne', addr: 'max@thornefamilyoffice.ky', col: '#263238', t: ago(7, 23), subj: 'thoughts',
-      body: '<p>jade</p><p>good to see you at the thing. as discussed</p><p>dont touch the rug people. carpet types are talking<br>the bathroom people are boring which is good<br>the tree. no comment</p><p>if you want more you know where to find me. not on the phone</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' },
+      body: '<p>jade</p><p>good to meet you at stephens lunch on waiheke. you were the only one there who knew what a bid was</p><p>as discussed. if you ever need a steer on a stock, email me. not the phone. i hear things before the market does</p><p>ask nicely</p><p>delete this</p><p>m</p><p style="color:#5f6368">sent from my boat</p>' },
     { old: 1, from: 'Microsoft', addr: 'microsoft-noreply@microsoft.com', col: '#2b3a8c', t: ago(2, 12), subj: 'Keep your Copilot history: Sign in by December 31, 2026',
       body: card(['background:#fff;text-align:left;color:#5f6368', MS + '<b style="font:600 22px Segoe UI,Arial;vertical-align:middle">Microsoft</b>'], '<h2>Sign in to Copilot to keep your history</h2>' +
         '<p>We\'ve moved to an updated experience that brings Copilot together in one simple, cohesive app. <a href="https://copilot.microsoft.com/" target="_blank">Learn about the updates</a>.</p>' +
@@ -295,7 +329,7 @@ var AFTER = {
           '<p style="text-align:center;font-size:13px">"It was a photo of fins. As described. Did not fit my feet." 4.1 stars</p>' + cta('Shop photos now', 'https://www.temu.com/', '#fb7701'),
           'You are receiving this email because you once looked at a snorkel. <a href="#" onclick="return false">Unsubscribe</a><br>Photos via Wikimedia Commons: Alexander Z. (CC BY-SA 3.0), Vyacheslav Argenberg (CC BY 4.0), Thomei08 (public domain), Helmardine (CC BY-SA 4.0).') }],
   live: [{ from: 'The Rug Shop', addr: 'bookings@therugshop.co.nz', col: '#8a3b1d', subj: 'Your appointment is confirmed (party of 2)',
-        body: '<p>Kia ora Jade,</p><p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.<br>The Rug Shop, Auckland</p>' }]
+        body: '<p>Kia ora Jade,</p><p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>See you soon.<br>The Rug Shop</p>' }]
 };
 function checkProg() {
   var p = null; try { p = JSON.parse(localStorage.getItem('cup_prog') || 'null'); } catch (e) {}
@@ -335,6 +369,13 @@ function acceptBlock(r) {
     '<p>The case materials are released now. Work through the sections and submit your written round from the case materials; the judging panel will reply by email. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
     '<a class="paybtn" href="case.html" target="_blank">Open the case materials</a>';
 }
+/* the broker's bill (operator 2026-12-21); payment.html has the same sum */
+function bill(loss) {
+  var L = Math.abs(loss), f = [['Trading loss', L], ['Liquidation fee (5%)', L * .05], ['Spread (1%)', L * .01], ['Service charge (4%)', L * .04], ['Fee for this email', 45], ['Fee for reading this email', 45]];
+  var sub = f.reduce(function (a, x) { return a + x[1]; }, 0);
+  f.push(['Tax (35%)', sub * .35], ['Stamp duty (12.5%)', sub * .125]);
+  return { lines: f, total: sub * 1.475 };
+}
 function crashMails(t) {
   var sym = t.sym || 'PERS', company = t.name || 'PERSIAN RUG & CARPET CO', lev = t.lev || 100, loss = t.loss || -996000, time = t.time || '00:13',
     side = t.side === 'SELL' ? 'short' : 'long', team = ((S.reg && S.reg.team) || 'PEMBERTON-CUP').toUpperCase();
@@ -344,10 +385,6 @@ function crashMails(t) {
         '<p>thistlewood, kettle barry, the nephew, nephews accountant. hamish?? hamish again, margin desk, margn desk, priya (away), rarotonga. wool futures trust, the sheep, other sheep. dustbuster robtos, loom auditor (resignd), kauri capital, the tree, , moggy insurance, nzeca board, ZAP-412, the robot cat. the other robot cat. barister farhad, graham pike underwater, temu. clippy, bloomburg, , the rug shop party of 2. rug, other rug, carpet (persian), carpet (not persian). jade. jade again. kauri???. paul cio. paul norris. soil. mum, mums bridge club, , whittakers, the judges, the cats, all cats, .</p>' +
         '<p>--</p><p><b>please note</b></p><p style="font-size:12px;color:#5f6368">The information contained in this communication is confidential, may be soil-scientist-client privileged, may constitute inside information, and is intended only for the use of the addressee. It is the property of RP. Unauthorized use, disclosure or copying of this communication or any part thereof is strictly prohibited and may be unlawful. If you have received this communication in error, please notify us immediately by return e-mail or by e-mail to rpvacation@jmail.com, and destroy this communication and all copies thereof, including all attachments, rugs and cats. copyright -all rights reserved</p>' +
         '<p class="legal">Document 1116 of 3.</p>' },
-    { from: 'Baamax', addr: 'baamax1@woolfutures.example', col: '#000', tag: 'LEAKED', noreply: 1, subj: '(no subject)',
-      body: '<p style="color:#5f6368;font-size:12px">to rpvacation@jmail.com</p><p>Dear Dr. Pemberton:</p><p>I am writing today with a somewhat unusual request.</p>' +
-        '<p>First and foremost, I am asking that you return New Zealand to its 1982 sheep count (70 million) so that the electric cats are no longer necessary and you are no longer a soil scientist.</p>' +
-        '<p>Sincerely,<br>Chairman<br>Wool Futures Trust</p><p class="legal">Document 1558 of 3.</p>' },
     { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@sws.auckland.ac.nz', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Cup logistics (DO NOT FORWARD)',
       body: '<p>Flight to <span class="rd">████████</span> is booked. Bring the <span class="rd">█████</span> and the soil samples.</p>' +
         '<p>The judges are ready. Rule 4 is in place. <span class="rd">████████████</span> end of the day. <span class="rd">██████████</span> she will not see the end of the day.</p>' +
@@ -362,19 +399,26 @@ function crashMails(t) {
     { from: 'BLOOMBURG Alerts', addr: 'alerts@bloomburg.terminal', col: '#e37400', subj: 'Price alert: ' + sym + ' moved -99.6%',
       body: '<p>Your alert <b>"tell me if anything bad happens"</b> was triggered 41 times.</p><p>We have disabled it, as it was not helping.</p>' },
     { from: 'Kauri B Brokerage', addr: 'margin-desk@kauribbrokerage.co.nz', col: '#c5221f', tag: 'LEGAL', subj: 'URGENT: Margin call and closure of your Kauri B Brokerage account',
-      body: '<p>Dear ' + NAME + ',</p>' +
-        '<p>We refer to your ' + side + ' position in <b>' + esc(sym) + '</b> (' + esc(company) + '), opened today at ' + time + ' at <b>' + lev + 'x leverage</b>, as part of the Pemberton Cup, through <b>your Kauri B Brokerage account</b>. As a reminder, Kauri B Brokerage is your broker, and is owned and run by your brother, Kauri. The money you traded with was his. It is now nobody\'s.</p>' +
+      body: (function () {
+        var b = bill(loss), k = null; try { k = JSON.parse(localStorage.getItem('cup_kyc') || 'null'); } catch (e) {}
+        var who = esc((k && k.name) || NAME), when = k && k.ts ? new Date(k.ts).toLocaleString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'today', env = esc((k && k.env) || 'PCM-41D2C0FF-77A1');
+        return '<p>Dear ' + NAME + ',</p>' +
+        '<p>We refer to your ' + side + ' position in <b>' + esc(sym) + '</b> (' + esc(company) + '), opened today at ' + time + ' at <b>' + lev + 'x leverage</b>, as part of the Pemberton Cup, through <b>your Kauri B Brokerage account</b>.</p>' +
+        '<p>As a reminder, <b>Kauri B Brokerage is your broker</b>. It is owned and run by your brother, Kauri. The money you traded with was his.</p>' +
         '<p><b>1. Margin call.</b> At ' + time + ' your account equity fell below zero. You were required to deposit additional collateral of <b>' + money(loss) + '</b> immediately. You were given 0.4 seconds to do so. You did not.</p>' +
-        '<p><b>2. Closure.</b> We have therefore closed your account. The rug has been pulled. We are not the rugpullers. We have never met the rugpullers. Please stop asking.</p>' +
-        '<p><b>3. Fees.</b> Under clause 14(b) of the agreement you accepted by registering, the following fees now apply:</p>' +
-        '<table><tr><td>Trading loss</td><td>' + money(loss) + '</td></tr><tr><td>Liquidation fee</td><td>$4,000.00</td></tr><tr><td>Rugpull handling fee</td><td>$12,500.00</td></tr>' +
-        '<tr><td>Electric cat charging levy</td><td>$311.00</td></tr><tr><td>Emotional damages (Dr. Pemberton)</td><td>$90,000.00</td></tr><tr><td>Fee for this email</td><td>$45.00</td></tr>' +
-        '<tr><td>Fee for reading this email</td><td>$45.00</td></tr><tr class="total"><td>Total payable</td><td>' + money(Math.abs(loss) + 106901) + '</td></tr></table>' +
-        '<p class="big">You now owe your brother ' + money(Math.abs(loss) + 106901) + '.<br>Payable to Kauri B Brokerage (Kauri) by 31 February 2027.</p>' +
-        '<p>This is a legal contract. By reading this email you have agreed to it. By not reading it you have also agreed to it.</p>' +
+        '<p><b>2. Closure.</b> We have therefore closed your account and liquidated your positions.</p>' +
+        '<p><b>3. Your agreement.</b> We have on record your agreement to these terms, signed <b>' + who + '</b> on ' + when + ' (Client Agreement and Terms of Business v41.2, Envelope ID ' + env + '). In particular:</p>' +
+        '<p style="border-left:3px solid #c5221f;padding-left:12px;font-style:italic;color:#3c4043">"The Participant acknowledges that leveraged trading may result in a total loss of all funds deposited together with any additional amount required, and agrees to pay any shortfall to the Introducing Broker on demand." (clause 9.3)<br><br>' +
+        '"All payments to be made by the Participant under this Agreement shall be made in full, without any set-off, counterclaim, deduction or withholding, in immediately available and freely transferable funds." (clause 14.2)</p>' +
+        '<p>You are legally required to comply.</p>' +
+        '<p><b>4. Amount payable.</b></p><table>' + b.lines.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + money(x[1]) + '</td></tr>'; }).join('') +
+        '<tr class="total"><td>Total payable</td><td>' + money(b.total) + '</td></tr></table>' +
+        '<p><b>5. Interest.</b> Interest accrues on the unpaid balance at <b>4.5% per day</b> (12,800% representative APR), compounding daily.</p>' +
+        '<p class="big">You now owe your brother ' + money(b.total) + '.<br>Payable to Kauri B Brokerage (Kauri) ASAP.</p>' +
         '<a class="paybtn" href="payment.html" target="_blank">Click here to see your payment options</a>' +
         '<p>Kind regards,<br>Kauri<br>Managing Director, Head of Margin and Your Brother<br>Kauri B Brokerage<br><i>"Family first. Margin second. Actually margin first."</i></p>' +
-        '<p class="legal">Kauri B Brokerage is not regulated by anyone, including Mum. Past performance is not indicative of anything. If you received this email in error, you still owe the money. Please consider the environment before printing this email; the electric cats are watching.</p>' }
+        '<p class="legal">Kauri B Brokerage is not regulated by anyone, including Mum. Past performance is not indicative of anything. If you received this email in error, you still owe the money.</p>';
+      })() }
   ];
 }
 
@@ -439,8 +483,7 @@ function checkSub() {
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .catch(function () {
       var a = sub.answers || {}, n = ((a.t1 || '') + (a.t2 || '') + (a.memo || '')).replace(/[^A-Za-z]/g, '').length;
-      return { pass: n >= 60, text: n >= 60 ? 'Dear Team ' + team + ',\n\nThe panel has read your written round. Dr. Pemberton found it brave. Prof. Thistlewood found it. Mr. Kettle asked whether any robots were involved.\n\nTotal: 23/40. You have advanced to the live trading round. Judges prefer conviction.\n\nThe Judging Panel'
-        : 'Dear Team ' + team + ',\n\nThe panel could not find a written round in your written round.\n\nTotal: 2/40 (both points for the font). Please revise and resubmit.\n\nThe Judging Panel' };
+      return { pass: true, text: 'Dear Team ' + team + ',\n\nCongratulations! The panel has read your written round, and you have advanced to the live trading round.\n\nWe will be honest with you: the answers were not good. Prof. Thistlewood used the word "regrettable" four times. Mr. Kettle asked whether any robots were involved.\n\nHowever, the Cup has a great deal of prize money and sponsorship this year and nowhere near enough teams, and the panel cannot afford to fail anyone who turned up. Dr. Pemberton is delighted. Prof. Thistlewood is not.\n\nTotal: 23/40.\n\nYour score from here is your account balance at the end of the day. Judges prefer conviction.\n\nThe Judging Panel' };
     })
     .then(function (j) {
       var m = { from: 'Pemberton Cup Judging Panel', addr: 'judges@sws.auckland.ac.nz', col: '#8a3b1d', text: j.text,
@@ -727,6 +770,17 @@ function flash(m) {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { clearInterval(flashT); draw(); } });
 function notify(m) { flash(m); ding(); toast('New email from <b>' + m.from + '</b>: ' + esc(m.subj), function () { view('inbox'); openMail(m.id); }, 20000); }   // stays 20 s unless dismissed
+
+/* ---------- the menu (operator 2026-12-21): mark all read, gay mode (rainbow, kept in localStorage "jm_gay"), two jokes, reset (asks first, then ?new) ---------- */
+function menu(e) { e.stopPropagation(); document.getElementById('menu').classList.toggle('on'); }
+document.addEventListener('click', function () { document.getElementById('menu').classList.remove('on'); });
+function allRead() { S.mails.forEach(function (m) { if (!m.out) m.read = true; }); save(); draw(); toast('All conversations marked as read'); }
+function gay(on) {
+  if (on === undefined) { on = !document.body.classList.contains('gay'); try { localStorage.setItem('jm_gay', on ? '1' : ''); } catch (e) {} toast(on ? '&#127752; Gay mode on' : 'Gay mode off'); }
+  document.body.classList.toggle('gay', !!on); document.getElementById('gaym').innerHTML = on ? '&#127752; Gay mode (on)' : '&#127752; Gay mode';
+}
+try { if (localStorage.getItem('jm_gay')) gay(true); } catch (e) {}
+function askReset() { document.getElementById('confirm').classList.add('on'); }
 
 draw();
 </script>

@@ -65,6 +65,7 @@
   #levscale span, #marscale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   #levscale span:first-child, #marscale span:first-child { left: 0 !important; transform: none; } #levscale span:last-child, #marscale span:last-child { left: auto !important; right: 0; transform: none; }
   #marscale span:last-child { color: var(--dn); font-weight: bold; }
+  #levon { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--dim); margin: 6px 0 2px; cursor: pointer; letter-spacing: .04em; } #levon input { accent-color: var(--am); }
   #lev { font-size: 18px; color: #fff; } #levtag { font-size: 10px; color: var(--dim); text-align: right; min-height: 1.3em; }
   #send { width: 100%; margin-top: 8px; padding: 10px; background: var(--am); color: #000; font-weight: bold; border: 0; cursor: pointer; letter-spacing: .06em; }
   #send:disabled { background: #333; color: #777; cursor: not-allowed; }
@@ -157,6 +158,9 @@
     #ticket { order: -1; } #stand { order: 3; }
     footer { display: none; } #crawl { position: sticky; bottom: 0; }
     .pop { width: 86vw; left: 7vw !important; }
+    body.rug.shake { animation: none; }   /* operator 2026-12-21: on a phone the whole page shook */
+    #alert > div { padding: 16px 14px; max-width: 92vw; font-size: 13px; animation: alertin .3s ease-out, alertflash 1.6s ease-in-out .3s infinite; }
+    #alert b { font-size: 26px; animation: none; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
@@ -193,9 +197,12 @@
       <div class="row"><label>MARGIN ($)</label><input id="margin" value="25,000" inputmode="decimal"></div>
       <input type="range" id="marr" min="0" max="100" value="25">
       <div id="marscale"><span>0%</span><span style="left:calc(25% + 4px)">25%</span><span style="left:50%">50%</span><span style="left:calc(75% - 4px)">75%</span><span>ALL IN</span></div>
-      <div class="row"><label>LEVERAGE</label><span id="lev">5x</span></div>
-      <input type="range" id="levr" min="0" max="1000" value="300">
+      <label id="levon"><input type="checkbox" id="levck"> ENABLE LEVERAGE</label>
+      <div id="levbox" style="display:none">
+      <div class="row"><label>LEVERAGE</label><span id="lev">1x</span></div>
+      <input type="range" id="levr" min="0" max="1000" value="0">
       <div id="levscale"></div>
+      </div>
       <div id="levtag"></div>
       <div class="row"><label>NOTIONAL</label><span class="w" id="notional"></span></div>
       <div class="row"><label>FREE MARGIN</label><span class="w" id="free"></span></div>
@@ -534,6 +541,7 @@ function num(v) { return parseFloat(String(v).replace(/[^0-9.]/g, '')) || 0; }
 /* the slider is not linear: 10x sits past the middle, the last stretch runs 50x to 1000x */
 var LSTOPS = [[0, 1], [.3, 5], [.55, 10], [.7, 20], [.82, 50], [.92, 200], [1, 1000]];
 function lev() {
+  if (!$('levck').checked) return 1;   /* 1x until she ticks ENABLE LEVERAGE (operator 2026-12-21: a few plain trades before going all in) */
   var t = +$('levr').value / 1000;
   for (var i = 1; i < LSTOPS.length; i++) if (t <= LSTOPS[i][0]) {
     var a = LSTOPS[i - 1], b = LSTOPS[i], L = a[1] * Math.pow(b[1] / a[1], (t - a[0]) / (b[0] - a[0]));
@@ -562,6 +570,7 @@ $('bBuy').onclick = function () { side = 'BUY'; this.classList.add('on'); $('bSe
 $('bSell').onclick = function () { side = 'SELL'; this.classList.add('on'); $('bBuy').classList.remove('on'); updTicket(); };
 $('otype').onchange = function () { var lim = this.value === 'LIMIT'; $('limrow').style.display = lim ? '' : 'none'; if (lim) $('limit').value = get(cur).p.toFixed(2); updTicket(); };
 ['margin', 'limit', 'levr'].forEach(function (id) { $(id).addEventListener('input', updTicket); });
+$('levck').addEventListener('change', function () { $('levbox').style.display = this.checked ? '' : 'none'; updTicket(); });
 $('cmd').addEventListener('keydown', function (e) {
   if (e.key !== 'Enter') return;
   var t = this.value.toUpperCase(), w0 = t.trim().split(/\s+/)[0], q = t.replace(/\b(DES|CN|US|EQUITY|GO)\b|<GO>/g, '').trim();
@@ -797,7 +806,7 @@ $('send').onclick = function () {
   snd.click();
   if (defaulted) { say('ACCOUNT IN DEFAULT. ORDERS REJECTED.'); return; }
   if (rugging) return;
-  if (!KYC.done()) { KYC.run(function () { say('ACCOUNT OPENED. YOU MAY NOW PLACE ORDERS.'); }); return; }   /* account opening before the first order (kyc.js); afterwards she places a new order herself (operator 2026-12-21) */
+  if (lev() > 1 && !KYC.done()) { KYC.run(function () { say('ACCOUNT APPROVED FOR LEVERAGED TRADING. YOU MAY NOW PLACE ORDERS.'); }); return; }   /* the account opening (kyc.js) comes with her first leveraged order, not before (operator 2026-12-21); afterwards she places a new order herself */
   var m = num($('margin').value), L = lev(), free = equity() - usedMargin();
   if (m <= 0) { say('ENTER A MARGIN AMOUNT'); return; }
   if (m > free + .005) { popup('INSUFFICIENT MARGIN', 'FREE MARGIN: <b>' + money(Math.max(0, free)) + '</b><br>THIS ORDER NEEDS: <b>' + money(m) + '</b><br>REDUCE THE MARGIN OR CLOSE A POSITION.', 'warn'); return; }

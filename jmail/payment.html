@@ -50,16 +50,15 @@
 
   <div class="card" id="pay">
     <h1>Outstanding balance</h1>
-    <div class="meta">Payee: <b>Kauri B Brokerage</b> (your brother, Kauri) &middot; Ref: PEMBERTON-CUP &middot; Due: <b>31 February 2027</b></div>
+    <div class="meta">Payee: <b>Kauri B Brokerage</b> (your brother, Kauri) &middot; Ref: PEMBERTON-CUP &middot; Due: <b>ASAP</b> &middot; Interest: 4.5% per day</div>
     <div class="due"><span class="amt"></span></div>
     <p>Choose a payment option:</p>
 
     <button class="opt" data-no="Card declined. Your bank laughed, then hung up."><span class="ic">&#128179;</span><span><b>Pay in full</b><small><span class="amt"></span>, today</small></span></button>
     <button class="opt" data-no="Declined. That is the same as paying in full."><span class="ic">&#128197;</span><span><b>Pay in instalments</b><small>1 payment of <span class="amt"></span> a month, for 1 month</small></span></button>
-    <button class="opt" data-no="Not accepted. The cats are no longer relevant."><span class="ic">&#128008;</span><span><b>Pay in electric cats</b><small>One cat, lightly used, 40% charged</small></span></button>
-    <button class="opt" data-no="Not accepted. Dr. Pemberton already has a lot of soil."><span class="ic">&#129716;</span><span><b>Pay in soil</b><small>Loamy clay, 400 kg</small></span></button>
+    <button class="opt" data-no="Kauri has left the group."><span class="ic">&#128202;</span><span><b>Add it to Splitwise</b><small>Split equally between you and Kauri</small></span></button>
     <button class="opt" data-no="Not accepted. The Rugpullers are still at large."><span class="ic">&#128110;</span><span><b>Report the Rugpullers</b><small>Your debt is forgiven if they are caught</small></span></button>
-    <button class="opt" data-yes><span class="ic">&#129526;</span><span><b>Settle in kind</b><small>Accept one (1) rug as full and final settlement</small></span></button>
+    <button class="opt" data-yes><span class="ic">&#127873;</span><span><b>Mystery Settlement</b><small>Full and final settlement. Contents undisclosed.</small></span></button>
 
     <div class="msg" id="msg"></div>
     <p class="lock">By choosing an option you agree to the terms you have already agreed to.</p>
@@ -90,7 +89,7 @@
 /* the amount owed: trading loss plus the broker's fees, as in the broker's email (jmail.html) */
 (function () {
   var t = null; try { t = JSON.parse(localStorage.getItem('cup_trade') || 'null'); } catch (e) {}
-  var total = Math.abs((t && t.loss) || 996000) + 106901;
+  var total = Math.abs((t && t.loss) || 996000) * 1.10 + 90; total *= 1.475;   // the broker's bill in jmail.html (fees 10%, two $45 email fees, then tax 35% and duty 12.5%)
   var txt = '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   [].forEach.call(document.querySelectorAll('.amt'), function (e) { e.textContent = txt; });
 })();

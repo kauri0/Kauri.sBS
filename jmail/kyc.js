@@ -1,6 +1,6 @@
 /* Account opening before her first order on the terminal (operator 2026-12-20): risk acknowledgement, personal details,
    declarations (not a US person, not sanctioned, silly ones), background checks, an appropriateness test, tax
-   self-certification, a ~25,000-word Client Agreement she must scroll to the end of, and a drawn digital signature.
+   self-certification, a ~55,000-word Client Agreement she must scroll to the end of, and a drawn digital signature.
    The capital comes from "the Introducing Broker", never named. Done once per Cup: localStorage "cup_kyc".
    Use: if (!KYC.done()) { KYC.run(function () { ...tell her she can now place orders... }); return; } (the blocked order is not sent; operator 2026-12-21) */
 (function () {
@@ -31,7 +31,7 @@
   function done() { try { return !!localStorage.getItem('cup_kyc'); } catch (e) { return false; } }
   var NAME = (function () { try { return sessionStorage.getItem('captain') || 'Jade'; } catch (e) { return 'Jade'; } })();
 
-  /* ---------- the Client Agreement: generic boilerplate, generated (about 25,000 words) ---------- */
+  /* ---------- the Client Agreement: generic boilerplate, generated (about 55,000 words) ---------- */
   var seed = 41; function r() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } function pick(a) { return a[Math.floor(r() * a.length)]; }
   var A = ['the Introducing Broker', 'the Desk', 'the Organiser', 'the Clearing Agent', 'the Custodian', 'any Associate'];
   var LOSS = ['loss', 'damage', 'cost', 'expense', 'liability', 'claim', 'demand', 'penalty', 'shortfall'];
@@ -88,7 +88,7 @@
       '<p class="c"><b>NOW IT IS HEREBY AGREED</b> as follows:</p>';
     HEADS.forEach(function (hd, i) {
       h += '<h3>' + (i + 1) + '. ' + hd + '</h3>';
-      var n = 7 + Math.floor(r() * 6);
+      var n = 14 + Math.floor(r() * 12);   // twice as long (operator 2026-12-21)
       for (var k = 1; k <= n; k++) {
         var t = (k === 4 && EXTRA[i]) ? EXTRA[i] : clause() + (r() < .5 ? ' ' + clause() : '');
         h += '<p class="c">' + (i + 1) + '.' + k + ' ' + t + '</p>';
@@ -111,7 +111,7 @@
     ['Have you ever pulled a rug, or been present when a rug was pulled?', null],
     ['Do you currently own, lease or adopt an electric cat?', null],
     ['Are you, or have you ever been, a robot cat?', 'No'],
-    ['Do you agree that the answer to this question is "No"?', 'No'],
+    ['Do you disagree that the answer to this question is not "Yes"?', 'any'],   // both answers are "Incorrect", but Next still works (operator 2026-12-21)
     ['Have you read all of the questions above?', 'Yes']
   ];
   function el(id) { return document.getElementById(id); }
@@ -131,14 +131,14 @@
     el('kyp').style.width = (100 * step / STEPS.length) + '%'; el('kyback').style.visibility = step > 0 && step !== 4 ? '' : 'hidden';
     el('kynext').textContent = step === 8 ? 'Sign and submit' : 'Next'; el('kyn').textContent = ''; b.scrollTop = 0;
     if (step === 0) {
-      b.innerHTML = '<h2>Before your first order</h2><p>Your team has advanced to the Live Trading Round. Your trading capital is provided by a <b>third-party brokerage</b> (the "Introducing Broker"), which extends credit to your team account.</p>' +
-        '<p>Before you can place an order, we are required to verify your identity, run background checks, assess whether leveraged products are appropriate for you, and obtain your digital signature on the Client Agreement.</p>' +
+      b.innerHTML = '<h2>Before you trade with leverage</h2><p>Your team has advanced to the Live Trading Round. Your trading capital is provided by a <b>third-party brokerage</b> (the "Introducing Broker"), which extends credit to your team account.</p>' +
+        '<p>Before you can trade with leverage, we are required to verify your identity, run background checks, assess whether leveraged products are appropriate for you, and obtain your digital signature on the Client Agreement.</p>' +
         '<p>This usually takes 3&ndash;5 minutes.</p><p class="note">Average completion time for Pemberton Cup participants: 41 minutes. Your order has not been saved.</p>';
       gate(true);
     } else if (step === 1) {
       var R = ['I understand that leveraged trading is high risk and that I can lose all of the capital in my account.', 'I understand that I can lose more than the capital in my account, and that I will owe any shortfall.',
         'I understand that the capital in my account is provided on credit by a third-party brokerage and must be repaid.', 'I understand that past performance is not a reliable indicator of future results.',
-        'I understand that I should not trade with money I cannot afford to lose, including money that is not mine.', 'I understand that electric cats are not a recognised asset class.'];
+        'I understand that I should not trade with money I cannot afford to lose, including money that is not mine.'];
       b.innerHTML = '<h2>Risk acknowledgement</h2><p>Please confirm each of the following statements.</p>' + R.map(function (t) { return '<label class="ck"><input type="checkbox" class="kr"> ' + t + '</label>'; }).join('');
       var cs = b.querySelectorAll('.kr'), upd = function () { gate([].every.call(cs, function (c) { return c.checked; })); };
       [].forEach.call(cs, function (c) { c.onchange = upd; }); upd();
@@ -160,7 +160,7 @@
         DECL.map(function (q, i) { return '<div class="q" id="kq' + i + '"><div>' + q[0] + '</div><div class="yn"><label><input type="radio" name="kd' + i + '" value="Yes"> Yes</label><label><input type="radio" name="kd' + i + '" value="No"> No</label></div>' +
           '<div class="err">' + (/answer to this question/.test(q[0]) ? 'Incorrect. Please try again.' : 'We are unable to open an account with this answer. Please select a different answer.') + '</div></div>'; }).join('');
       var u3 = function () { var ok = true;
-        DECL.forEach(function (q, i) { var c = b.querySelector('input[name=kd' + i + ']:checked'); var bad = c && q[1] && c.value !== q[1]; el('kq' + i).classList.toggle('bad', !!bad); if (!c || bad) ok = false; });
+        DECL.forEach(function (q, i) { var c = b.querySelector('input[name=kd' + i + ']:checked'); var bad = c && q[1] && q[1] !== 'any' && c.value !== q[1]; el('kq' + i).classList.toggle('bad', !!bad || (q[1] === 'any' && !!c)); if (!c || bad) ok = false; });
         gate(ok); };
       [].forEach.call(b.querySelectorAll('input[type=radio]'), function (x) { x.onchange = u3; }); u3();
     } else if (step === 4) {
