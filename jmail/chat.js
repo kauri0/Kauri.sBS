@@ -21,7 +21,7 @@ window.Jeffrey = (function () {
   var history = [], replies = 0, away = false, busy = false, section = 0, shown = false;
   var inbox = [], stage = null, pendingSub = null, reacted = {};
   var name = 'Jade'; try { name = sessionStorage.getItem('captain') || 'Jade'; } catch (e) {}
-  var buddy = 'Jeffrey', mates = [];
+  var buddy = 'Jeffrey E.', mates = [];
   try { mates = JSON.parse(sessionStorage.getItem('members') || 'null') || (sessionStorage.getItem('member2') ? [sessionStorage.getItem('member2')] : []); } catch (e) {}
   mates = mates.slice(0, 3); var num = mates.length + 2;   // his member number
   function save() { try { sessionStorage.setItem('jeffrey', JSON.stringify({ history: history.slice(-30), lines: lines.slice(-40) })); } catch (e) {} }
