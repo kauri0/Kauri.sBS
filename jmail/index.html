@@ -391,22 +391,6 @@ function crashMails(t) {
   var sym = t.sym || 'PERS', company = t.name || 'PERSIAN RUG & CARPET CO', lev = t.lev || 100, loss = t.loss || -996000, time = t.time || '00:13',
     side = t.side === 'SELL' ? 'short' : 'long', team = ((S.reg && S.reg.team) || 'PEMBERTON-CUP').toUpperCase();
   return [
-    { from: 'R', addr: 'rpvacation@jmail.com', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'list for the nephew',
-      body: '<p style="color:#5f6368;font-size:12px">to R &lt;rpvacation@jmail.com&gt;</p>' +
-        '<p>thistlewood, kettle barry, the nephew, nephews accountant. jeffrey?? jeffrey again, margin desk, margn desk, priya (away), rarotonga. wool futures trust, the sheep, other sheep. dustbuster robtos, loom auditor (resignd), kauri capital, the tree, , moggy insurance, nzeca board, ZAP-412, the robot cat. the other robot cat. barister farhad, graham pike underwater, temu. clippy, bloomburg, , the rug shop party of 2. rug, other rug, carpet (persian), carpet (not persian). jade. jade again. kauri???. paul cio. paul norris. soil. mum, mums bridge club, , whittakers, the judges, the cats, all cats, .</p>' +
-        '<p>--</p><p><b>please note</b></p><p style="font-size:12px;color:#5f6368">The information contained in this communication is confidential, may be soil-scientist-client privileged, may constitute inside information, and is intended only for the use of the addressee. It is the property of RP. Unauthorized use, disclosure or copying of this communication or any part thereof is strictly prohibited and may be unlawful. If you have received this communication in error, please notify us immediately by return e-mail or by e-mail to rpvacation@jmail.com, and destroy this communication and all copies thereof, including all attachments, rugs and cats. copyright -all rights reserved</p>' +
-        '<p class="legal">Document 1116 of 3.</p>' },
-    { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@sws.auckland.ac.nz', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Cup logistics (DO NOT FORWARD)',
-      body: '<p>Flight to <span class="rd">████████</span> is booked. Bring the <span class="rd">█████</span> and the soil samples.</p>' +
-        '<p>The judges are ready. Rule 4 is in place. <span class="rd">████████████</span> end of the day. <span class="rd">██████████</span> she will not see the end of the day.</p>' +
-        '<p>Guest list: <span class="rd">████████</span>, <span class="rd">█████</span>, <span class="rd">████████████</span>, one (1) large tabby, and the Margin Desk.</p><p>Delete this email.</p><p>-<span class="rd">██</span></p>' },
-    { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@rugpullers.&#9608;&#9608;', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Re: the ' + sym + ' thing',
-      body: '<p><span class="rd">██████████</span> she bought at ' + lev + 'x. <span class="rd">████████</span> pull it now.</p>' +
-        '<p>&gt; are you sure? it is her <span class="rd">████████</span></p>' +
-        '<p>Yes. Pull <span class="rd">████</span> the rug. Then <span class="rd">█████████████</span> the shop. <span class="rd">█████</span> she picks.</p>' +
-        '<p>Also <span class="rd">██████████████████</span> the electric cats <span class="rd">███████</span> no one can know.</p>' +
-        '<p><span class="rd">████</span><br>Sent from my <span class="rd">██████</span></p>' +
-        '<p class="legal">Document 41 of 3. Released under the Freedom of Rugs Act. Some names withheld. Most names withheld. All names withheld.</p>' },
     { from: 'BLOOMBURG Alerts', addr: 'alerts@bloomburg.terminal', col: '#e37400', subj: 'Price alert: ' + sym + ' moved -99.6%',
       body: '<p>Your alert <b>"tell me if anything bad happens"</b> was triggered 41 times.</p><p>We have disabled it, as it was not helping.</p>' },
     { from: 'Kauri B Brokerage', addr: 'margin-desk@kauribbrokerage.co.nz', col: '#c5221f', tag: 'LEGAL', subj: 'URGENT: Margin call and closure of your Kauri B Brokerage account',
@@ -462,7 +446,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 setInterval(function () {
   if (!activeTab()) return;
   var now = Date.now(), ready = S.due.filter(function (d) { return d.at <= now; });
-  checkCupNews();
+  checkCupNews(); checkRMail();
   if (!ready.length) return;
   S.due = S.due.filter(function (d) { return d.at > now; });
   ready.forEach(function (d) { deliver(d.m); });
@@ -543,6 +527,18 @@ function checkSignup() {
 addEventListener('storage', function (e) { if (e.key === 'cup_signup' && activeTab()) checkSignup(); });
 /* Paul Morris checks in 30 s after the judges pass her (operator 2026-12-21: it came before live trading when it waited on the terminal) */
 /* 5 minutes into live trading, if she is still trading (no crash, no default): a Cup news email with the standings and the prize (operator 2026-12-21) */
+/* R's leaked list arrives 3 minutes into trading (operator 2026-12-22; it used to come with the crash) */
+function checkRMail() {
+  if (S.f.rmail) return;
+  var st = null; try { st = JSON.parse(localStorage.getItem('cup_term') || 'null'); } catch (e) {}
+  if (!st || !st.T0 || Date.now() - st.T0 < 3 * 60000) return;
+  S.f.rmail = 1;
+  deliver({ from: 'R', addr: 'rpvacation@jmail.com', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'list for the nephew',
+      body: '<p style="color:#5f6368;font-size:12px">to R &lt;rpvacation@jmail.com&gt;</p>' +
+        '<p>thistlewood, kettle barry, the nephew, nephews accountant. jeffrey?? jeffrey again, margin desk, margn desk, priya (away), rarotonga. wool futures trust, the sheep, other sheep. dustbuster robtos, loom auditor (resignd), kauri capital, the tree, , moggy insurance, nzeca board, ZAP-412, the robot cat. the other robot cat. barister farhad, graham pike underwater, temu. clippy, bloomburg, , the rug shop party of 2. rug, other rug, carpet (persian), carpet (not persian). jade. jade again. kauri???. paul cio. paul norris. soil. mum, mums bridge club, , whittakers, the judges, the cats, all cats, .</p>' +
+        '<p>--</p><p><b>please note</b></p><p style="font-size:12px;color:#5f6368">The information contained in this communication is confidential, may be soil-scientist-client privileged, may constitute inside information, and is intended only for the use of the addressee. It is the property of RP. Unauthorized use, disclosure or copying of this communication or any part thereof is strictly prohibited and may be unlawful. If you have received this communication in error, please notify us immediately by return e-mail or by e-mail to rpvacation@jmail.com, and destroy this communication and all copies thereof, including all attachments, rugs and cats. copyright -all rights reserved</p>' +
+        '<p class="legal">Document 1116 of 3.</p>' });
+}
 function checkCupNews() {
   if (S.f.cupNews) return;
   var st = null, sd = null; try { st = JSON.parse(localStorage.getItem('cup_term') || 'null'); sd = JSON.parse(localStorage.getItem('cup_seed') || 'null'); } catch (e) {}
