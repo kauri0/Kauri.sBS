@@ -632,15 +632,15 @@ function renderStand() {
   }).join('');
   $('rankb').textContent = me.dq ? 'DISQUALIFIED' : 'RANK #' + me.rank + ' / ' + rs.length;
 }
-var t0 = T0, closeAt = ST ? ST.closeAt : T0 + 45 * 60000;
+var t0 = T0, closeAt = ST ? ST.closeAt : T0 + 8 * 3600000;   // an 8-hour session that rolls over (operator 2026-12-21)
 function tickClose() {
   var ms = closeAt - Date.now();
   if (ms <= 0) {
-    closeAt = Date.now() + 30 * 60000;
-    addNews('PEMBERTON CUP: COMMITTEE EXTENDS SESSION BY 30 MINUTES; "NOBODY HAS LEFT"', 'hot', 'The committee said the close was moved because the Nephew "was not finished". Balances will be scored at the new close.', true);
+    closeAt = Date.now() + 8 * 3600000;
+    addNews('PEMBERTON CUP: COMMITTEE EXTENDS SESSION BY 8 HOURS; "NOBODY HAS LEFT"', 'hot', 'The committee said the close was moved because the Nephew "was not finished". Balances will be scored at the new close.', true);
     ms = closeAt - Date.now();
   }
-  var s = Math.floor(ms / 1000); $('cd').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+  var s = Math.floor(ms / 1000); $('cd').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2);
   $('close').className = ms < 5 * 60000 ? 'low' : '';
 }
 
@@ -795,6 +795,12 @@ setInterval(function () {
 }, 300);
 setInterval(function () { $('clock').textContent = new Date().toTimeString().slice(0, 8); tickClose(); }, 1000); tickClose();
 setInterval(renderStand, 2000); renderStand();
+/* 7 minutes into trading (2 after the Cup news email), Jeffrey pushes for the big leveraged bet, once (operator 2026-12-21: later, not straight away) */
+setInterval(function () {
+  if (Date.now() - T0 < 7 * 60000 || rugging || defaulted) return;
+  try { if (sessionStorage.getItem('hamish_five_' + T0)) return; sessionStorage.setItem('hamish_five_' + T0, 1); } catch (e) { return; }
+  var rx = S[Math.floor(Math.random() * S.length)]; if (window.Jeffrey && Jeffrey.fiveTrades) Jeffrey.fiveTrades(rx.s, rx.n);
+}, 5000);
 
 /* ---------- orders ---------- */
 /* 20x and above: a serious risk disclosure, which she has to tick to get past */
@@ -829,8 +835,6 @@ function placeOrder() {
   var p = { id: nextId++, x: x, side: side, lev: L, margin: m, notional: m * L, entry: entry, open: true, status: 'OPEN', loser: nextId === 2 };
   positions.push(p); say(msg); setTimeout(snd.fill, 120);
   if (p.id === 1) hamishFirst(p);
-  if (p.id === 5) try { if (!sessionStorage.getItem('hamish_five_' + T0)) { sessionStorage.setItem('hamish_five_' + T0, 1);
-    var rx = S[Math.floor(Math.random() * S.length)]; setTimeout(function () { if (window.Jeffrey && Jeffrey.fiveTrades && !rugging && !defaulted) Jeffrey.fiveTrades(rx.s, rx.n); }, 4000); } } catch (e) {}
   if (L >= OVER_LEV || exposure() >= OVER_EXPOSURE * Math.max(equity(), 1)) {
     /* over-leveraged: a few seconds of hope, then the rug */
     rugging = true; rugPos = p; $('send').disabled = true;

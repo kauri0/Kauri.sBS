@@ -236,8 +236,8 @@
     })();
   }
   function run(cb) {
-    onDone = cb; if (!root) build(); step = 0; root.style.display = 'grid'; show();
-    if (run.n++) el('kyn').textContent = 'Your saved progress has expired. Please start again.';
+    onDone = cb; if (!root) { build(); step = 0; } root.style.display = 'grid'; show();   // Save and exit keeps her place (operator 2026-12-21)
+    if (run.n++) el('kyn').textContent = 'Welcome back. Your progress was saved.';
   }
   run.n = 0;
   window.KYC = { done: done, run: run };

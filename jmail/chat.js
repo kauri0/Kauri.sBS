@@ -41,6 +41,7 @@ window.Jeffrey = (function () {
     '#im button{font:12px Tahoma;border:2px outset #fff;background:#c0c0c0;padding:2px 10px;cursor:pointer}' +
     '#im.min .st,#im.min .log,#im.min form,#im.min .typing{display:none}' +
     '#im .typing{color:#808080;font-size:11px;height:14px;margin:0 6px}' +
+    '@keyframes imblink{50%{background:#c00}}#im.min.unr .tb{animation:imblink 1s step-end infinite}' +
     '@keyframes imbuzz{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(5px,3px)}75%{transform:translate(-3px,1px)}90%{transform:translate(2px,-1px)}}' +
     '.imbuzz{animation:imbuzz .45s linear}' +
     (desk ? '#im{left:auto;right:16px;bottom:30px}' : '') + (mirror ? '#im{left:auto;right:16px;bottom:16px}' : '') +
@@ -71,7 +72,9 @@ window.Jeffrey = (function () {
   tb.addEventListener('pointerup', function () {
     if (!drag) return; var moved = drag.moved; drag = null; tb.style.cursor = '';
     if (moved) { pos = { x: box.offsetLeft, y: box.offsetTop }; try { sessionStorage.setItem('hamish_pos', JSON.stringify(pos)); } catch (e) {} return; }
-    box.classList.toggle('min'); if (!box.classList.contains('min')) box.querySelector('#imin').focus();
+    box.classList.toggle('min'); userMin = box.classList.contains('min'); box.classList.remove('unr');
+    try { sessionStorage.setItem('jeffrey_min', userMin ? '1' : ''); } catch (e) {}
+    if (!userMin) box.querySelector('#imin').focus();
   });
   addEventListener('resize', function () { if (box.style.top) place(box.offsetLeft, box.offsetTop); });
 
@@ -83,7 +86,13 @@ window.Jeffrey = (function () {
     p.innerHTML = who ? '<span class="' + cls + '">' + esc(who) + ':</span> ' + esc(text) : '<span class="sys">' + esc(text) + '</span>';
     log.appendChild(p); log.scrollTop = log.scrollHeight;
   }
-  function open() { box.classList.remove('min'); }
+  /* once she minimises him, he stays minimised and his title bar blinks on a new message (operator 2026-12-21); force opens it anyway */
+  var userMin = false; try { userMin = sessionStorage.getItem('jeffrey_min') === '1'; } catch (e) {}
+  function open(force) {
+    if (userMin && !force) { box.classList.add('unr'); return; }
+    box.classList.remove('min'); box.classList.remove('unr');
+    if (force) { userMin = false; try { sessionStorage.setItem('jeffrey_min', ''); } catch (e) {} }
+  }
   function uhoh() {
     try { var ac = new (window.AudioContext || window.webkitAudioContext)(), t = ac.currentTime, g = ac.createGain(); g.gain.value = .08; g.connect(ac.destination);
       [[620, 0], [470, .16]].forEach(function (f) { var o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f[0], t + f[1]); o.connect(g); o.start(t + f[1]); o.stop(t + f[1] + .13); });
@@ -325,9 +334,9 @@ window.Jeffrey = (function () {
   function fiveTrades(sym, coName) {
     if (mirror) return;
     if (away) { clearTimeout(awayTimer); away = false; replies = 0; box.classList.remove('away'); box.querySelector('#imst').textContent = buddy + ' (Member ' + num + ') is Online'; line('sys', '', buddy + ' is back Online'); }
-    open();
-    stage = { text: '[Stage direction: She has now made 5 trades and you have been watching the standings from the lab: the team is STILL behind the other teams. Burst in, unprompted: complain that you are still behind after all that, then tell her to stop messing around and YOLO the lot: ALL IN at 1000x leverage (leverage slider all the way up, margin slider to ALL IN) on ' + sym + ' (' + coName + '), a ticker you clearly picked at random; give one made-up reason. Caps energy, 2 short IMs.]',
-      canned: 'five trades and we are STILL behind. this is embarrassing\n\nok stop messing around. ALL IN. 1000x. ' + sym + '. trust me' };
+    open(true);
+    stage = { text: '[Stage direction: She has been trading for a few minutes and you have been watching the standings from the lab: the team is STILL way behind, and at this rate it will never catch up (the Cup news email says the highest balance wins $10,000 and a Mystery Key). Burst in, unprompted: complain that safe little trades will never catch the leaders, then tell her to stop messing around and YOLO the lot: ALL IN at 1000x leverage (leverage slider all the way up, margin slider to ALL IN) on ' + sym + ' (' + coName + '), a ticker you clearly picked at random; give one made-up reason. Caps energy, 2 short IMs.]',
+      canned: 'we are STILL behind. at this rate we never catch them. this is embarrassing\n\nok stop messing around. ALL IN. 1000x. ' + sym + '. trust me' };
     pump();
   }
   function inRed(sym, coName) { deskLine('crap crap we\'re already in the red! what should we do?', 'her first trade, in ' + sym + ', has just gone into loss', sym, coName); }
