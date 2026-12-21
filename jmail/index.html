@@ -347,7 +347,7 @@ save();
 
 /* ---------- scripted mail ---------- */
 var CUP_DETAILS = '<p><b>The 1st Annual Pemberton Cup</b> is a business case competition, open to students and professionals, run by Dr. Reginald Pemberton (Soil and Water Sciences). Teams of up to four will analyse a real-world business case. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
-  '<p>Prize: $10,000 and a mystery key &#128273;</p>';
+  '<p><b>Prize: $10,000 and a mystery key &#128273;</b></p>';
 /* two bits of junk that arrive early, after the birthday email */
 var EARLY = [
   { from: 'Air New Zealand', addr: 'airpoints@info.airnz.co.nz', col: '#000', tag: 'Updates', subj: 'Jade, your Airpoints Dollars are about to expire',
@@ -355,13 +355,13 @@ var EARLY = [
 ];
 function priyaMail() {
   return { from: 'Priya Nair', addr: PRIYA, col: '#00897b', subj: 'did you get the pemberton cup email??',
-    body: '<p>hey jade!! happy birthday 🎂🎂</p><p>did you get an email from the pemberton cup people? i put your name forward, hope that\'s ok!! i thought you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t do it myself, but did you register?? entries had technically closed so dr pemberton is squeezing you in as a late entry, and late teams get less time on the case, so maybe don\'t leave it too long x</p><p>p</p>' };
+    body: '<p>hey jade!! happy birthday 🎂🎂</p><p>did you get an email from the pemberton cup people? i put your name forward, hope that\'s ok!! i thought you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t do it myself, but did you register?? the email said today\'s the last day to sign up, so don\'t leave it too long x</p><p>p</p>' };
 }
 function inviteMail() {
-  return { key: 'invite', from: 'Pemberton Cup Committee', addr: COMMITTEE, col: '#188038', subj: 'Invitation: The 1st Annual Pemberton Cup',
+  return { key: 'invite', from: 'Pemberton Cup Committee', addr: COMMITTEE, col: '#188038', subj: 'Last chance to sign up for the Pemberton Cup',
     body: '<p>Dear ' + NAME + ',</p><p>You have been recommended for the 1st Annual Pemberton Cup by a friend.</p>' + CUP_DETAILS +
-      '<p><b>How to sign up:</b> register on the <a href="competition.html" target="_blank">Pemberton Cup registration page</a>, or reply to this email with</p><ul><li>your <b>team name</b></li><li>the <b>team captain</b></li><li>the other <b>members</b> (up to four people in total)</li><li><b>why we should consider you and your team</b></li></ul>' +
-      '<p>Please note that registrations have formally closed. Dr. Pemberton has agreed to accept your team as a <b>late entry</b>; late entries have a shorter time window to complete the case, so we recommend replying promptly. Rules, schedule and the committee\'s philosophy are on <a href="retro-uni.html" target="_blank">Dr. Pemberton\'s home page</a>.</p>' +
+      '<p><b>Registration closes 22/12.</b></p><p><b>How to sign up:</b> reply to this email with</p><ul><li>your <b>team name</b></li><li>the <b>team captain</b></li><li>the other <b>members</b> (up to four people in total)</li><li><b>why we should consider you and your team</b></li></ul>' +
+      '<p>You can also use the <a href="competition.html" target="_blank">Pemberton Cup registration page</a>. Rules, schedule and the committee\'s philosophy are on <a href="retro-uni.html" target="_blank">Dr. Pemberton\'s home page</a>.</p>' +
       '<p>Judges prefer conviction.</p><p>The Pemberton Cup Committee<br>Dept. of Soil and Water Sciences, The University of Auckland</p>' };
 }
 function acceptBlock(r) {

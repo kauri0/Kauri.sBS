@@ -38,14 +38,14 @@
 <h2>Prizes</h2>
 <table>
   <tr><th>Place</th><th>Prize</th></tr>
-  <tr><td>1st</td><td>$10,000 and a mystery key &#128273;</td></tr>
+  <tr><td>1st</td><td><b>$10,000 and a mystery key &#128273;</b></td></tr>
   <tr><td>2nd</td><td>A framed certificate</td></tr>
   <tr><td>Everyone</td><td>Experience</td></tr>
 </table>
 
 <h2>Schedule</h2>
 <ul>
-  <li><b>Registration closes:</b> Friday</li>
+  <li><b>Registration closes:</b> 20/12</li>
   <li><b>Case released:</b> immediately after registration</li>
   <li><b>Judging:</b> same day. The committee believes in momentum.</li>
   <li>Top performing teams in the case will have an opportunity to execute their ideas in the market.</li>
@@ -78,6 +78,7 @@
   function done(msg) { $('regf').style.display = 'none'; $('rdone').style.display = 'block'; $('rdone').innerHTML = msg; }
   try { if (localStorage.getItem('cup_reg')) done('<b>Your team is already registered.</b> See your e-mail for the case materials.'); } catch (e) {}
   $('rgo').onclick = function () {
+    $('rerr').textContent = 'Sorry, registration has already closed.'; return;   // operator 2026-12-22: she must register by email (the email says 22/12)
     var team = $('rteam').value.trim(), cap = $('rcap').value.trim() || 'Jade', why = $('rwhy').value.trim();
     var mem = $('rmem').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
     if (!team) { $('rerr').textContent = 'Please enter a team name.'; return; }
