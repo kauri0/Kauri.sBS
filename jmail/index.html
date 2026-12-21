@@ -297,7 +297,7 @@ function seed() {
       body: card(['background:#0067ac;color:#fff', '<b style="font:800 22px Arial">AT HOP</b>'], '<p>Kia ora Jade,</p><p>The balance on your AT HOP card ending <b>4412</b> is <b>$1.20</b>.</p><p>Top up now so you\'re ready for your next trip.</p>' + cta('Top up', 'https://at.govt.nz/bus-train-ferry/at-hop-card/', '#0067ac')) }
   ];
   var s = { v: 9, seq: 0, mails: [], due: [], f: {}, reg: null,
-    drafts: [{ id: 1, to: 'selection@gbunderwaterhockey.org.uk', subj: 'Re: Selection: GB Senior Women', body: 'Hi,\n\nThanks so much for thinking of me! I should mention that I am too good at underwater hockey, and I am not', t: ago(3, 22) }], dseq: 1 };
+    drafts: [{ id: 1, to: 'selection@gbunderwaterhockey.org.uk', subj: 'Re: Selection: GB Senior Women', body: 'Hi,\n\nThanks so much for thinking of me! I should mention that I am too good at underwater hockey for the GB national team.\n\nKind regards,\nJadiewadie', t: ago(3, 22) }], dseq: 1 };
   m.forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; s.mails.push(x); });
   SPAM(ago).forEach(function (x) { x.id = ++s.seq; x.read = !!x.old; x.spam = 1; x.noreply = 1; s.mails.push(x); });
   return s;
@@ -342,7 +342,7 @@ var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {
 S.mails.forEach(function (m) {   // the Michael Hill picture (operator 2026-12-21) also reaches an inbox seeded before it
   if (m.addr === 'loyalty@emails.michaelhill.co.nz' && m.body.indexOf('michael-hill.webp') < 0) m.body = m.body.replace('MEMBER EARLY ACCESS</p>', 'MEMBER EARLY ACCESS</p><img src="assets/michael-hill.webp" alt="Brilliance by Michael Hill holiday collection" style="display:block;width:100%;max-height:520px;object-fit:cover;object-position:50% 25%">');
 });
-(S.drafts || []).forEach(function (d) { d.body = String(d.body || '').replace('that I have never played underwater hockey', 'that I am too good at underwater hockey'); });   // operator 2026-12-22, also in an inbox seeded before
+(S.drafts || []).forEach(function (d) { if (/^Hi,\n\nThanks so much for thinking of me! I should mention that I (have never played|am too good at) underwater hockey, and I am not$/.test(d.body || '')) d.body = 'Hi,\n\nThanks so much for thinking of me! I should mention that I am too good at underwater hockey for the GB national team.\n\nKind regards,\nJadiewadie'; });   // operator 2026-12-22, also in an inbox seeded before
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
