@@ -438,7 +438,7 @@ function deliver(m) {
   if (m.addr === PRIYA && /did you get the pemberton/.test(m.subj) && S.reg) { m.subj = 'you registered!!';   // she already did it: Priya just cheers
     m.body = '<p>hey jade!! happy birthday 🎂🎂</p><p>dr pemberton says you registered for the cup!! i put your name forward, hope that\'s ok, i knew you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t help, but GO GET THEM. tell me everything</p><p>p</p>'; }
   m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
-  if (m.reg && !S.reg) { applyReg(m.reg); schedule(120000, caseMail(m.reg)); }
+  if (m.reg && !S.reg) { applyReg(m.reg); schedule(60000, caseMail(m.reg)); }
   save(); draw(); notify(m);
 }
 function applyReg(r) {
