@@ -212,7 +212,7 @@
         <span class="chip one">&#127874; Official Birthday Girl</span>
         <span class="chip two">&#10024; Certified Legend</span>
         <span class="chip four">&#128008; 9/10 electric cats agree</span>
-        <span class="chip five">&#9888;&#65039; DO NOT PRESS ENTER</span>
+        <span class="chip five">&#9888;&#65039; HIGH-RISK ASSET</span>
         <div class="inner">
           <img src="assets/pink-flipper-still.png" alt="Jade dancing" style="object-fit:cover;background:#fff" onerror="this.remove()">
         </div>
@@ -1064,13 +1064,19 @@ function unlock() {
   }
 }
 addEventListener('storage', e => { if (e.key === 'bday_unlock' && e.newValue) unlock(); });
-/* she opened the real present (Kauri's email writes 'bday_gift'): the music fades out over 6 s and the videos stop (operator 2026-12-21) */
-function calmDown() {
-  if (calmDown.on) return; calmDown.on = true; const a = AC;
-  if (MASTER && a) { MASTER.gain.cancelScheduledValues(a.currentTime); MASTER.gain.setValueAtTime(MASTER.gain.value, a.currentTime); MASTER.gain.linearRampToValueAtTime(0, a.currentTime + 6); }
-  if (subway.vs) [subway.vs.sub, subway.vs.mc].forEach(v => { if (v) v.pause(); });
+/* the real present is on screen: the music fades out over 6 s and the videos stop; when she leaves it, the chaos comes back (operator 2026-12-21:
+   "only when she's on the actual present page"). The gift page lives on the laptop's address, so it tells serve.mjs (POST /api/gift-ping every 2 s
+   while visible) and this page asks (GET /api/gift-ping every 2.5 s once the chaos has started). */
+function calmDown(on) {
+  if (!!calmDown.on === on) return; calmDown.on = on; const a = AC;
+  if (MASTER && a) { MASTER.gain.cancelScheduledValues(a.currentTime); MASTER.gain.setValueAtTime(MASTER.gain.value, a.currentTime); MASTER.gain.linearRampToValueAtTime(on ? 0 : ST.vol[stage], a.currentTime + (on ? 6 : 3)); }
+  if (subway.vs) [subway.vs.sub, subway.vs.mc].forEach(v => { if (v) { if (on) v.pause(); else if (v.classList.contains('on')) v.play().catch(() => {}); } });
 }
-addEventListener('storage', e => { if (e.key === 'bday_gift' && e.newValue) calmDown(); });
+(function giftWatch() {
+  setTimeout(giftWatch, 2500);
+  if (!unlocked || !play.t0 || !(+(localStorage.getItem('bday_chaos') || 0))) return;
+  fetch((window.API_BASE || '') + 'api/gift-ping', { cache: 'no-store' }).then(r => r.json()).then(j => calmDown(!!j.on)).catch(() => {});
+})();
 /* tell PemberPay this page is open (so it unlocks here instead of opening a second one) */
 (function alive() { try { localStorage.setItem('bday_alive', Date.now()); } catch (e) {} setTimeout(alive, 3000); })();
 addEventListener('pagehide', () => { try { localStorage.removeItem('bday_alive'); } catch (e) {} });

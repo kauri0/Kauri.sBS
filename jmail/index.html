@@ -457,11 +457,11 @@ function checkCrash() {
 }
 addEventListener('storage', function (e) { if (e.key === 'jm' && e.newValue) { try { var n = JSON.parse(e.newValue); if (n && n.v === S.v) { S = n; draw(); } else if (n && n.v > S.v) location.reload(); } catch (x) {} } });   // a newer Jmail opened elsewhere: this old tab reloads instead of overwriting it
 /* 8 min after the birthday page's chaos starts (localStorage "bday_chaos"), Kauri sends the real present: the lounge rug viewer, served only from the laptop
-   through the Funnel at /api/gift/ (operator 2026-12-21; it replaced the rug voucher). Opening it writes "bday_gift", which calms the birthday page down. */
+   through the Funnel at /api/gift/ (operator 2026-12-21; it replaced the rug voucher). While the gift is on screen the birthday page goes quiet (index.html giftWatch). */
 function checkChaos() {
   var c = +(localStorage.getItem('bday_chaos') || 0); if (!c || S.f.rugmail) return;
   S.f.rugmail = 1; schedule(Math.max(3000, c + 480000 - Date.now()), { from: 'Kauri', addr: KAURI, col: '#7c4dff', subj: 'ok your actual present',
-    body: '<p>jade.</p><p>sorry about the website. it got a bit out of hand.</p><p>your actual present is <a href="' + (window.API_BASE || '') + 'api/gift/" target="_blank" onclick="try { localStorage.setItem(\'bday_gift\', Date.now()); } catch (e) {}">here</a></p><p>happy birthday x</p>' });
+    body: '<p>jade.</p><p>sorry about the website. it got a bit out of hand.</p><p>your actual present is <a href="' + (window.API_BASE || '') + 'api/gift/" target="_blank">here</a></p><p>happy birthday x</p>' });
 }
 checkChaos();
 addEventListener('storage', function (e) { if (e.key === 'bday_chaos') checkChaos(); });
@@ -682,6 +682,28 @@ function threads() {
 function snip(m) { return plain(m.body.replace(/<div class="em-h"[^>]*>[\s\S]*?<\/div>/, '').replace(/<\/(p|div|li|h\d)>|<br>/g, ' $& ')).replace(/\s+/g, ' ').slice(0, 140); }
 function view(v) { mode = v; closeMail(); [['nIn', 'inbox'], ['nSent', 'sent'], ['nDrafts', 'drafts'], ['nSpam', 'spam']].forEach(function (x) { document.getElementById(x[0]).classList.toggle('on', v === x[1]); }); draw(); }
 function find(id) { for (var i = 0; i < S.mails.length; i++) if (S.mails[i].id === id) return S.mails[i]; }
+/* a dial-up modem handshake (WebAudio, synthesised): dial tone, dialling, answer tone, the bongs, then the hiss. One at a time. */
+function modem() {
+  if (modem.on) return;
+  try {
+    var ac = new (window.AudioContext || window.webkitAudioContext)(), t0 = ac.currentTime + .05; modem.on = 1;
+    var out = ac.createGain(); out.gain.value = .1; out.connect(ac.destination);
+    var tone = function (f, t, d, type) { var o = ac.createOscillator(); o.type = type || 'sine'; o.frequency.value = f; o.connect(out); o.start(t0 + t); o.stop(t0 + t + d); };
+    tone(350, 0, 1.1); tone(440, 0, 1.1);                                               // dial tone
+    for (var i = 0; i < 10; i++) { var lo = [697, 770, 852, 941][(i * 3) % 4], hi = [1209, 1336, 1477][(i * 2) % 3];   // dialling
+      tone(lo, 1.3 + i * .14, .09); tone(hi, 1.3 + i * .14, .09); }
+    tone(2100, 3.1, 1.6);                                                               // the answer tone
+    tone(1300, 4.8, .35, 'square'); tone(2250, 5.2, .45, 'square');                    // the bongs
+    tone(980, 5.7, .25, 'square'); tone(1650, 5.7, .25, 'square');
+    var nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = nb.getChannelData(0);
+    for (var j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1;
+    var ns = ac.createBufferSource(); ns.buffer = nb;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
+    for (var k = 0; k < 28; k++) bp.frequency.setValueAtTime(500 + Math.random() * 2800, t0 + 6 + k * .1);
+    ns.connect(bp); bp.connect(out); ns.start(t0 + 6); ns.stop(t0 + 8.8);              // kssshhhh
+    setTimeout(function () { modem.on = 0; ac.close(); }, 9500);
+  } catch (e) { modem.on = 0; }
+}
 function markRead(m) {
   if (!m.read) {
     m.read = true;
@@ -702,6 +724,7 @@ function msgHTML(m, collapsed) {
 }
 function openMail(id) {
   var m = find(id); if (!m) return;
+  if (m.addr === 'no-reply@spotify.com') modem();   // her Wrapped: 412 plays of Dial-up Modem Sounds (operator 2026-12-22)
   if (mode === 'inbox' && !m.spam) {
     var th = threadOf(m), ins = th.filter(function (x) { return !x.out; });
     th.forEach(function (x) { if (!x.out) markRead(x); });
