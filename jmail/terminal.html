@@ -300,7 +300,7 @@ if (ST) ST.positions.forEach(function (q) { var p = {}; for (var k in q) if (k !
 var team = 'PEMBERTON-CUP'; try { team = (sessionStorage.getItem('team') || team).toUpperCase(); } catch (e) {}
 $('acct').textContent = team;
 if (!ST) Board.reset(T0);
-if (!ST) try { localStorage.removeItem('cup_rugged'); localStorage.removeItem('cup_actor'); localStorage.setItem('cup_equity', START); localStorage.setItem('cup_peak', START); localStorage.setItem('cup_plain', START); } catch (e) {}
+if (!ST) try { localStorage.removeItem('cup_rugged'); localStorage.removeItem('cup_actor'); localStorage.removeItem('jeffrey_gone'); localStorage.setItem('cup_equity', START); localStorage.setItem('cup_peak', START); localStorage.setItem('cup_plain', START); } catch (e) {}
 
 function dir(p) { return p.side === 'BUY' ? 1 : -1; }
 function upnl(p) { return p.open ? p.notional * dir(p) * (p.x.p / p.entry - 1) : 0; }

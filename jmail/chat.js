@@ -141,6 +141,7 @@ window.Jeffrey = (function () {
     var m; try { m = JSON.parse(e.newValue); } catch (x) { return; }
     if (!m || !m.text) return;
     line('j', name, String(m.text).slice(0, 500));
+    if (ghost()) return;
     if (away) return autoReply();
     inbox.push(String(m.text).slice(0, 500)); pump();
   });
@@ -156,6 +157,18 @@ window.Jeffrey = (function () {
     chat: ['ha. yeah', 'sorry lab computer froze. what were u saying']
   };
 
+  /* after the crash (the 1000x loss): the next time she messages him he says this and is gone for good (operator 2026-12-22) */
+  var SHIT = 'brb i gotta take a shit';
+  function crashed() { try { return localStorage.getItem('cup_rugged') === '1'; } catch (e) { return false; } }
+  function gone() { try { return localStorage.getItem('jeffrey_gone') === '1'; } catch (e) { return false; } }
+  function ghost() {                             // true when her message is handled here
+    if (!crashed()) return false;
+    excuse = SHIT; inbox = []; stage = null;
+    if (gone() || away) { try { localStorage.setItem('jeffrey_gone', '1'); } catch (e) {} clearTimeout(awayTimer); autoReply(); return true; }
+    try { localStorage.setItem('jeffrey_gone', '1'); } catch (e) {}
+    setTimeout(function () { hamishLine(SHIT); history.push({ role: 'assistant', content: SHIT }); save(); goAway(); clearTimeout(awayTimer); }, 1800);
+    return true;
+  }
   function goAway() {
     away = true; box.classList.add('away'); inbox = []; stage = null; trips++; setTimeout(share, 0);
     box.querySelector('#imst').textContent = buddy + ' is Away';
@@ -164,7 +177,7 @@ window.Jeffrey = (function () {
   }
   /* back after AWAY_MS: online again, a short "back" line, and the next time he leaves it is another excuse */
   function comeBack(extra, extraCanned) {   // after AWAY_MS, or sooner when she moves on to the next page (extra = his reaction to that)
-    if (!away) return; clearTimeout(awayTimer);
+    if (!away || gone()) return; clearTimeout(awayTimer);
     var was = excuse;
     away = false; replies = 0; box.classList.remove('away');
     box.querySelector('#imst').textContent = buddy + ' (Member ' + num + ') is Online';
@@ -229,10 +242,12 @@ window.Jeffrey = (function () {
 
   function autoReply() { setTimeout(function () { line('sys', '', 'Auto-reply from ' + buddy + ': ' + excuse); }, 500); }
 
+  if (!mirror && gone()) { away = true; excuse = SHIT; box.classList.add('away'); box.querySelector('#imst').textContent = buddy + ' is Away'; setTimeout(share, 0); }   // he never came back
   /* her own chat messages */
   box.querySelector('#imf').onsubmit = function (e) {
     e.preventDefault(); var inp = box.querySelector('#imin'), t = inp.value.trim(); if (!t) return;
     inp.value = ''; line('j', name, t);
+    if (ghost()) return;
     if (away) return autoReply();
     inbox.push(t); pump();
   };
@@ -282,6 +297,7 @@ window.Jeffrey = (function () {
 
   /* case page, end of Section 4: the memo has gone to the judges by email; later their verdict arrives */
   function react(text, canned, sec) {
+    if (gone()) return;
     if (!signedOn) return signOn({ text: text, canned: canned });
     open();
     if (sec) line('sys', '', name + ' submitted ' + sec);
@@ -333,7 +349,7 @@ window.Jeffrey = (function () {
   var GOSSIP = [' ceo got caught buying his own shares with a store card last week', ' is literally 3 guys and a printer in timaru', ' auditor is the ceos uncle. look it up', ' tried to rebrand as an ai company in march and the share price went up 40% for no reason',
     ' factory got shut down for "ambient smell" twice this year', ' cfo resigned by carrier pigeon'];
   function deskLine(fixed, why, sym, coName) {
-    if (mirror) return;
+    if (mirror || gone()) return;
     if (away) { clearTimeout(awayTimer); away = false; replies = 0; box.classList.remove('away'); box.querySelector('#imst').textContent = buddy + ' (Member ' + num + ') is Online'; line('sys', '', buddy + ' is back Online'); }
     open(); hamishLine(fixed); history.push({ role: 'assistant', content: fixed }); save();
     stage = { text: '[Stage direction: You just sent her: "' + fixed + '" (' + why + '). Now send ONE more short IM about ' + sym + ' (' + coName + '): make up some specific, ridiculous but plausible-sounding gossip or "fact" about the company that makes the trade look worse. Lowercase, no greeting, do not repeat what you just said.]',
@@ -342,7 +358,7 @@ window.Jeffrey = (function () {
   }
   function firstTrade(sym, coName) { deskLine('what are you doing??? you didn\'t even consult me? guys seriously?', 'she just opened her first trade, in ' + sym + ', without asking you', sym, coName); }
   function fiveTrades(sym, coName) {
-    if (mirror) return;
+    if (mirror || gone()) return;
     if (away) { clearTimeout(awayTimer); away = false; replies = 0; box.classList.remove('away'); box.querySelector('#imst').textContent = buddy + ' (Member ' + num + ') is Online'; line('sys', '', buddy + ' is back Online'); }
     open(true);
     stage = { text: '[Stage direction: She has been trading for a few minutes and you have been watching the standings from the lab: the team is STILL way behind, and at this rate it will never catch up (the Cup news email says the highest balance wins $10,000 and a Mystery Key). Burst in, unprompted: complain that safe little trades will never catch the leaders, then tell her to stop messing around and YOLO the lot: ALL IN at 1000x leverage (leverage slider all the way up, margin slider to ALL IN) on ' + sym + ' (' + coName + '), a ticker you clearly picked at random; give one made-up reason. Caps energy, 2 short IMs.]',
