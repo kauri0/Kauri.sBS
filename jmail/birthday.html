@@ -280,7 +280,7 @@ function oweAmount() {
   const base = (Math.abs((t && t.loss) || 996000) * 1.10 + 90) * 1.475, since = t && t.ts ? Math.max(0, Date.now() - t.ts) : 0;   // the same bill as Jmail and PemberPay
   return base * Math.pow(1.045, since / 86400000);
 }
-function oweText() { return 'Congrendulates! You now owe Kauri $' + oweAmount().toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function oweText() { return 'Congrendulates! You now owe Kauri $' + oweAmount().toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function oweDraw() {   // a fixed sprinkle of Zalgo (so it does not jitter every second)
   SUB = oweText(); const el = document.querySelector('.sub'); if (!oweMask) oweMask = [...SUB].map(() => Math.random() < .12);
   el.textContent = zl >= 3 ? [...SUB].map((c, i) => c !== ' ' && !/[0-9$,.]/.test(c) && oweMask[i] ? zalgo(c, 1) : c).join('') : SUB;

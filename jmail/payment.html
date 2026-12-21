@@ -90,7 +90,7 @@
 (function () {
   var t = null; try { t = JSON.parse(localStorage.getItem('cup_trade') || 'null'); } catch (e) {}
   var total = Math.abs((t && t.loss) || 996000) * 1.10 + 90; total *= 1.475;   // the broker's bill in jmail.html (fees 10%, two $45 email fees, then tax 35% and duty 12.5%)
-  var txt = '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var txt = '$' + total.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   [].forEach.call(document.querySelectorAll('.amt'), function (e) { e.textContent = txt; });
 })();
 var msg = document.getElementById('msg');

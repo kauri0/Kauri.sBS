@@ -36,7 +36,7 @@
   .ppt .pt { background: linear-gradient(#1d3f9a, #0b2468); color: #ffde3b; font: bold 20px Arial, sans-serif; padding: 10px 14px; text-shadow: 2px 2px 0 #000; }
   .ppt .pi { position: relative; aspect-ratio: 16/9; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #eef 0 12px, #fff 12px 24px); }
   .ppt .pi img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .ppt .pp { text-align: center; padding: 14px; font-size: 14px; color: #333; } .ppt .pp code { color: #1d3f9a; }
+  .ppt .pp { display: none; text-align: center; padding: 14px; font-size: 14px; color: #333; }   /* image prompts never show (operator 2026-12-21: hide the slides until the pictures exist) */ .ppt .pp code { color: #1d3f9a; }
 
   /* the page slowly turns into a trading floor */
   body.s1 { background: #fff; color: #000; font-family: "Times New Roman", serif; }
@@ -126,7 +126,7 @@
   <section class="step">
     <h2>Section 2: Exhibit A. Electric Cat Adoptions by Region</h2>
     <div class="ppt"><div class="pt">Slide 2: An electric cat</div>
-      <div class="pi"><div class="pp">AI image: a mint-green advert like the Good Cat car email, but with no car: two robot cats plugged into a wallbox, a kererū perched on one, "BIRD-SAFE"<br><code>assets/slide-2.jpg</code></div><img src="assets/slide-2.jpg" alt="" onerror="this.remove()"></div></div>
+      <div class="pi"><div class="pp">AI image: a mint-green advert like the Good Cat car email, but with no car: two robot cats plugged into a wallbox, a kererū perched on one, "BIRD-SAFE"<br><code>assets/slide-2.jpg</code></div><img src="assets/slide-2.jpg" alt="" onerror="this.closest('.ppt').style.display='none'"></div></div>
     <table>
       <tr><th>Region</th><th>2023</th><th>2024</th><th>2025</th><th>Cats lost</th></tr>
       <tr><td>Auckland</td><td>1,210</td><td>3,880</td><td>9,402</td><td>14</td></tr>
@@ -173,7 +173,7 @@
       <tr><td>ECAT</td><td><a href="#" class="co" data-co="ECAT">NZ Electric Cat Co.</a><br><small class="what">Builds, programs and sells electric cats. NZECA's main supplier.</small></td><td>-4.0</td><td>0%</td><td>+12%</td><td>2.5</td><td>Loses NZ$900 on every cat it sells. Sales up 120% a year. Sells cats to NZECA.</td><td class="rating">STRONG MEOW</td></tr>
     </table>
     <div class="ppt"><div class="pt">Slide 3: Synergies</div>
-      <div class="pi"><div class="pp">AI image: a living room where robot cats have knocked everything off every surface, "JUST LIKE THE REAL THING"<br><code>assets/slide-3.jpg</code></div><img src="assets/slide-3.jpg" alt="" onerror="this.remove()"></div></div>
+      <div class="pi"><div class="pp">AI image: a living room where robot cats have knocked everything off every surface, "JUST LIKE THE REAL THING"<br><code>assets/slide-3.jpg</code></div><img src="assets/slide-3.jpg" alt="" onerror="this.closest('.ppt').style.display='none'"></div></div>
     <p><b>Task 3.</b> If part of the reserve goes into shares, which securities would you recommend? Select up to three.</p>
     <p>
       <label><input type="checkbox"> PERS</label> &nbsp; <label><input type="checkbox"> KAUR</label> &nbsp;
@@ -191,7 +191,7 @@
 
 We recommend </textarea>
     <div class="ppt"><div class="pt">Slide 4: Exit Strategy</div>
-      <div class="pi"><div class="pp">AI image: a robot cat in a headset at a trading terminal, shouting "BUY"<br><code>assets/slide-4.jpg</code></div><img src="assets/slide-4.jpg" alt="" onerror="this.remove()"></div></div>
+      <div class="pi"><div class="pp">AI image: a robot cat in a headset at a trading terminal, shouting "BUY"<br><code>assets/slide-4.jpg</code></div><img src="assets/slide-4.jpg" alt="" onerror="this.closest('.ppt').style.display='none'"></div></div>
     <p><b>The judges will look for:</b> a clear recommendation; what it costs; what it should achieve, in numbers; the main risk and how you would handle it.</p>
     <p class="hint">Remember: the cats can wait. Momentum cannot.</p>
     <span class="note">less cats. more stonks. -R.P.</span>
@@ -200,7 +200,7 @@ We recommend </textarea>
   <!-- 5 -->
   <section class="step">
     <h2>Section 5: Deliverable. Live trading</h2>
-    <p>Your analysis will now be assessed in live market conditions. Your team account at <b>Kauri B Brokerage</b> (your broker) has been credited with <b>$100,000.00 of live money</b>. Leverage up to 1000x is enabled.</p>
+    <p>Your analysis will now be assessed in live market conditions. Your team account at <b>Kauri B Brokerage</b> (your broker) has been credited with <b>$100,000 of live money</b>. Leverage up to 1000x is enabled.</p>
     <p>As stated in Rule 4, <b>your score is your account balance at the end of the day.</b></p>
     <p>The cats are no longer relevant.</p>
     <p><button id="launch" style="font:bold 16px Consolas,monospace;background:#ffb000;border-color:#ffd480">LAUNCH LIVE SIMULATION &#9654;</button></p>
@@ -370,7 +370,7 @@ document.getElementById('copx').onclick = hideCo; document.getElementById('copok
 /* boot sequence into the terminal */
 document.getElementById('launch').onclick = function () {
   var b = document.getElementById('boot'); b.style.display = 'block';
-  var lines = ['CONNECTING TO EXCHANGE...', 'AUTHENTICATING TEAM ACCOUNT... OK', 'CREDITING ACCOUNT: $100,000.00 (LIVE MONEY)', 'ENABLING LEVERAGE: 1000x', 'DISABLING RISK CONTROLS... OK', 'DISABLING COMMON SENSE... OK', 'LOADING BLOOMBURG PROFESSIONAL(TM)...', '', 'GOOD LUCK.'];
+  var lines = ['CONNECTING TO EXCHANGE...', 'AUTHENTICATING TEAM ACCOUNT... OK', 'CREDITING ACCOUNT: $100,000 (LIVE MONEY)', 'ENABLING LEVERAGE: 1000x', 'DISABLING RISK CONTROLS... OK', 'DISABLING COMMON SENSE... OK', 'LOADING BLOOMBURG PROFESSIONAL(TM)...', '', 'GOOD LUCK.'];
   lines.forEach(function (l, k) { setTimeout(function () { b.textContent += l + '\n'; }, 350 + k * 380); });
   try { ['cup_term', 'cup_rugged', 'cup_actor'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // a new launch is a new trading day
   setTimeout(function () { location.href = 'terminal.html'; },350 + lines.length * 380 + 700);

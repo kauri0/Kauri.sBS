@@ -84,7 +84,7 @@
     if (docHTML) return docHTML;
     var h = '<h1>CLIENT AGREEMENT AND TERMS OF BUSINESS</h1><p style="text-align:center;font:12px Arial">Pemberton Cup &middot; Live Trading Round &middot; Team Accounts &middot; Version 41.2 (December 2026)</p>' +
       '<p class="c"><b>THIS AGREEMENT</b> is made between (1) the participant named in the Account Opening Form (the "Participant"), (2) the Pemberton Capital Markets Desk (the "Desk"), and (3) the third-party brokerage which provides trading capital to the Participant\'s team account (the "Introducing Broker"), in connection with the Live Trading Round of the 1st Annual Pemberton Cup organised by Dr. Reginald Pemberton (the "Organiser").</p>' +
-      '<p class="c"><b>WHEREAS</b> (A) the Participant\'s team has advanced to the Live Trading Round; (B) the Introducing Broker has agreed to make trading capital of up to $100,000.00 available to the team account on the terms of this Agreement; and (C) the Participant wishes to trade leveraged products of up to one thousand (1,000) times notional exposure, notwithstanding the matters set out in Schedule 1.</p>' +
+      '<p class="c"><b>WHEREAS</b> (A) the Participant\'s team has advanced to the Live Trading Round; (B) the Introducing Broker has agreed to make trading capital of up to $100,000 available to the team account on the terms of this Agreement; and (C) the Participant wishes to trade leveraged products of up to one thousand (1,000) times notional exposure, notwithstanding the matters set out in Schedule 1.</p>' +
       '<p class="c"><b>NOW IT IS HEREBY AGREED</b> as follows:</p>';
     HEADS.forEach(function (hd, i) {
       h += '<h3>' + (i + 1) + '. ' + hd + '</h3>';
