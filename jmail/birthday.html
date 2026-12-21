@@ -106,6 +106,7 @@
   .chip.three { top: 38%; right: -14%; transform: translateZ(80px) rotate(9deg); animation-delay: -2s; color: var(--d); }
   .chip.four { bottom: 30%; left: -13%; transform: translateZ(70px) rotate(-10deg); animation-delay: -.5s; color: var(--c); }
   .chip.five { top: -5%; right: 8%; transform: translateZ(90px) rotate(4deg); animation-delay: -1.7s; background: #ff3b3b; border-color: #fff; }
+  .chip.warn { background: #ff3b3b; border-color: #fff; color: #fff; }   /* when the chaos starts (operator 2026-12-22) */
   @keyframes bob { to { translate: 0 -12px; } }
 
   .marquee { position: fixed; left: -5vw; right: -5vw; z-index: 3; overflow: hidden; overflow-x: clip; overflow-y: visible; white-space: nowrap; padding: .8rem 0;
@@ -212,7 +213,7 @@
         <span class="chip one">&#127874; Official Birthday Girl</span>
         <span class="chip two">&#10024; Certified Legend</span>
         <span class="chip four">&#128008; 9/10 electric cats agree</span>
-        <span class="chip five">&#9888;&#65039; HIGH-RISK ASSET</span>
+        <span class="chip five">&#9888;&#65039; LOUD MUSIC WARNING</span>
         <div class="inner">
           <img src="assets/pink-flipper-still.png" alt="Jade dancing" style="object-fit:cover;background:#fff" onerror="this.remove()">
         </div>
@@ -1085,8 +1086,12 @@ function lockedPoke() {
   const b = $('enters').querySelector('.enter'), tn = $('taunt'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
   tn.textContent = LOCKED_LINES[(lockedPoke.n = (lockedPoke.n || 0) + 1) % LOCKED_LINES.length]; tn.classList.add('on'); clearTimeout(dodge.t); dodge.t = setTimeout(() => tn.classList.remove('on'), 1400);
 }
+/* the chaos turns the friendly chips into red warnings (operator 2026-12-22) */
+function warnChips() {
+  [['.chip.one', '&#9888;&#65039; CRAZY BIRTHDAY GIRL'], ['.chip.four', '&#9888;&#65039; CERTIFIED NUISANCE ALERT']].forEach(([q, t]) => { const c = document.querySelector(q); if (c) { c.innerHTML = t; c.classList.add('warn'); } });
+}
 function goCheck() {
-  if (play.hov && play.clk && !play.go) { play.go = true; try { if (!localStorage.getItem('bday_chaos')) localStorage.setItem('bday_chaos', Date.now()); } catch (e) {} }   // Jmail sends Kauri's rug email 2 min later
+  if (play.hov && play.clk && !play.go) { play.go = true; warnChips(); try { if (!localStorage.getItem('bday_chaos')) localStorage.setItem('bday_chaos', Date.now()); } catch (e) {} }   // Jmail sends Kauri's rug email 2 min later
 }
 addEventListener('pointerdown', () => { if (play.t0 && unlocked) { play.clk = true; goCheck(); } }, true);   // any click after the music started and the lock is off (not the present's tap)
 function dodge(hover) {
