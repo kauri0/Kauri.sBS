@@ -972,7 +972,7 @@ function rockLayer(t, k) {
   setTimeout(() => rockLayer(t + len - .05, k + 1), Math.max(0, (t + len - a.currentTime - 3) * 1000));
 }
 function vox(t) {   // called 1 s before the song starts (operator 2026-12-21: a second earlier); the recorder follows 1.5 s after it
-  const b = BUFS.vox; if (b) { clip(b, t, b.head, b.len, 3, layer('vox')); vox.until = t + b.len; } }   // his singing on top, clearly, louder than the piano
+  const b = BUFS.vox; if (b) { clip(b, t, b.head, b.len, 3.45, layer('vox'));   /* +15% everywhere (operator 2026-12-22) */ vox.until = t + b.len; } }   // his singing on top, clearly, louder than the piano
 function rec(t) { const b = BUFS.rec; if (b) { clip(b, t, b.head, b.len, .22, layer('rec')); rec.until = t + b.len; } }
 const PIECES = [
   t => play.intro ? verses(t, 0, 1) : (play.intro = true, pianoIntro(t)),  // 1: the piano, clean (intro the first time; while locked, verse 2 clean again and again)
