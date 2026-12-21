@@ -494,6 +494,7 @@ function checkSub() {
       setTimeout(function () {
         S.f.subDone = sub.ts; deliver(m);
         S.f.granted = 0;
+        if (j.pass) morrisHi();
         if (j.pass && !S.f.rugshop) { S.f.rugshop = 1; schedule(120000, JSON.parse(JSON.stringify(AFTER.live[0]))); }
         try { localStorage.setItem('cup_verdict', JSON.stringify({ ts: sub.ts, pass: !!j.pass, crit: String(j.text || '').slice(0, 700) })); } catch (e) {}
       }, Math.max(1500, 25000 - (Date.now() - start)));
@@ -516,18 +517,16 @@ function checkSignup() {
   askReply(COMMITTEE, 'Pemberton Cup Committee', 'Registration: Team ' + g.team,
     '(Submitted through the online registration form.)\nTeam name: ' + g.team + '\nCaptain: ' + (g.captain || NAME) + '\nOther members: ' + (mem.join(', ') || 'none') + '\nWhy you should consider me and my team: ' + (g.why || ''), 35000 + Math.random() * 15000, false);
 }
-addEventListener('storage', function (e) { if (e.key === 'cup_signup') checkSignup(); if (e.key === 'cup_term' && !S.f.morrisHi) checkTrading(); });
-function checkTrading() {
+addEventListener('storage', function (e) { if (e.key === 'cup_signup') checkSignup(); });
+/* Paul Morris checks in 30 s after the judges pass her (operator 2026-12-21: it came before live trading when it waited on the terminal) */
+function morrisHi() {
   if (S.f.morrisHi) return;
-  var t0 = 0; try { var st = JSON.parse(localStorage.getItem('cup_term') || 'null'); t0 = st && st.T0; } catch (e) {}
-  if (!t0) return;
   S.f.morrisHi = 1;
-  schedule(Math.max(5000, t0 + 180000 - Date.now()), { from: 'Paul Morris', addr: 'cio-desk@kauribbrokerage.co.nz', col: '#5f6368', subj: 'Checking in',
-    body: '<p>Jade,</p><p>Word on the desk is that you\'re in the Pemberton Cup live round today, trading through us. How are you finding it? Lively session so far.</p>' +
+  schedule(30000, { from: 'Paul Morris', addr: 'cio-desk@kauribbrokerage.co.nz', col: '#5f6368', subj: 'Checking in',
+    body: '<p>Jade,</p><p>Word on the desk is that you\'re through to the Pemberton Cup live round today, trading through us. Congratulations. It should be a lively session.</p>' +
       '<p>I can\'t comment on individual names, of course. Market commentary only.</p><p>Have you touched base with Stephen Cohen yet? You did get his contact, right?</p><p>Paul</p>' +
       '<p style="color:#5f6368;font-size:12px">Paul Morris | Chief Investment Officer | Kauri B Brokerage</p>' });
 }
-checkTrading();
 checkSignup();
 
 /* ---------- sending: every email gets a reply written by the model, in character ---------- */
