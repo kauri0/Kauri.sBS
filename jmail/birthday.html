@@ -826,7 +826,7 @@ function shine() {
     last = star;
     const LV = star === 'all' ? { keys: 1, vox: 1, rec: 1, rock: .8 }
       : star === 'rock' ? { keys: .55, vox: .6, rec: .6, rock: 1.1 }
-      : { keys: .5, vox: .55, rec: .55, rock: .4, [star]: { keys: 2.2, vox: 1.9, rec: 1.8 }[star] };
+      : { keys: .5, vox: .55, rec: .55, rock: .4, [star]: { keys: 2.2, vox: 2.66, rec: 1.8 }[star] };   // the singing +40% (operator 2026-12-22)
     for (const k in LV) { const g = layer(k).gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(LV[k], now + 1.6 + R() * .8); }
     let dur = star === 'rock' ? 12 + R() * 8 : star === 'rec' ? 25 : 20 + R() * 10;   // longer cameos (operator 2026-12-22)
     if (star === 'vox' || star === 'rec') dur = Math.min(dur, (star === 'vox' ? vox.until : rec.until) - now + 1);   // not past the end of the recording
