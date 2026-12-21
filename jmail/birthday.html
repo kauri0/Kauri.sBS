@@ -460,7 +460,7 @@ subway.mc = function () {
   v.play().catch(() => {}); requestAnimationFrame(() => v.classList.add('on')); speedUp(v);
 };
 subway.sub = function () {
-  subway.mc(); if (subway.subOn) return; subway.subOn = true;
+  subway.mc(); if (subway.subOn) return; subway.subOn = true; shine();   // from here the mix moves round the layers (operator 2026-12-22)
   const v = subway.vs.sub, mc = subway.vs.mc; if (!v || !mc) return;   // only one video: it already fills the tile
   $('frame').classList.add('split');
   v.play().catch(() => {}); requestAnimationFrame(() => v.classList.add('on')); speedUp(v);
@@ -692,7 +692,7 @@ function outOfTune(t0) {
                 ['G4', .75], ['G4', .25], ['A4', 1], ['G4', 1], ['D5', 1], ['C5', 2],
                 ['G4', .75], ['G4', .25], ['G5', 1], ['E5', 1], ['C5', 1], ['B4', 1], ['A4', 2],
                 ['F5', .75], ['F5', .25], ['E5', 1], ['C5', 1], ['D5', 1], ['C5', 3]];
-  const out = a.createGain(); out.gain.value = .5; out.connect(master());
+  const out = a.createGain(); out.gain.value = .5; out.connect(layer('ai'));
   let t = t0, line = 0, lastStart = t0;
   const SPREAD = [0, 18, 50, 110], DRAG = [0, .12, .25, .35];                    // cents out of tune, tempo wobble, per line
   song.forEach(function (n, i) {
@@ -723,7 +723,7 @@ function outOfTune(t0) {
 function orchestra(t0, hard) {                     // hard: falls apart from the second line on (song 3)
   const a = ac(); if (!a) return t0;
   const R = Math.random, hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
-  const comp = a.createDynamicsCompressor(); comp.connect(master());
+  const comp = a.createDynamicsCompressor(); comp.connect(layer('ai'));
   const dry = a.createGain(); dry.gain.value = .8; dry.connect(comp);
   const rev = a.createConvolver(), wet = a.createGain(); wet.gain.value = .45; rev.connect(wet); wet.connect(comp);
   const ir = a.createBuffer(2, a.sampleRate * 2.6, a.sampleRate);
@@ -808,6 +808,28 @@ function master() {
     MASTER = a.createGain(); MASTER.gain.value = ST.vol[stage]; MASTER.connect(comp); }
   return MASTER;
 }
+/* one volume control per layer (operator 2026-12-22), all into the master: keys (the piano, bells, glockenspiel), vox (the singing),
+   rec (the recorder), rock (the guitar), ai (the orchestra and synth songs). They stay at 1 until Subway joins; then shine() mixes. */
+const BUS = {};
+function layer(k) { const a = ac(); if (!a) return null; if (!BUS[k]) { BUS[k] = a.createGain(); BUS[k].connect(master()); } return BUS[k]; }
+/* after Subway: every 7-13 s one layer gets its "time to shine": it comes up, the guitar steps back (it still holds the piece together),
+   the rest sit lower. The keys and the singing are picked most (they were buried under the guitar); the singing and the recorder
+   only while they are actually playing. Now and then the guitar has its turn, or everything plays at once. */
+function shine() {
+  if (shine.on) return; shine.on = true; let last = '';
+  (function next() {
+    const a = ac(); if (!a) return; const now = a.currentTime, R = Math.random;
+    const can = k => (k !== 'vox' || now < (vox.until || 0) - 5) && (k !== 'rec' || now < (rec.until || 0) - 5);
+    const pool = [['keys', 4], ['vox', 4], ['ai', 2], ['rec', 1.5], ['rock', 2.5], ['all', .8]].filter(([k]) => k !== last && (k === 'all' || can(k)));
+    let w = R() * pool.reduce((x, p) => x + p[1], 0), star = pool[0][0]; for (const [k, p] of pool) { if ((w -= p) <= 0) { star = k; break; } }
+    last = star;
+    const LV = star === 'all' ? { keys: 1, vox: 1, rec: 1, rock: .8, ai: 1 }
+      : star === 'rock' ? { keys: .55, vox: .6, rec: .6, rock: 1.1, ai: .5 }
+      : { keys: .5, vox: .55, rec: .55, rock: .4, ai: .45, [star]: { keys: 2.2, vox: 1.9, rec: 1.8, ai: 1.5 }[star] };
+    for (const k in LV) { const g = layer(k).gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(LV[k], now + 1.6 + R() * .8); }
+    shine.star = star; setTimeout(next, 7000 + R() * 6000);
+  })();
+}
 /* his three recordings, decoded up front so they can be placed exactly on the clock: the piano (assets/piano.m4a),
    his sung Happy Birthday (birthday.mp3) and the fail recorder cover of We Wish You a Merry Christmas (recorder.mp3) */
 const BUFS = {};
@@ -842,7 +864,7 @@ function clip(b, t, off, dur, g, dest, rate, rev) {
 function pianoBus(t, lvl, pass) {
   const a = ac(), g = a.createGain(), L = Math.min(lvl, 5), x = Math.max(0, lvl - 5);
   const base = [1, 1, 1, 1, .95, .9][L], k = [0, 0, 0, 0, 7, 18][L] + x * 7;   // same loudness throughout (operator 2026-12-21: no dip when his singing comes in); crunch halved
-  g.gain.value = base; g.connect(master());
+  g.gain.value = base; g.connect(layer('keys'));
   if (lvl >= 4) for (let b = 0; b < 24; b++) {
     const tb = t + b * BEAT, v = lvl === 4 ? .38 : base;   // song 5: the piano steps right back from the first beat, so the rock leads (operator 2026-12-21)
     g.gain.setValueAtTime(v * .65, tb); g.gain.linearRampToValueAtTime(v, tb + BEAT * .7);
@@ -894,7 +916,7 @@ function sleigh(t, len, dens, vol) {
     const tt = t + s * BEAT / 2 + (R() - .5) * .02, src = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
     src.buffer = NOISE; hp.type = 'bandpass'; hp.frequency.value = 5500 + R() * 2500; hp.Q.value = 3;
     g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(vol * (s % 2 ? .6 : 1), tt + .004); g.gain.exponentialRampToValueAtTime(.0005, tt + .09);
-    src.connect(hp); hp.connect(g); g.connect(master()); src.start(tt, R() * .8); src.stop(tt + .12);
+    src.connect(hp); hp.connect(g); g.connect(layer('keys')); src.start(tt, R() * .8); src.stop(tt + .12);
   }
 }
 const JINGLE = [[81, .5], [81, .5], [81, 1], [81, .5], [81, .5], [81, 1], [81, .5], [84, .5], [77, .75], [79, .25], [81, 2]];   // in F, in beats
@@ -905,7 +927,7 @@ function glock(t, semis, vol, speed) {
     [[1, 1], [2.76, .3], [5.4, .1]].forEach(([p, v]) => {
       const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f * p;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .003); g.gain.exponentialRampToValueAtTime(.0003, t + 1.1 / p);
-      o.connect(g); g.connect(master()); o.start(t); o.stop(t + 1.2);
+      o.connect(g); g.connect(layer('keys')); o.start(t); o.stop(t + 1.2);
     });
     t += b * BEAT / speed;
   }
@@ -930,7 +952,7 @@ function rockLayer(t, k) {
   const b = BUFS.rock, a = ac(); if (!b || !a) return;
   const R = Math.random, len = (ROCK_B - ROCK_A) / ROCK_RATE, s = a.createBufferSource(), dry = a.createGain(), wet = a.createGain(), out = a.createGain(), sh = a.createWaveShaper(), c = new Float32Array(1024);
   for (let i = 0; i < 1024; i++) { const v = i / 511.5 - 1; c[i] = 21 * v / (1 + 20 * Math.abs(v)); }
-  sh.curve = c; s.buffer = b; s.connect(dry); s.connect(sh); sh.connect(wet); dry.connect(out); wet.connect(out); out.connect(master());
+  sh.curve = c; s.buffer = b; s.connect(dry); s.connect(sh); sh.connect(wet); dry.connect(out); wet.connect(out); out.connect(layer('rock'));
   const clean = k === 0 ? 14 : 0, worst = k === 0 ? 40 : 0;                     // first time: 14 s clean, then worse until 40 s
   out.gain.setValueAtTime(0, t);
   if (k) out.gain.linearRampToValueAtTime(1.2, t + .05);
@@ -947,8 +969,8 @@ function rockLayer(t, k) {
   setTimeout(() => rockLayer(t + len - .05, k + 1), Math.max(0, (t + len - a.currentTime - 3) * 1000));
 }
 function vox(t) {   // called 1 s before the song starts (operator 2026-12-21: a second earlier); the recorder follows 1.5 s after it
-  const b = BUFS.vox; if (b) clip(b, t, b.head, b.len, 3, master()); }   // his singing on top, clearly, louder than the piano
-function rec(t) { const b = BUFS.rec; if (b) clip(b, t, b.head, b.len, .22, master()); }
+  const b = BUFS.vox; if (b) { clip(b, t, b.head, b.len, 3, layer('vox')); vox.until = t + b.len; } }   // his singing on top, clearly, louder than the piano
+function rec(t) { const b = BUFS.rec; if (b) { clip(b, t, b.head, b.len, .22, layer('rec')); rec.until = t + b.len; } }
 const PIECES = [
   t => play.intro ? verses(t, 0, 1) : (play.intro = true, pianoIntro(t)),  // 1: the piano, clean (intro the first time; while locked, verse 2 clean again and again)
   t => verses(t, 1, 1),                                                    // 2: the pitch starts to wobble
@@ -1073,7 +1095,7 @@ addEventListener('storage', e => { if (e.key === 'bday_unlock' && e.newValue) un
    while visible) and this page asks (GET /api/gift-ping every 2.5 s once the chaos has started). */
 function calmDown(on) {
   if (!!calmDown.on === on) return; calmDown.on = on; const a = AC;
-  if (MASTER && a) { MASTER.gain.cancelScheduledValues(a.currentTime); MASTER.gain.setValueAtTime(MASTER.gain.value, a.currentTime); MASTER.gain.linearRampToValueAtTime(on ? 0 : ST.vol[stage], a.currentTime + (on ? 6 : 3)); }
+  if (MASTER && a) { MASTER.gain.cancelScheduledValues(a.currentTime); MASTER.gain.setValueAtTime(MASTER.gain.value, a.currentTime); MASTER.gain.linearRampToValueAtTime(on ? 0 : ST.vol[stage], a.currentTime + 6); }   // out over 6 s, back over 6 s (operator 2026-12-22)
   if (subway.vs) [subway.vs.sub, subway.vs.mc].forEach(v => { if (v) { if (on) v.pause(); else if (v.classList.contains('on')) v.play().catch(() => {}); } });
 }
 (function giftWatch() {
