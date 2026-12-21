@@ -466,7 +466,7 @@ subway.sub = function () {
 function setStage(k) {
   if (k <= stage) return; stage = k; document.body.classList.toggle('calm', k === 0); document.body.classList.add('s' + k);
   pill();
-  const a = AC; if (MASTER && a) MASTER.gain.setTargetAtTime(ST.vol[k], a.currentTime, 1.2);
+  const a = AC; if (MASTER && a && !calmDown.on) MASTER.gain.setTargetAtTime(ST.vol[k], a.currentTime, 1.2);
   burst(innerWidth * .25, innerHeight * .6, 40 * k); burst(innerWidth * .75, innerHeight * .6, 40 * k);
 }
 function every(key, fn) { (function loop() { setTimeout(function () { if (ST[key][stage]) fn(); loop(); }, ST[key][stage] || 1000); })(); }
@@ -1064,6 +1064,13 @@ function unlock() {
   }
 }
 addEventListener('storage', e => { if (e.key === 'bday_unlock' && e.newValue) unlock(); });
+/* she opened the real present (Kauri's email writes 'bday_gift'): the music fades out over 6 s and the videos stop (operator 2026-12-21) */
+function calmDown() {
+  if (calmDown.on) return; calmDown.on = true; const a = AC;
+  if (MASTER && a) { MASTER.gain.cancelScheduledValues(a.currentTime); MASTER.gain.setValueAtTime(MASTER.gain.value, a.currentTime); MASTER.gain.linearRampToValueAtTime(0, a.currentTime + 6); }
+  if (subway.vs) [subway.vs.sub, subway.vs.mc].forEach(v => { if (v) v.pause(); });
+}
+addEventListener('storage', e => { if (e.key === 'bday_gift' && e.newValue) calmDown(); });
 /* tell PemberPay this page is open (so it unlocks here instead of opening a second one) */
 (function alive() { try { localStorage.setItem('bday_alive', Date.now()); } catch (e) {} setTimeout(alive, 3000); })();
 addEventListener('pagehide', () => { try { localStorage.removeItem('bday_alive'); } catch (e) {} });

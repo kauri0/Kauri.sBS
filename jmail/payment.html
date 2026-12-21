@@ -22,26 +22,12 @@
   .msg { min-height: 1.4em; font-weight: bold; color: #b91c1c; margin-top: 8px; }
   .lock { color: #6b7280; font-size: 12px; text-align: center; }
 
-  #gift { display: none; }
   .good { font: bold 34px "Comic Sans MS", cursive; text-align: center; margin: 4px 0;
     background: linear-gradient(90deg, red, orange, #cc0, green, blue, purple); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .rugs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: 8px; background: #222; }
-  .slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4/3; display: grid; place-items: center; }
-  .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
-  .slide .ph { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; font: 16px/1.5 Arial, sans-serif; text-shadow: 0 1px 4px #000; padding: 20px; }
-  .slide .ph code { background: rgba(0,0,0,.5); padding: 1px 6px; }
   .r1 .ph { background: repeating-conic-gradient(#7a1522 0 25%, #e8d6a8 0 50%) 0 0/46px 46px; }
   .r2 .ph { background: repeating-conic-gradient(#14304f 0 25%, #c9a24a 0 50%) 0 0/38px 38px; }
   .r3 .ph { background: repeating-conic-gradient(#3d5a3a 0 25%, #efe3c8 0 50%) 0 0/54px 54px; }
   .r4 .ph { background: repeating-conic-gradient(#8a3b1d 0 25%, #1d3b5c 0 50%) 0 0/42px 42px; }
-  .voucher { background: #f6ecd2; }
-  .vc { width: 86%; border: 3px dashed #7a1522; outline: 6px double #7a1522; outline-offset: 6px; padding: 18px; text-align: center; color: #3a1a10; font-family: Georgia, serif; }
-  .vt { font: bold 28px Georgia, serif; letter-spacing: .15em; color: #7a1522; margin-bottom: 10px; }
-  .vb { font-size: 19px; line-height: 1.5; } .vs { font-size: 14px; margin-top: 10px; font-style: italic; } .vn { font-size: 11px; margin-top: 12px; color: #7a5a40; }
-  .ctl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
-  .ctl button { background: #0f2c59; color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; }
-  .dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; margin: 0 3px; cursor: pointer; } .dots i.on { background: #0f2c59; }
-  .cap { text-align: center; color: #374151; min-height: 2.8em; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -64,25 +50,6 @@
     <p class="lock">By choosing an option you agree to the terms you have already agreed to.</p>
   </div>
 
-  <div class="card" id="gift">
-    <p class="good">PAYMENT ACCEPTED!</p>
-    <p style="text-align:center">Kauri waives the full <span class="amt"></span>. You got rugpulled, so now you get a rug.<br><b>Happy birthday, Jade.</b> Your gift is in this image:</p>
-    <div class="rugs" id="rugs">
-      <!-- Drop rug-1.jpg ... rug-4.jpg into assets/. Add more slides by copying one block. -->
-      <div class="slide r1"><div class="ph"><div>AI image: Persian rug #1<br>in Jade's living room<br><code>assets/rug-1.jpg</code></div></div><img src="assets/rug-1.jpg" alt="Rug option 1" onerror="this.remove()"></div>
-      <div class="slide r2"><div class="ph"><div>AI image: Persian rug #2<br>in Jade's living room<br><code>assets/rug-2.jpg</code></div></div><img src="assets/rug-2.jpg" alt="Rug option 2" onerror="this.remove()"></div>
-      <div class="slide r3"><div class="ph"><div>AI image: Persian rug #3<br>in Jade's living room<br><code>assets/rug-3.jpg</code></div></div><img src="assets/rug-3.jpg" alt="Rug option 3" onerror="this.remove()"></div>
-      <div class="slide r4"><div class="ph"><div>AI image: Persian rug #4<br>in Jade's living room<br><code>assets/rug-4.jpg</code></div></div><img src="assets/rug-4.jpg" alt="Rug option 4" onerror="this.remove()"></div>
-      <div class="slide voucher"><div class="vc">
-        <div class="vt">GIFT VOUCHER</div>
-        <div class="vb">Good for <b>one (1) trip to the rug shop</b><br>with Kauri, to choose <b>one (1) real rug</b>.</div>
-        <div class="vs">Kauri picked the four rugs before this one.<br>That is why you are choosing.</div>
-        <div class="vn">No. 000001 &middot; Not redeemable for cash, stocks, leverage or robot cats</div>
-      </div></div>
-    </div>
-    <div class="ctl"><button id="prev">&laquo;</button><span class="dots" id="dots"></span><button id="next">&raquo;</button></div>
-    <p class="cap" id="cap"></p>
-  </div>
 </div>
 
 <script>
@@ -99,7 +66,7 @@ var msg = document.getElementById('msg');
     var opt = b.querySelector('b').textContent;
     if (b.hasAttribute('data-yes')) {
       b.classList.add('yes'); msg.style.color = '#16a34a'; msg.textContent = 'Processing...';
-      /* settling in kind unlocks the birthday page and takes her there (operator 2026-12-21); the rug voucher comes later, by email from Kauri */
+      /* settling in kind unlocks the birthday page and takes her there (operator 2026-12-21); the real present comes later, by email from Kauri */
       try { localStorage.setItem('bday_unlock', Date.now()); } catch (e) {}
       setTimeout(function () {
         var alive = Date.now() - +(localStorage.getItem('bday_alive') || 0) < 70000;   // the birthday page is open in another tab: it unlocks itself there
@@ -112,23 +79,8 @@ var msg = document.getElementById('msg');
   };
 });
 
-/* payment.html?gift (the link in Kauri's email): the rug carousel and voucher straight away */
-if (/[?&]gift\b/.test(location.search)) { document.getElementById('pay').style.display = 'none'; document.getElementById('gift').style.display = 'block'; setTimeout(function () { paint(); }, 0); }
-var rugs = document.getElementById('rugs'), n = rugs.children.length, dots = document.getElementById('dots');
-var caps = [
-  "Option 1, picked by Kauri. Kauri was told it was 'very bold'. Kauri does not know what that means.",
-  "Option 2, also picked by Kauri. The shop assistant made a face.",
-  "Option 3. Kauri's favourite. Which is a red flag.",
-  "Option 4. Kauri gave up and pointed at one.",
-  "Keep this one. Kauri should not be choosing."
-];
-for (var i = 0; i < n; i++) { (function (i) { var d = document.createElement('i'); d.onclick = function () { go(i); }; dots.appendChild(d); })(i); }
-function cur() { return Math.round(rugs.scrollLeft / (rugs.clientWidth || 1)); }
-function go(i) { rugs.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * rugs.clientWidth }); }
-function paint() { var c = cur(); for (var i = 0; i < n; i++) dots.children[i].className = i === c ? 'on' : ''; document.getElementById('cap').textContent = caps[c] || ''; }
-rugs.addEventListener('scroll', paint);
-document.getElementById('prev').onclick = function () { go(cur() - 1); };
-document.getElementById('next').onclick = function () { go(cur() + 1); };
+/* payment.html?gift was the old rug voucher (retired 2026-12-21): an old link goes to the real present, the lounge viewer on the laptop */
+if (/[?&]gift\b/.test(location.search)) location.replace((/(^|\.)kauri\.sbs$/.test(location.hostname) ? 'https://kauri.swordtail-bushmaster.ts.net:10000/' : '') + 'api/gift/');   // same base as reg.js
 </script>
 </body>
 </html>
