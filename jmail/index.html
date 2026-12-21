@@ -238,6 +238,20 @@ function seed() {
         '<p>After several unsuccessful searches for his relatives, I found your name in an online directory. You share a surname and region with my late client, so the bank can present you as next of kin.</p>' +
         '<p>I propose that 40% goes to you, 50% to me and 10% to charitable organisations. This transaction is 100% risk free and legal.</p>' +
         '<p><b>Reply with your name</b>, address and advise how I should send you the money.</p><p>Please treat this as strictly confidential.</p><p>Yours faithfully,<br>Barr. Farhad Rahimi Esq.</p>' },
+    { from: 'Moggy Insurance Direct', addr: 'quotes@moggyinsure.co.nz', col: '#188038', t: ago(1, 17), subj: 'Is your electric cat covered?',
+      body: card(['background:#188038;color:#fff', '<b style="font:800 22px Arial">MOGGY INSURANCE</b>'], '<img src="assets/moggy-cats.jpg" alt="" style="display:block;width:100%;border-radius:6px;margin-bottom:12px" onerror="this.remove()"><h2>Is your electric cat covered?</h2><p>Comprehensive cover from $9 a month.</p><p>Excludes: shelves, vases, sleep mode below 8&deg;C, sheep, firmware updates.</p>' + cta('Get a quote', '', '#188038')) },
+    { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', t: ago(3, 11), subj: '99% Off - All Scuba Diving Gear Photos',
+        /* photos: Wikimedia Commons (credits in the email footer), saved in assets/scuba-1..4.jpg */
+        body: card(['background:#fb7701;color:#fff', '<b style="font:900 30px Arial;letter-spacing:.04em">TEMU</b><br><span style="font-size:13px">Shop like a billionaire</span>'],
+          '<h2 style="text-align:center;color:#fb7701">99% Off - All Scuba Diving Gear Photos</h2><p style="text-align:center">Photos of Scuba Diving Gear are reduced down to <b>$1 per photo</b>.</p>' +
+          '<table style="width:100%;border-collapse:separate;border-spacing:10px"><tr>' +
+          [['scuba-1.jpg', 'Swim Fins (Photo)'], ['scuba-2.jpg', 'Scuba Tank (Photo)'], ['scuba-3.jpg', 'Dive Computer (Photo)'], ['scuba-4.jpg', 'Vintage Mask &amp; Snorkel (Photo)']].map(function (p, i) {
+            return (i === 2 ? '</tr><tr>' : '') + '<td style="width:50%;vertical-align:top;text-align:center;border:1px solid #eee;border-radius:8px;padding:8px;font-family:Arial">' +
+              '<img src="assets/' + p[0] + '" alt="' + p[1] + '" style="width:100%;height:150px;object-fit:cover;border-radius:6px"><div style="margin-top:6px">' + p[1] + '</div>' +
+              '<div><s style="color:#999">$99</s> <b style="color:#fb7701;font-size:18px">$1</b></div></td>';
+          }).join('') + '</tr></table>' +
+          '<p style="text-align:center;font-size:13px">"It was a photo of fins. As described. Did not fit my feet." 4.1 stars</p>' + cta('Shop photos now', 'https://www.temu.com/', '#fb7701'),
+          'You are receiving this email because you once looked at a snorkel. <a href="#" onclick="return false">Unsubscribe</a><br>Photos via Wikimedia Commons: Alexander Z. (CC BY-SA 3.0), Vyacheslav Argenberg (CC BY 4.0), Thomei08 (public domain), Helmardine (CC BY-SA 4.0).') },
     { from: 'Paul Morris', addr: 'cio-desk@kauribbrokerage.co.nz', col: '#5f6368', t: ago(1, 16), subj: 'Capital Market Outlook: 2027, fragmentation not collapse',
       body: '<p><b>Capital Market Outlook</b><br>Chief Investment Office &middot; Week of 14 December 2026</p>' +
         '<p><b>2027 Outlook: Fragmentation, Not Collapse.</b> Our base case for 2027 is slower but positive global growth of around 2.6%, with the main risks political rather than cyclical. We expect tariff escalation to resume after the mid-year reviews of existing trade deals, and effective US tariff rates to stay near their highest levels since the 1930s. Supply chains are rerouting through Mexico, Vietnam and India rather than coming home, and we prefer the beneficiaries of that rerouting to purely domestic plays.</p>' +
@@ -309,25 +323,11 @@ function SPAM(ago) { return [
 var AFTER = {
   0: [{ from: 'NZ Electric Cat Authority', addr: 'noreply@nzeca.govt.nz', col: '#1a73e8', tag: 'Updates', subj: 'Your electric cat is fully charged',
         body: '<p>Your electric cat (registration ZAP-412) is at 100%.</p><p>It has also eaten the charging cable. A replacement cable has been dispatched. Please do not stand near the cat when it arrives.</p>' },
-      { from: 'Moggy Insurance Direct', addr: 'quotes@moggyinsure.co.nz', col: '#188038', subj: 'Is your electric cat covered?',
-        body: card(['background:#188038;color:#fff', '<b style="font:800 22px Arial">MOGGY INSURANCE</b>'], '<h2>Is your electric cat covered?</h2><p>Comprehensive cover from $9 a month.</p><p>Excludes: shelves, vases, sleep mode below 8&deg;C, sheep, firmware updates.</p>' + cta('Get a quote', '', '#188038')) },
       { from: 'Neighbourly', addr: 'digest@neighbourly.co.nz', col: '#e37400', subj: 'Lost: cat, may be warm to the touch (Awhitu)',
     body: '<p><b>Neighbourly</b> &middot; Daily digest for your area</p><p><b>Lost: cat, may be warm to the touch</b><br>Last seen near the Awhitu boat ramp at 2am, humming. Answers to "Sparky". Do not approach if it is charging. Reward: one (1) rug.</p><p><b>Free to a good home:</b> 41 metres of charging cable, slightly chewed.</p>' }],
   1: [{ from: 'LinkedIn', addr: 'notifications-noreply@linkedin.com', col: '#0a66c2', subj: 'Dr. Reginald Pemberton endorsed you for Leverage',
         body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
-          '<p>Dr. Reginald Pemberton endorsed you for: <b>Leverage</b>, <b>Conviction</b>, <b>Electric Cats</b>.</p><p>You and Reginald have 0 connections in common. He has viewed your profile 41 times this week.</p>' + cta('Endorse Reginald back', 'https://www.linkedin.com/', '#0a66c2')) },
-      { from: 'TEMU', addr: 'deals@temu.example', col: '#f97316', subj: '99% Off - All Scuba Diving Gear Photos',
-        /* photos: Wikimedia Commons (credits in the email footer), saved in assets/scuba-1..4.jpg */
-        body: card(['background:#fb7701;color:#fff', '<b style="font:900 30px Arial;letter-spacing:.04em">TEMU</b><br><span style="font-size:13px">Shop like a billionaire</span>'],
-          '<h2 style="text-align:center;color:#fb7701">99% Off - All Scuba Diving Gear Photos</h2><p style="text-align:center">Photos of Scuba Diving Gear are reduced down to <b>$1 per photo</b>.</p>' +
-          '<table style="width:100%;border-collapse:separate;border-spacing:10px"><tr>' +
-          [['scuba-1.jpg', 'Swim Fins (Photo)'], ['scuba-2.jpg', 'Scuba Tank (Photo)'], ['scuba-3.jpg', 'Dive Computer (Photo)'], ['scuba-4.jpg', 'Vintage Mask &amp; Snorkel (Photo)']].map(function (p, i) {
-            return (i === 2 ? '</tr><tr>' : '') + '<td style="width:50%;vertical-align:top;text-align:center;border:1px solid #eee;border-radius:8px;padding:8px;font-family:Arial">' +
-              '<img src="assets/' + p[0] + '" alt="' + p[1] + '" style="width:100%;height:150px;object-fit:cover;border-radius:6px"><div style="margin-top:6px">' + p[1] + '</div>' +
-              '<div><s style="color:#999">$99</s> <b style="color:#fb7701;font-size:18px">$1</b></div></td>';
-          }).join('') + '</tr></table>' +
-          '<p style="text-align:center;font-size:13px">"It was a photo of fins. As described. Did not fit my feet." 4.1 stars</p>' + cta('Shop photos now', 'https://www.temu.com/', '#fb7701'),
-          'You are receiving this email because you once looked at a snorkel. <a href="#" onclick="return false">Unsubscribe</a><br>Photos via Wikimedia Commons: Alexander Z. (CC BY-SA 3.0), Vyacheslav Argenberg (CC BY 4.0), Thomei08 (public domain), Helmardine (CC BY-SA 4.0).') }],
+          '<p>Dr. Reginald Pemberton endorsed you for: <b>Leverage</b>, <b>Conviction</b>, <b>Electric Cats</b>.</p><p>You and Reginald have 0 connections in common. He has viewed your profile 41 times this week.</p>' + cta('Endorse Reginald back', 'https://www.linkedin.com/', '#0a66c2')) }],
   live: [{ from: 'The Rug Shop', addr: 'bookings@therugshop.co.nz', col: '#8a3b1d', subj: 'Your appointment is confirmed (party of 2)',
         body: '<p>Kia ora Jade,</p><p>Your appointment is confirmed for a <b>party of 2</b>.</p><p>Notes from the booking: "One of us will choose the rug. The other one has been asked not to."</p><p>Room measurements received: one lounge, approx. 260 &times; 200 cm.</p><p>See you soon.<br>The Rug Shop</p>' }]
 };
@@ -714,7 +714,7 @@ function modem() {
 function markRead(m) {
   if (!m.read) {
     m.read = true;
-    if (!S.f.invited && unread() <= 2) { S.f.invited = 1; schedule(5000, inviteMail()); }   // the Cup invitation once she has read down to 2 unread (operator 2026-12-22; was 2 min after Kauri's email)
+    if (!S.f.invited && unread() <= 3) { S.f.invited = 1; schedule(5000, inviteMail()); }   // the Cup invitation once she has read down to 3 unread (operator 2026-12-22; was 2 min after Kauri's email)
     if (m.tip && !m.tipOn) {   // the move starts 30 s after she opens the tip (operator 2026-12-21), not when it arrives
       m.tipOn = 1;
       try { localStorage.setItem('cup_tip', JSON.stringify({ sym: m.tip.sym, dir: m.tip.dir, mult: m.tip.mult || 2, at: Date.now() + 30000, dur: 30000, ts: Date.now() })); } catch (e) {}
