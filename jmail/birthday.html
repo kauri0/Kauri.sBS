@@ -353,7 +353,7 @@ function runAway() {
     if (old) old.style.visibility = 'hidden';
     document.body.appendChild(box); box.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
     last = performance.now(); until = last + rnd(3500, 5000);
-    setTimeout(function () { box.style.width = 'min(46vmin, 380px)'; }, 1200);    // shrinks a little once she is out
+    setTimeout(function () { box.style.width = 'min(85vmin, 700px)'; }, 1200);    // grows once she is out (operator 2026-12-21: she was too small; was min(46vmin, 380px))
     img.onload = null; requestAnimationFrame(move);
   };
   img.src = gifURL('run', img);
