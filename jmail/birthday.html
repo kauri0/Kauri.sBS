@@ -1031,7 +1031,7 @@ function play(n, t0) {
     done = true; evs.forEach(function (e) { removeEventListener(e, go); });
     const gate = $('gate'); gate.classList.add('off'); setTimeout(function () { gate.remove(); }, 450);   // the present fades away
     const skip = /[?&]song=(\d+)/.exec(location.search), from = skip ? Math.max(0, +skip[1] - 1) : /[?&]orch/.test(location.search) ? 2 : 0;   // ?song=5 starts at song 5 (for tuning)
-    if (from >= 2) { play.go = true; play.hov = play.clk = true; } if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
+    if (from >= 2) { play.hov = play.clk = true; goCheck(); }   // the chaos starts here too: chips, and Jmail's present email 8 min later if (from >= 1) frameGif('party'); if (from >= 4) frameGif('livelier');                   // the whole page jumps with it: gifs, stage
     for (let k = 1; k <= STAGE_AT[Math.min(from, STAGE_AT.length - 1)]; k++) setStage(k);
     play(from, from === 0 && unlocked ? fanfare(a.currentTime + .15) : a.currentTime + .15);   // unlocked: a celebration first, then the songs (operator 2026-12-21)
   };
@@ -1091,7 +1091,7 @@ function warnChips() {
   [['.chip.one', '&#9888;&#65039; CRAZY BIRTHDAY GIRL'], ['.chip.four', '&#9888;&#65039; CERTIFIED NUISANCE ALERT']].forEach(([q, t]) => { const c = document.querySelector(q); if (c) { c.innerHTML = t; c.classList.add('warn'); } });
 }
 function goCheck() {
-  if (play.hov && play.clk && !play.go) { play.go = true; warnChips(); try { if (!localStorage.getItem('bday_chaos')) localStorage.setItem('bday_chaos', Date.now()); } catch (e) {} }   // Jmail sends Kauri's rug email 2 min later
+  if (play.hov && play.clk && !play.go) { play.go = true; warnChips(); try { if (!localStorage.getItem('bday_chaos')) localStorage.setItem('bday_chaos', Date.now()); } catch (e) {} }   // Jmail sends Kauri's present email 8 min later
 }
 addEventListener('pointerdown', () => { if (play.t0 && unlocked) { play.clk = true; goCheck(); } }, true);   // any click after the music started and the lock is off (not the present's tap)
 function dodge(hover) {
