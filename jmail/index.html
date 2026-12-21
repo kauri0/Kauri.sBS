@@ -369,8 +369,15 @@ function acceptBlock(r) {
   return '<div class="notice"><b>REGISTRATION ACCEPTED</b><br>Team: <b>' + esc(r.team) + '</b><br>Captain: ' + esc(r.captain) +
     (r.members.length ? '<br>Members: ' + r.members.map(esc).join(', ') : '') +
     '<br><br><b>Committee assignment:</b> one entrant registered without a team. The committee has added <b>Jeffrey E.</b> (third-year Commerce, remote student, General Library computer lab) to Team ' + esc(r.team) + ' as <b>Member ' + n + '</b>. He will be in touch.</div>' +
-    '<p>The case materials are released now. Work through the sections and submit your written round from the case materials; the judging panel will reply by email. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
-    '<a class="paybtn" href="case.html" target="_blank">Open the case materials</a>';
+    '<p>The case materials will be released soon, in a separate email.</p>';
+}
+/* the case materials come in their own email, a little after the acceptance (operator 2026-12-22) */
+function caseMail(r) {
+  return { from: 'Pemberton Cup Committee', addr: COMMITTEE, col: '#188038', subj: 'Case materials released: Team ' + r.team,
+    body: '<p>Dear ' + esc(r.captain) + ',</p><p>The case materials for the 1st Annual Pemberton Cup are now released to Team <b>' + esc(r.team) + '</b>.</p>' +
+      '<p>Work through the sections and submit your written round from the case materials; the judging panel will reply by email. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
+      '<a class="paybtn" href="case.html" target="_blank">Open the case materials</a>' +
+      '<p>Judges prefer conviction.</p><p>The Pemberton Cup Committee<br>Dept. of Soil and Water Sciences, The University of Auckland</p>' };
 }
 /* the broker's bill (operator 2026-12-21); payment.html has the same sum */
 function bill(loss) {
@@ -431,7 +438,7 @@ function deliver(m) {
   if (m.addr === PRIYA && /did you get the pemberton/.test(m.subj) && S.reg) { m.subj = 'you registered!!';   // she already did it: Priya just cheers
     m.body = '<p>hey jade!! happy birthday 🎂🎂</p><p>dr pemberton says you registered for the cup!! i put your name forward, hope that\'s ok, i knew you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t help, but GO GET THEM. tell me everything</p><p>p</p>'; }
   m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
-  if (m.reg && !S.reg) applyReg(m.reg);
+  if (m.reg && !S.reg) { applyReg(m.reg); schedule(120000, caseMail(m.reg)); }
   save(); draw(); notify(m);
 }
 function applyReg(r) {
