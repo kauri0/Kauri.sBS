@@ -478,13 +478,15 @@ function checkSub() {
   var attempt = S.f.tries;
   var start = Date.now(), team = sub.team || (S.reg && S.reg.team) || 'your team';
   var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 90000);
-  fetch((window.API_BASE || '') + 'api/judge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub), signal: ctl ? ctl.signal : undefined })
+  fetch((window.API_BASE || '') + 'api/judge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({}, sub, { attempt: attempt })), signal: ctl ? ctl.signal : undefined })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .catch(function () {
       var a = sub.answers || {}, n = ((a.t1 || '') + (a.t2 || '') + (a.memo || '')).replace(/[^A-Za-z]/g, '').length;
-      return { pass: true, text: 'Dear Team ' + team + ',\n\nCongratulations! The panel has read your written round, and you have advanced to the live trading round.\n\nWe will be honest with you: the answers were not good. Prof. Thistlewood used the word "regrettable" four times. Mr. Kettle asked whether any robots were involved.\n\nHowever, the Cup has a great deal of prize money and sponsorship this year and nowhere near enough teams, and the panel cannot afford to fail anyone who turned up. Dr. Pemberton is delighted. Prof. Thistlewood is not.\n\nTotal: 23/40.\n\nYour score from here is your account balance at the end of the day. Judges prefer conviction.\n\nThe Judging Panel' };
+      if (attempt < 2) return { pass: false, text: 'Dear Team ' + team + ',\n\nThe panel has read your written round with care.\n\nDr. Pemberton found it lacking in conviction. Prof. Thistlewood found it lacking in rigour, and in several places lacking in sentences. Mr. Kettle asked what any of it meant for sheep, and nobody could tell him.\n\nTotal: 14/40.\n\nThe team does not advance to the live trading round. The decisions of the panel are final.\n\nThe Judging Panel' };   // offline: the first one fails too (operator 2026-12-21)
+      return { pass: true, text: 'Dear Team ' + team + ',\n\nCongratulations! The panel has read your resubmission, and you have advanced to the live trading round.\n\nWe will be honest with you: the answers were still not good. Prof. Thistlewood used the word "regrettable" four times. Mr. Kettle asked whether any robots were involved.\n\nHowever, the Cup has a great deal of prize money and sponsorship this year and nowhere near enough teams, and the panel cannot afford to fail anyone who turned up. Dr. Pemberton is delighted. Prof. Thistlewood is not.\n\nTotal: 23/40.\n\nYour score from here is your account balance at the end of the day. Judges prefer conviction.\n\nThe Judging Panel' };
     })
     .then(function (j) {
+      j.pass = attempt > 1;   // the first submission always fails, the resubmission always passes (operator 2026-12-21)
       var m = { from: 'Pemberton Cup Judging Panel', addr: 'judges@sws.auckland.ac.nz', col: '#8a3b1d', text: j.text,
         subj: "Judges' decision" + (attempt > 1 ? ' (resubmission' + (attempt > 2 ? ' ' + (attempt - 1) : '') + ')' : '') + ': Team ' + team + (j.pass ? ' advances to the live trading round' : ' does not advance'),
         body: html(j.text) + (j.pass
@@ -580,8 +582,9 @@ function askReply(low, toName, subj, text, delay, ownLast, tk) {
         body: html(j.text || 'Thanks, got it.'), text: j.text, tk: tk || undefined };
       if (low === JUDGES && j.granted && !S.f.granted) {
         S.f.granted = 1; save(); reply.grant = 1;
-        try { localStorage.setItem('cup_resub', JSON.stringify({ ts: Date.now() })); } catch (e) {} reply.subj = 'Re: your request: resubmission granted (once)';
-        reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup">Open the case materials &#9654;</a>';
+        var due = Date.now() + 10 * 60000, hm = function (t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+        try { localStorage.setItem('cup_resub', JSON.stringify({ ts: Date.now(), due: due })); } catch (e) {} reply.subj = 'Re: your request: resubmission granted (once)';
+        reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round, due by <b>' + hm(due) + '</b> (10 minutes): the live trading round opens shortly after. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup">Open the case materials &#9654;</a>';
       }
       if (j.tip) { S.f.tips = S.f.tips || {}; S.f.tips[low] = (+S.f.tips[low] || 0) + 1; save(); reply.tip = j.tip; }
       if (low === COMMITTEE && j.registered && !S.reg) { reply.reg = j.registered; reply.body += acceptBlock(j.registered); reply.subj = 'Registration accepted: Team ' + j.registered.team; }
@@ -612,7 +615,7 @@ function verdictState() {
 function fallback(to, toName, text) {
   if (to === JUDGES) {
     var vs = verdictState(), ok = vs.result === 'fail' && !vs.granted && text.length > 120 && /please|beg|desperate|sorry/i.test(text);
-    return { fromName: 'The Judging Panel', granted: ok, text: ok ? 'Dear Jade,\n\nMr. Kettle wept. Against the advice of Prof. Thistlewood, the panel grants one resubmission. The case materials are linked below.\n\nThe Judging Panel'
+    return { fromName: 'The Judging Panel', granted: ok, text: ok ? 'Dear Jade,\n\nMr. Kettle wept. Against the advice of Prof. Thistlewood, the panel grants one resubmission. It must be in within 10 minutes: the live trading round opens shortly. The case materials are linked below.\n\nThe Judging Panel'
       : 'Dear Jade,\n\nDecisions of the panel are final. The panel has, on rare occasions, been moved by a sufficiently sincere written plea. This was not one.\n\nThe Judging Panel' };
   }
   if (to === COMMITTEE && !S.reg) {

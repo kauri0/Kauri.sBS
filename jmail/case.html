@@ -290,6 +290,20 @@ function sendToJudges() {
   v.style.display = 'grid';
 }
 addEventListener('storage', function (e) { if (e.key === 'cup_resub' && e.newValue && window.Jeffrey) Jeffrey.granted(); });
+/* the resubmission deadline (operator 2026-12-21): a countdown until she resubmits; late is only nagged, never refused */
+(function () {
+  var el = document.createElement('div'); el.id = 'resubdue';
+  el.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;background:#8a3b1d;color:#fff;font:600 14px Arial,sans-serif;padding:8px 16px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none';
+  document.body.appendChild(el);
+  setInterval(function () {
+    var g = null, sub = null; try { g = JSON.parse(localStorage.getItem('cup_resub') || 'null'); sub = JSON.parse(localStorage.getItem('cup_sub') || 'null'); } catch (e) {}
+    if (!g || !g.due || (sub && sub.ts > g.ts)) { el.style.display = 'none'; return; }
+    var ms = g.due - Date.now(), s = Math.max(0, Math.floor(ms / 1000));
+    el.textContent = ms > 0 ? 'RESUBMISSION DUE IN ' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) : 'RESUBMISSION OVERDUE: THE PANEL IS WAITING';
+    el.style.background = ms > 120000 ? '#8a3b1d' : (Math.floor(Date.now() / 500) % 2 ? '#c5221f' : '#8a3b1d');
+    el.style.display = '';
+  }, 500);
+})();
 addEventListener('storage', function (e) {
   if (e.key !== 'cup_verdict' || !e.newValue) return;
   var r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
