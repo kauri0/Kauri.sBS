@@ -1117,7 +1117,7 @@ function lockedPoke() {
 }
 /* the chaos turns the friendly chips into red warnings (operator 2026-12-22) */
 function warnChips() {
-  [['.chip.one', '&#9888;&#65039; CRAZY BIRTHDAY GIRL'], ['.chip.four', '&#9888;&#65039; CERTIFIED NUISANCE ALERT']].forEach(([q, t]) => { const c = document.querySelector(q); if (c) { c.innerHTML = t; c.classList.add('warn'); } });
+  [['.chip.one', '&#9888;&#65039; CRAZY BIRTHDAY GIRL'], ['.chip.two', '&#9888;&#65039; CERTIFIED NUISANCE ALERT'], ['.chip.four', '&#9888;&#65039; 9/11 TRAFFIC HAZARD']].forEach(([q, t]) => { const c = document.querySelector(q); if (c) { c.innerHTML = t; c.classList.add('warn'); } });
 }
 function goCheck() {
   if (play.hov && play.clk && !play.go) { play.go = true; warnChips(); try { if (!localStorage.getItem('bday_chaos')) localStorage.setItem('bday_chaos', Date.now()); } catch (e) {} }   // Jmail sends Kauri's present email 8 min later
