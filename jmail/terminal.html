@@ -830,7 +830,7 @@ function placeOrder() {
   positions.push(p); say(msg); setTimeout(snd.fill, 120);
   if (p.id === 1) hamishFirst(p);
   if (p.id === 5) try { if (!sessionStorage.getItem('hamish_five_' + T0)) { sessionStorage.setItem('hamish_five_' + T0, 1);
-    var rx = S[Math.floor(Math.random() * S.length)]; setTimeout(function () { if (window.Hamish && Hamish.fiveTrades && !rugging && !defaulted) Hamish.fiveTrades(rx.s, rx.n); }, 4000); } } catch (e) {}
+    var rx = S[Math.floor(Math.random() * S.length)]; setTimeout(function () { if (window.Jeffrey && Jeffrey.fiveTrades && !rugging && !defaulted) Jeffrey.fiveTrades(rx.s, rx.n); }, 4000); } } catch (e) {}
   if (L >= OVER_LEV || exposure() >= OVER_EXPOSURE * Math.max(equity(), 1)) {
     /* over-leveraged: a few seconds of hope, then the rug */
     rugging = true; rugPos = p; $('send').disabled = true;
@@ -843,16 +843,16 @@ function placeOrder() {
   if (x.s !== cur) select(x.s);
   renderPos(); updTicket();
 }
-/* Hamish on her first trade: "what are you doing???" at once, "crap crap we're already in the red!" when it first shows a loss */
+/* Jeffrey on her first trade: "what are you doing???" at once, "crap crap we're already in the red!" when it first shows a loss */
 function hamishFirst(p) {
   var key = 'hamish_first_' + T0;
   try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, 'open'); } catch (e) {}
-  setTimeout(function () { if (window.Hamish && Hamish.firstTrade) Hamish.firstTrade(p.x.s, p.x.n); }, 1500);
+  setTimeout(function () { if (window.Jeffrey && Jeffrey.firstTrade) Jeffrey.firstTrade(p.x.s, p.x.n); }, 1500);
   var t0 = Date.now(), iv = setInterval(function () {
     if (!p.open || rugging || defaulted) return clearInterval(iv);
     if (Date.now() - t0 > 12000 && upnl(p) < 0) {
       clearInterval(iv); try { sessionStorage.setItem(key, 'red'); } catch (e) {}
-      if (window.Hamish && Hamish.inRed) Hamish.inRed(p.x.s, p.x.n);
+      if (window.Jeffrey && Jeffrey.inRed) Jeffrey.inRed(p.x.s, p.x.n);
     }
   }, 1000);
 }
@@ -926,7 +926,7 @@ function crashBanner(p, from) {
     'REGULATOR OPENS INVESTIGATION INTO ' + x.s + ' TRADING; ACTOR NOT IDENTIFIED'];
   var theories = ['ANALYSTS ASK WHY ' + x.s + ' WAS THE ONLY TICKER TARGETED', "UNCONFIRMED: UNKNOWN ACTOR'S ACCOUNT REGISTERED TO A CARPET SHOP",
     "REPORTS: DR. PEMBERTON'S NEPHEW WAS \"NEAR A COMPUTER\" AT THE TIME", 'KAURI CAPITAL DECLINES TO COMMENT, CITES "FAMILY REASONS"',
-    'WHO IS HAMISH? COMMITTEE HAS NO RECORD OF A MEMBER ' + (function () { try { return (JSON.parse(sessionStorage.getItem('members') || '[]') || []).length + 2; } catch (e) { return 3; } })(), 'INVESTIGATORS FIND RUG FIBRES ON THE ' + x.s + ' ORDER BOOK',
+    'WHO IS JEFFREY? COMMITTEE HAS NO RECORD OF A MEMBER ' + (function () { try { return (JSON.parse(sessionStorage.getItem('members') || '[]') || []).length + 2; } catch (e) { return 3; } })(), 'INVESTIGATORS FIND RUG FIBRES ON THE ' + x.s + ' ORDER BOOK',
     'SOUTHLAND FARMER: THE SHEEP "KNEW SOMETHING"', 'ROBOT CATS SEEN LEAVING THE EXCHANGE MINUTES BEFORE THE CRASH',
     'LEAKED MEMO: "OPERATION FRINGE" REFERS TO "THE BIRTHDAY"', 'THEORY: THE PEMBERTON CUP WAS NEVER A COMPETITION',
     'DR. PEMBERTON SEEN BUYING A VERY LARGE RUG', 'UNKNOWN ACTOR IDENTIFIED: "THE RUGPULLERS"', 'THE RUGPULLERS NOW LEAD THE PEMBERTON CUP'];
@@ -1043,7 +1043,7 @@ if (ST) {
   } else if (ST.rugging && rugPos) { rugging = true; $('send').disabled = true; setTimeout(function () { rug(ST.crashStarted); }, 600); }
 }
 select(cur); renderPos(); renderNews();
-/* what Hamish (chat.js) is told about her desk when she messages him */
+/* what Jeffrey (chat.js) is told about her desk when she messages him */
 window.HamishDesk = function () {
   var o = openPos().map(function (p) { return (p.side === 'SELL' ? 'short ' : 'long ') + p.x.s + ' at ' + p.lev + 'x, P&L ' + money(upnl(p)); });
   return 'trades so far: ' + positions.length + '; account balance ' + money(equity()) + ' (started at $100,000); ' + (o.length ? 'open: ' + o.join(', ') : 'no open positions') +

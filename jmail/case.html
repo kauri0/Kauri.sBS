@@ -239,21 +239,21 @@ function show() {
   document.getElementById('next').style.display = i < N - 1 ? '' : 'none';
   if (i === 1) setTimeout(function () { document.getElementById('clippy').style.display = 'block'; }, 1200);
   window.scrollTo(0, 0);
-  if (window.Hamish) Hamish.enter(i);
+  if (window.Jeffrey) Jeffrey.enter(i);
 }
 /* anything she types or ticks in the case counts as "not gone quiet" */
-document.addEventListener('input', function (e) { if (window.Hamish && !(e.target.closest && e.target.closest('#im'))) Hamish.activity(); });
-document.addEventListener('change', function (e) { if (window.Hamish && !(e.target.closest && e.target.closest('#im'))) Hamish.activity(); });
+document.addEventListener('input', function (e) { if (window.Jeffrey && !(e.target.closest && e.target.closest('#im'))) Jeffrey.activity(); });
+document.addEventListener('change', function (e) { if (window.Jeffrey && !(e.target.closest && e.target.closest('#im'))) Jeffrey.activity(); });
 function hideClip() { document.getElementById('clippy').style.display = 'none'; }
-/* tell Hamish what she wrote or chose in the section she is leaving */
+/* tell Jeffrey what she wrote or chose in the section she is leaving */
 function report(k) {
   if (k < 2) try { var pg = JSON.parse(localStorage.getItem('cup_prog') || '{}'); pg['k' + k] = Date.now(); localStorage.setItem('cup_prog', JSON.stringify(pg)); } catch (e) {}
   var s = steps[k], ta = s.querySelector('textarea');
-  if (k === 0) Hamish.submit('Section 1', 'Task 1: What are the unique/key barriers to electric cat adoption in the South Island?', ta.value);
-  if (k === 1) Hamish.submit('Section 2', 'Task 2: what should be done with the NZ$4.2M reserve', ta.value);
+  if (k === 0) Jeffrey.submit('Section 1', 'Task 1: What are the unique/key barriers to electric cat adoption in the South Island?', ta.value);
+  if (k === 1) Jeffrey.submit('Section 2', 'Task 2: what should be done with the NZ$4.2M reserve', ta.value);
   if (k === 2) { var c = [].map.call(s.querySelectorAll('input[type=checkbox]:checked'), function (x) { return x.parentNode.textContent.trim(); });
-    Hamish.submit('Section 3', 'Task 3: which stocks to recommend (up to three)', c.join(', ')); }
-  if (k === 3) Hamish.submit('Section 4', 'Task 4: recommendation memo to the NZECA board (starts with a pre-filled greeting)', ta.value.replace(/^To the Board[^\n]*\n+We recommend\s*/, '').trim() ? ta.value : '');
+    Jeffrey.submit('Section 3', 'Task 3: which stocks to recommend (up to three)', c.join(', ')); }
+  if (k === 3) Jeffrey.submit('Section 4', 'Task 4: recommendation memo to the NZECA board (starts with a pre-filled greeting)', ta.value.replace(/^To the Board[^\n]*\n+We recommend\s*/, '').trim() ? ta.value : '');
 }
 document.getElementById('next').onclick = function () {
   if (i >= N - 1) return;
@@ -280,21 +280,21 @@ function sendToJudges() {
   if (resubBlocked()) {
     tx.textContent = 'Submissions for Team ' + team + ' are closed.\n\nDecisions of the panel are final.';
     v.style.display = 'grid'; setTimeout(function () { v.style.display = 'none'; }, 6000);
-    if (window.Hamish) Hamish.blocked();
+    if (window.Jeffrey) Jeffrey.blocked();
     return;
   }
   sentTs = Date.now();
   try { localStorage.removeItem('cup_verdict'); localStorage.setItem('cup_sub', JSON.stringify({ ts: sentTs, team: team, captain: sessionStorage.getItem('captain') || 'Jade', answers: answers() })); } catch (e) {}
-  if (window.Hamish) Hamish.memoSent();
+  if (window.Jeffrey) Jeffrey.memoSent();
   tx.textContent = 'Thanks for your submission.\n\nThe judges are reviewing all entries and will get back to you shortly.\n\nYou may close this tab.';
   v.style.display = 'grid';
 }
-addEventListener('storage', function (e) { if (e.key === 'cup_resub' && e.newValue && window.Hamish) Hamish.granted(); });
+addEventListener('storage', function (e) { if (e.key === 'cup_resub' && e.newValue && window.Jeffrey) Jeffrey.granted(); });
 addEventListener('storage', function (e) {
   if (e.key !== 'cup_verdict' || !e.newValue) return;
   var r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
   if (!r || r.ts !== sentTs) return;
-  if (window.Hamish) Hamish.judged(r.pass, r.crit);
+  if (window.Jeffrey) Jeffrey.judged(r.pass, r.crit);
 });
 function goLive() {
   var r = null; try { r = JSON.parse(localStorage.getItem('cup_verdict') || 'null'); } catch (e) {}

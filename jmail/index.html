@@ -87,7 +87,7 @@
   }
   #fab { display: none; position: fixed; right: 18px; bottom: 18px; z-index: 15; }
   @supports (height: 100dvh) { body { height: 100dvh; } }
-  @media (max-width: 760px) { body { padding-bottom: 0 !important; } }   /* chat.js adds 300px for Hamish's window on phones; in Jmail it only left a grey band */
+  @media (max-width: 760px) { body { padding-bottom: 0 !important; } }   /* chat.js adds 300px for Jeffrey's window on phones; in Jmail it only left a grey band */
   /* the menu (operator 2026-12-21) */
   .burger { cursor: pointer; border-radius: 50%; } .burger:hover { background: #e8eaed; }
   #menu { position: fixed; top: 58px; left: 12px; z-index: 40; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.25); padding: 6px 0; min-width: 230px; display: none; }
@@ -153,7 +153,7 @@
   <div onclick="toast('You cannot sign out today. It is your birthday.')">&#128682; Sign out</div>
   <hr><div class="warn" onclick="askReset()">&#9888;&#65039; Reset Jmail</div>
 </div>
-<div id="confirm"><div><h3>Reset Jmail?</h3><p>Are you sure? This deletes every email, your Pemberton Cup team, your trading account and Hamish. It cannot be undone.</p>
+<div id="confirm"><div><h3>Reset Jmail?</h3><p>Are you sure? This deletes every email, your Pemberton Cup team, your trading account and Jeffrey. It cannot be undone.</p>
   <div class="b"><button class="btn" onclick="document.getElementById('confirm').classList.remove('on')">Cancel</button><button class="btn pri" style="background:#c5221f;border-color:#c5221f" onclick="location.href='jmail.html?new'">Reset everything</button></div></div></div>
 
 <script>
@@ -161,7 +161,7 @@
    State lives in localStorage "jm"; new mail is delivered over time (S.due) and by events from other tabs:
    - reading Kauri's birthday email -> Priya forwards the Cup ("i thought you'd enjoy this"), then the committee's invitation
    - every email she sends -> /api/mail writes the reply in character (serve.mjs); the committee's reply can register the team
-   - registration -> acceptance email (Hamish added as a remote student) + localStorage "cup_reg" for case.html / chat.js
+   - registration -> acceptance email (Jeffrey added as a remote student) + localStorage "cup_reg" for case.html / chat.js
    - the crash (terminal.html writes localStorage "cup_trade") -> broker, alerts and leaks
    jmail.html?new starts everything again. */
 window.name = 'jmail';
@@ -365,7 +365,7 @@ function acceptBlock(r) {
   var n = r.members.length + 2;
   return '<div class="notice"><b>REGISTRATION ACCEPTED</b><br>Team: <b>' + esc(r.team) + '</b><br>Captain: ' + esc(r.captain) +
     (r.members.length ? '<br>Members: ' + r.members.map(esc).join(', ') : '') +
-    '<br><br><b>Committee assignment:</b> one entrant registered without a team. The committee has added <b>Hamish</b> (third-year Commerce, remote student, General Library computer lab) to Team ' + esc(r.team) + ' as <b>Member ' + n + '</b>. He will be in touch.</div>' +
+    '<br><br><b>Committee assignment:</b> one entrant registered without a team. The committee has added <b>Jeffrey</b> (third-year Commerce, remote student, General Library computer lab) to Team ' + esc(r.team) + ' as <b>Member ' + n + '</b>. He will be in touch.</div>' +
     '<p>The case materials are released now. Work through the sections and submit your written round from the case materials; the judging panel will reply by email. Top performing teams in the case will have an opportunity to execute their ideas in the market.</p>' +
     '<a class="paybtn" href="case.html" target="_blank">Open the case materials</a>';
 }
@@ -382,7 +382,7 @@ function crashMails(t) {
   return [
     { from: 'R', addr: 'rpvacation@jmail.com', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'list for the nephew',
       body: '<p style="color:#5f6368;font-size:12px">to R &lt;rpvacation@jmail.com&gt;</p>' +
-        '<p>thistlewood, kettle barry, the nephew, nephews accountant. hamish?? hamish again, margin desk, margn desk, priya (away), rarotonga. wool futures trust, the sheep, other sheep. dustbuster robtos, loom auditor (resignd), kauri capital, the tree, , moggy insurance, nzeca board, ZAP-412, the robot cat. the other robot cat. barister farhad, graham pike underwater, temu. clippy, bloomburg, , the rug shop party of 2. rug, other rug, carpet (persian), carpet (not persian). jade. jade again. kauri???. paul cio. paul norris. soil. mum, mums bridge club, , whittakers, the judges, the cats, all cats, .</p>' +
+        '<p>thistlewood, kettle barry, the nephew, nephews accountant. jeffrey?? jeffrey again, margin desk, margn desk, priya (away), rarotonga. wool futures trust, the sheep, other sheep. dustbuster robtos, loom auditor (resignd), kauri capital, the tree, , moggy insurance, nzeca board, ZAP-412, the robot cat. the other robot cat. barister farhad, graham pike underwater, temu. clippy, bloomburg, , the rug shop party of 2. rug, other rug, carpet (persian), carpet (not persian). jade. jade again. kauri???. paul cio. paul norris. soil. mum, mums bridge club, , whittakers, the judges, the cats, all cats, .</p>' +
         '<p>--</p><p><b>please note</b></p><p style="font-size:12px;color:#5f6368">The information contained in this communication is confidential, may be soil-scientist-client privileged, may constitute inside information, and is intended only for the use of the addressee. It is the property of RP. Unauthorized use, disclosure or copying of this communication or any part thereof is strictly prohibited and may be unlawful. If you have received this communication in error, please notify us immediately by return e-mail or by e-mail to rpvacation@jmail.com, and destroy this communication and all copies thereof, including all attachments, rugs and cats. copyright -all rights reserved</p>' +
         '<p class="legal">Document 1116 of 3.</p>' },
     { from: '[REDACTED]', addr: '&#9608;&#9608;&#9608;&#9608;@sws.auckland.ac.nz', col: '#000', tag: 'LEAKED', noreply: 1, subj: 'Cup logistics (DO NOT FORWARD)',

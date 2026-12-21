@@ -1,4 +1,4 @@
-/* Hamish, the member the committee adds to her team (Member 2 to 5, after the names she registered): an instant-messenger teammate on the case page.
+/* Jeffrey, the member the committee adds to her team (Member 2 to 5, after the names she registered): an instant-messenger teammate on the case page.
    - Hidden until her first answer; then "got ur number frm the professor" and a reaction to it.
    - Once per page he speaks on his own: when she presses Continue he reacts to her answer and may add one line
      about the new page. After that he is silent until she writes to him.
@@ -6,11 +6,11 @@
    - Each IM shakes the screen a little (the old MSN "buzz").
    - The server gets the page she is on, so he only talks about that page.
    - No memory between runs: every run he meets her for the first time. Within a run the chat carries over to the
-     trading terminal (sessionStorage 'hamish'); there the window starts minimised and he only answers when she writes.
+     trading terminal (sessionStorage 'jeffrey'); there the window starts minimised and he only answers when she writes.
    - Replies come from /api/chat (serve.mjs -> OpenRouter); without the server he uses canned lines.
    - After LEAVE_AFTER replies to HER he goes away: first to the toilet, later with a random excuse. He comes back after AWAY_MS
      and the count starts again. */
-window.Hamish = (function () {
+window.Jeffrey = (function () {
   var desk = window.HamishDesk || null;                // set by terminal.html: a one-line summary of her trading desk
   var mirror = !!window.HAMISH_MIRROR;                 // set by jmail.html: a live copy of the chat; the case or terminal tab runs him
   var LEAVE_AFTER = desk ? 12 : 6, MAX_PARTS = 2, AWAY_MS = 180000, lines = [];
@@ -21,12 +21,12 @@ window.Hamish = (function () {
   var history = [], replies = 0, away = false, busy = false, section = 0, shown = false;
   var inbox = [], stage = null, pendingSub = null, reacted = {};
   var name = 'Jade'; try { name = sessionStorage.getItem('captain') || 'Jade'; } catch (e) {}
-  var buddy = 'Hamish', mates = [];
+  var buddy = 'Jeffrey', mates = [];
   try { mates = JSON.parse(sessionStorage.getItem('members') || 'null') || (sessionStorage.getItem('member2') ? [sessionStorage.getItem('member2')] : []); } catch (e) {}
   mates = mates.slice(0, 3); var num = mates.length + 2;   // his member number
-  function save() { try { sessionStorage.setItem('hamish', JSON.stringify({ history: history.slice(-30), lines: lines.slice(-40) })); } catch (e) {} }
+  function save() { try { sessionStorage.setItem('jeffrey', JSON.stringify({ history: history.slice(-30), lines: lines.slice(-40) })); } catch (e) {} }
   var saved = null;
-  try { if (desk) saved = JSON.parse(sessionStorage.getItem('hamish') || 'null'); else sessionStorage.removeItem('hamish'); } catch (e) {}
+  try { if (desk) saved = JSON.parse(sessionStorage.getItem('jeffrey') || 'null'); else sessionStorage.removeItem('jeffrey'); } catch (e) {}
 
   var css = document.createElement('style');
   css.textContent =
@@ -229,7 +229,7 @@ window.Hamish = (function () {
   };
 
   /* case page: she pressed Continue on a section. He reacts once per section; enter() sends it with the new page. */
-  var INTRO = 'hey its hamish. ' + (!mates.length ? 'u signed up with no team so the committee stuck me on as member 2' :
+  var INTRO = 'hey its jeffrey. ' + (!mates.length ? 'u signed up with no team so the committee stuck me on as member 2' :
     mates.length >= 3 ? 'ur team was already full but the committee stuck me on anyway as member 5' : 'i signed up alone so the committee stuck me on ur team as member ' + num) + '. got ur number frm the professor';
   var OPENER = '[Stage direction: You have just sent her your first message: "' + 'INTRO_HERE' + '". She is on Section 1, reading the background, with Task 1 in front of her. ' +
     'Send ONE short opener after it: ask what she reckons so far about the South Island. Do not hint at an answer yet; you play it cool. Do not greet her or say your name again.]';

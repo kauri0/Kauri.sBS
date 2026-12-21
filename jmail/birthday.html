@@ -240,9 +240,9 @@ const fine = matchMedia('(pointer: fine)').matches;
 /* marquees */
 /* Zalgo (operator 2026-12-21): n random combining marks stacked on every letter */
 const zalgo = (s, n) => n ? [...s].map(c => c === ' ' || c >= '\u2e80' ? c : c + Array.from({ length: Math.ceil(n * (.4 + Math.random())) }, () => String.fromCharCode(0x300 + Math.floor(Math.random() * 0x70))).join('')).join('') : s;
-const MQ2 = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably', 'happy birthday', 'a gift awaits', 'do not trust hamish', 'merry christmas', 'jade > everyone'];
+const MQ2 = ['22 December', 'legally one year older', 'no rugs were pulled in the making of this website', 'probably', 'happy birthday', 'a gift awaits', 'do not trust jeffrey', 'merry christmas', 'jade > everyone'];
 const CN = { '22 December': '十二月二十二日', 'legally one year older': '法律上又老了一岁', 'no rugs were pulled in the making of this website': '本网站制作过程中没有拉过任何地毯',
-  'probably': '大概吧', 'happy birthday': '生日快乐', 'a gift awaits': '礼物在等你', 'do not trust hamish': '不要相信哈米什', 'merry christmas': '圣诞快乐', 'jade > everyone': '翡翠 > 所有人' };
+  'probably': '大概吧', 'happy birthday': '生日快乐', 'a gift awaits': '礼物在等你', 'do not trust jeffrey': '不要相信杰弗里', 'merry christmas': '圣诞快乐', 'jade > everyone': '翡翠 > 所有人' };
 const CN_JADE = ['生日快乐 Jade', 'Happy Birthday 翡翠', '生日快乐，翡翠！', 'Happy 生日 Jade', '生日 Birthday 快乐'];
 const HANZI = '生日快乐翡翠礼物地毯猫电钱祝你蛋糕快乐岁圣诞老人杠杆追加保证金破产';
 const hanzi = k => Array.from({ length: k }, () => HANZI[Math.floor(Math.random() * HANZI.length)]).join('');
@@ -250,7 +250,7 @@ function banners(n) {   // n = how much Zalgo; from song 5 (n >= 1) more and mor
   const cn = n ? Math.min(.7, .18 + .1 * n) : 0, c = () => Math.random() < cn;
   $('mq').innerHTML = Array.from({ length: 24 }, () => '<span>' + zalgo(c() ? pick(CN_JADE) : 'Happy Birthday Jade', n) + '</span><em>&#10022;</em>').join('');
   let open; try { open = unlocked; } catch (e) { open = !!localStorage.getItem('bday_unlock') || /[?&](unlock|song=)/.test(location.search); }
-  const words = MQ2.filter(s => open || !/hamish/.test(s));   // "do not trust hamish" only once unlocked: on the locked page she has not met him yet (operator 2026-12-21: the trial Jade put him on her team)
+  const words = MQ2.filter(s => open || !/jeffrey/.test(s));   // "do not trust jeffrey" only once unlocked: on the locked page she has not met him yet (operator 2026-12-21: the trial Jade put him on her team)
   $('mq2').innerHTML = Array.from({ length: 6 }, () => words.map(s => '<span>' + zalgo(c() ? CN[s] || s : s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
   try { if (mqW) widths(); } catch (e) {}   // not yet defined on the first call
 }
