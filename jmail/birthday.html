@@ -249,7 +249,9 @@ const hanzi = k => Array.from({ length: k }, () => HANZI[Math.floor(Math.random(
 function banners(n) {   // n = how much Zalgo; from song 5 (n >= 1) more and more of it is Chinese
   const cn = n ? Math.min(.7, .18 + .1 * n) : 0, c = () => Math.random() < cn;
   $('mq').innerHTML = Array.from({ length: 24 }, () => '<span>' + zalgo(c() ? pick(CN_JADE) : 'Happy Birthday Jade', n) + '</span><em>&#10022;</em>').join('');
-  $('mq2').innerHTML = Array.from({ length: 6 }, () => MQ2.map(s => '<span>' + zalgo(c() ? CN[s] || s : s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
+  let open; try { open = unlocked; } catch (e) { open = !!localStorage.getItem('bday_unlock') || /[?&](unlock|song=)/.test(location.search); }
+  const words = MQ2.filter(s => open || !/hamish/.test(s));   // "do not trust hamish" only once unlocked: on the locked page she has not met him yet (operator 2026-12-21: the trial Jade put him on her team)
+  $('mq2').innerHTML = Array.from({ length: 6 }, () => words.map(s => '<span>' + zalgo(c() ? CN[s] || s : s, n).replace(/>/g, '&gt;') + '</span><em>&#9733;</em>').join('')).join('');
   try { if (mqW) widths(); } catch (e) {}   // not yet defined on the first call
 }
 banners(0);
@@ -986,7 +988,7 @@ let unlocked = !!localStorage.getItem('bday_unlock') || /[?&]unlock\b/.test(loca
 document.body.classList.toggle('locked', !unlocked);
 if (unlocked) openSub();
 function unlock() {
-  if (unlocked) return; unlocked = true; document.body.classList.remove('locked'); openSub();
+  if (unlocked) return; unlocked = true; document.body.classList.remove('locked'); openSub(); banners(Math.min(8, zl));
   if (AC && AC.state === 'running' && play.t0) fanfare(AC.currentTime + .05);   // a celebration, then the chaos (operator 2026-12-21)
   const im = $('frame').querySelector('.inner img'); if (im && /still\.png/.test(im.getAttribute('src') || '') && play.t0) frameGif('intro');   // she starts dancing
   const b = $('enters').querySelector('.enter'), r = b.getBoundingClientRect(); b.classList.add('unlocked'); burst(r.left + r.width / 2, r.top + r.height / 2, 90); honk();
