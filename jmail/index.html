@@ -259,7 +259,7 @@ function seed() {
       body: '<p>Dear Unitholder,</p><p>The sheep remain confident.</p><p>Management is less confident.</p><p>Distribution for the quarter: one (1) pair of socks per unit, posted separately.</p>' },
     { old: 1, from: 'Brilliance by Michael Hill', addr: 'loyalty@emails.michaelhill.co.nz', col: '#7b2c5f', t: ago(3, 19), subj: 'Jade, your headstart to holiday gifting is here',
       body: card(['background:#fff;border-bottom:1px solid #eee', '<span style="font:400 30px Georgia;letter-spacing:.12em">BRILLIANCE</span><br><span style="font-size:11px;letter-spacing:.25em">BY MICHAEL HILL</span>'],
-        '<p style="text-align:center;background:#222;color:#fff;padding:10px;letter-spacing:.05em">MEMBER EARLY ACCESS</p><h2 style="text-align:center;font-weight:400;font-family:Georgia">The gift of brilliance</h2>' +
+        '<p style="text-align:center;background:#222;color:#fff;padding:10px;letter-spacing:.05em">MEMBER EARLY ACCESS</p><img src="assets/michael-hill.webp" alt="Brilliance by Michael Hill holiday collection" style="display:block;width:100%;max-height:520px;object-fit:cover;object-position:50% 25%"><h2 style="text-align:center;font-weight:400;font-family:Georgia">The gift of brilliance</h2>' +
         '<p style="text-align:center">As a Brilliance member, you get first access to our holiday collection. Pounamu, pearls and the pieces everyone will ask about.</p>' + cta('Shop early access', 'https://www.michaelhill.co.nz/', '#222')) },
     { old: 1, from: 'LinkedIn', addr: 'security-noreply@linkedin.com', col: '#0a66c2', t: ago(3, 18), subj: 'An extra layer of security is coming to your account', tag: 'Updates',
       body: card(['background:#fff;text-align:left', '<b style="font:700 24px Arial;color:#0a66c2">Linked<span style="background:#0a66c2;color:#fff;border-radius:3px;padding:0 3px;margin-left:1px">in</span></b>'],
@@ -339,6 +339,9 @@ function checkProg() {
   });
 }
 var S; try { S = JSON.parse(localStorage.getItem('jm') || 'null'); } catch (e) {} if (!S || !(S.v >= 9)) S = seed();   // only an older (or missing) state starts again
+S.mails.forEach(function (m) {   // the Michael Hill picture (operator 2026-12-21) also reaches an inbox seeded before it
+  if (m.addr === 'loyalty@emails.michaelhill.co.nz' && m.body.indexOf('michael-hill.webp') < 0) m.body = m.body.replace('MEMBER EARLY ACCESS</p>', 'MEMBER EARLY ACCESS</p><img src="assets/michael-hill.webp" alt="Brilliance by Michael Hill holiday collection" style="display:block;width:100%;max-height:520px;object-fit:cover;object-position:50% 25%">');
+});
 function save() { try { localStorage.setItem('jm', JSON.stringify(S)); } catch (e) {} }
 save();
 
