@@ -428,6 +428,8 @@ function crashMails(t) {
 /* ---------- delivery ---------- */
 function schedule(ms, m) { S.due.push({ at: Date.now() + ms, m: m }); save(); }
 function deliver(m) {
+  if (m.addr === PRIYA && /did you get the pemberton/.test(m.subj) && S.reg) { m.subj = 'you registered!!';   // she already did it: Priya just cheers
+    m.body = '<p>hey jade!! happy birthday 🎂🎂</p><p>dr pemberton says you registered for the cup!! i put your name forward, hope that\'s ok, i knew you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t help, but GO GET THEM. tell me everything</p><p>p</p>'; }
   m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
   if (m.reg && !S.reg) applyReg(m.reg);
   save(); draw(); notify(m);
@@ -490,7 +492,7 @@ function checkSub() {
       var m = { from: 'Pemberton Cup Judging Panel', addr: 'judges@sws.auckland.ac.nz', col: '#8a3b1d', text: j.text,
         subj: "Judges' decision" + (attempt > 1 ? ' (resubmission' + (attempt > 2 ? ' ' + (attempt - 1) : '') + ')' : '') + ': Team ' + team + (j.pass ? ' advances to the live trading round' : ' does not advance'),
         body: html(j.text) + (j.pass
-          ? '<div class="notice"><b>DECISION: ADVANCED</b><br>Team ' + esc(team) + ' advances to <b>Section 5: Live Trading</b>. $100,000.00 of live money will be credited at launch. Your score is your account balance at the end of the day.</div><a class="paybtn" href="case.html#live" target="cup">Enter the live trading round &#9654;</a>'
+          ? '<div class="notice"><b>DECISION: ADVANCED</b><br>Team ' + esc(team) + ' advances to <b>Section 5: Live Trading</b>. $100,000.00 of live money will be credited at launch. Your score is your account balance at the end of the day.</div><a class="paybtn" href="case.html#live" target="cup" onclick="var w = window.open(this.href, \'cup\'); if (w) w.focus(); return false;">Enter the live trading round &#9654;</a>'
           : '<div class="notice" style="border-color:#c5221f;background:#fce8e6"><b>DECISION: NOT ADVANCED</b><br>Decisions of the panel are final.</div>') };
       setTimeout(function () {
         S.f.subDone = sub.ts; deliver(m);
@@ -584,7 +586,7 @@ function askReply(low, toName, subj, text, delay, ownLast, tk) {
         S.f.granted = 1; save(); reply.grant = 1;
         var due = Date.now() + 10 * 60000, hm = function (t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
         try { localStorage.setItem('cup_resub', JSON.stringify({ ts: Date.now(), due: due })); } catch (e) {} reply.subj = 'Re: your request: resubmission granted (once)';
-        reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round, due by <b>' + hm(due) + '</b> (10 minutes): the live trading round opens shortly after. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup">Open the case materials &#9654;</a>';
+        reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round, due by <b>' + hm(due) + '</b> (10 minutes): the live trading round opens shortly after. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup" onclick="var w = window.open(this.href, \'cup\'); if (w) w.focus(); return false;">Open the case materials &#9654;</a>';
       }
       if (j.tip) { S.f.tips = S.f.tips || {}; S.f.tips[low] = (+S.f.tips[low] || 0) + 1; save(); reply.tip = j.tip; }
       if (low === COMMITTEE && j.registered && !S.reg) { reply.reg = j.registered; reply.body += acceptBlock(j.registered); reply.subj = 'Registration accepted: Team ' + j.registered.team; }

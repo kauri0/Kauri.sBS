@@ -309,6 +309,16 @@ window.Jeffrey = (function () {
       'THEY SAID YES 😭😭 ur a legend\n\nwait its due in 10 MINUTES. link in ur email. GO GO GO');
   }
 
+  /* case page loaded again (a new tab, a reload, the resubmission link): carry on from the shared log instead of signing on again */
+  if (!desk && !mirror) try {
+    var hl = JSON.parse(localStorage.getItem('hamish_live') || 'null');
+    if (hl && hl.lines && hl.lines.some(function (l) { return l[0] === 'h'; })) {
+      lines = hl.lines.slice(-40); total = lines.length; lines.forEach(function (l) { line(l[0], l[1], l[2], true); });
+      history = lines.filter(function (l) { return l[0] === 'h' || l[0] === 'j'; }).map(function (l) { return { role: l[0] === 'h' ? 'assistant' : 'user', content: l[2] }; });
+      signedOn = shown = true; box.style.display = ''; restorePos(); share();
+    }
+  } catch (e) {}
+
   /* trading terminal: the window is there, minimised; he says nothing until she writes */
   if (desk) {
     section = 5; shown = true;
