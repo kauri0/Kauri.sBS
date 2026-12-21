@@ -821,7 +821,7 @@ function shine() {
   (function next() {
     const a = ac(); if (!a) return; const now = a.currentTime, R = Math.random;
     const can = k => (k !== 'vox' || now < (vox.until || 0) - 15) && (k !== 'rec' || now < (rec.until || 0) - 15);
-    const pool = [['rock', 9], ['keys', 1], ['vox', 1], ['rec', 1.5], ['all', 1]].filter(([k]) => k === 'all' || can(k));   // by time: guitar about 60%, the rest about 10% each (operator 2026-12-22)
+    const pool = [['rock', 9], ['keys', 1], ['vox', 1], ['rec', 1.5], ['all', 1]].filter(([k]) => (k === 'rock' || k !== last) && (k === 'all' || can(k)));   /* only the guitar may go twice in a row */   // by time: guitar about 60%, the rest about 10% each (operator 2026-12-22)
     let w = R() * pool.reduce((x, p) => x + p[1], 0), star = pool[0][0]; for (const [k, p] of pool) { if ((w -= p) <= 0) { star = k; break; } }
     last = star;
     const LV = star === 'all' ? { keys: 1, vox: 1, rec: 1, rock: .8 }
