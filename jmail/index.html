@@ -438,6 +438,7 @@ function deliver(m) {
   if (m.addr === PRIYA && /did you get the pemberton/.test(m.subj) && S.reg) { m.subj = 'you registered!!';   // she already did it: Priya just cheers
     m.body = '<p>hey jade!! happy birthday 🎂🎂</p><p>dr pemberton says you registered for the cup!! i put your name forward, hope that\'s ok, i knew you\'d be amazing at it</p><p>i\'m away (rarotonga, family thing, the wifi is a coconut) so i can\'t help, but GO GET THEM. tell me everything</p><p>p</p>'; }
   m.id = ++S.seq; m.t = Date.now(); m.read = false; m.fresh = true; S.mails.push(m);
+  if (m.resub) { try { localStorage.setItem('cup_resub', JSON.stringify(m.resub)); } catch (e) {} delete m.resub; }   // the grant counts from when she can see it
   if (m.reg && !S.reg) { applyReg(m.reg); schedule(60000, caseMail(m.reg)); }
   save(); draw(); notify(m);
 }
@@ -593,7 +594,7 @@ function askReply(low, toName, subj, text, delay, ownLast, tk) {
       if (low === JUDGES && j.granted && !S.f.granted) {
         S.f.granted = 1; save(); reply.grant = 1;
         var due = Date.now() + 10 * 60000, hm = function (t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
-        try { localStorage.setItem('cup_resub', JSON.stringify({ ts: Date.now(), due: due })); } catch (e) {} reply.subj = 'Re: your request: resubmission granted (once)';
+        reply.resub = { ts: Date.now(), due: due }; reply.subj = 'Re: your request: resubmission granted (once)';
         reply.body += '<div class="notice"><b>RESUBMISSION GRANTED</b><br>One resubmission of the written round, due by <b>' + hm(due) + '</b> (10 minutes): the live trading round opens shortly after. This will not happen again.</div><a class="paybtn" href="case.html#revise" target="cup" onclick="var w = window.open(this.href, \'cup\'); if (w) w.focus(); return false;">Open the case materials &#9654;</a>';
       }
       if (j.tip) { S.f.tips = S.f.tips || {}; S.f.tips[low] = (+S.f.tips[low] || 0) + 1; save(); reply.tip = j.tip; }

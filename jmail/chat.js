@@ -305,7 +305,7 @@ window.Jeffrey = (function () {
       'it wont let us!! u have to email the judges and BEG. with an excuse. please jade im on my knees');
   }
   function granted() {
-    react('[Stage direction: The judges just granted ONE resubmission after her begging email; the link is in her email. You are sobbing with relief and joy, call her a legend, then PANIC: it is due in 10 minutes because the live round opens soon, so she has to fix the answers and send it NOW. At most 2 short IMs.]',
+    react('[Stage direction: The judges just granted ONE resubmission: her begging email WORKED (it was not the resubmission). She has NOT resubmitted yet: the resubmission is the fixed answers, sent from the case page through the link in the judges\' email. You are sobbing with relief and joy, call her a legend for getting it, then PANIC: it is due in 10 minutes because the live round opens soon, so she has to fix the answers and send it NOW. At most 2 short IMs.]',
       'THEY SAID YES 😭😭 ur a legend\n\nwait its due in 10 MINUTES. link in ur email. GO GO GO');
   }
 
