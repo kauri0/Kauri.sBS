@@ -139,6 +139,10 @@
   /* 1990s furniture */
   .counter { position: fixed; top: 2.6rem; right: 1rem; z-index: 5; font: 11px Tahoma, Arial, sans-serif; color: #ccc; text-align: center; }
   #mailtoast { position: fixed; left: 18px; bottom: 64px; z-index: 60; max-width: min(440px, 90vw); background: #323232; color: #fff; font: 14px Arial, sans-serif; padding: 12px 16px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.4); cursor: pointer; display: none; }
+  .bmpop { position: fixed; z-index: 2147483000; width: min(420px, 92vw); background: #c0c0c0; border: 2px outset #fff; box-shadow: 3px 3px 0 #000; font: 12px Tahoma, Arial, sans-serif; animation: popin .25s ease; }
+  .bmpop .tb { background: linear-gradient(90deg, #800000, #d01010); color: #fff; font-weight: bold; font-size: 16px; letter-spacing: .5px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; }
+  .bmpop .tb i { font-style: normal; background: #c0c0c0; color: #000; border: 2px outset #fff; width: 16px; height: 14px; line-height: 12px; text-align: center; cursor: pointer; }
+  .bmpop img { display: block; width: calc(100% - 12px); margin: 6px; border: 2px inset #fff; }
   #mailtoast.on { display: block; animation: popin .25s ease; } #mailtoast b { color: #8ab4f8; } #mailtoast i { font-style: normal; margin-left: 10px; opacity: .7; }
   .counter b { display: block; margin-top: 3px; font: bold 18px "Courier New", monospace; letter-spacing: 3px; color: #6dff9a; background: #000; border: 2px inset #888; padding: 1px 6px; }
   .pop98 { position: fixed; z-index: 40; width: min(290px, 86vw); background: #c0c0c0; border: 2px outset #fff; box-shadow: 3px 3px 0 #000; font: 12px Tahoma, "MS Sans Serif", Arial, sans-serif; color: #000; animation: popin .25s cubic-bezier(.2,1.6,.4,1); }
@@ -223,6 +227,7 @@
 </main>
 
 <div id="mailtoast"></div>
+<div id="bmpops"></div>
 <div class="counter">YOU ARE VISITOR<b id="ctr">0000000</b></div>
 <div class="marquee bot"><div id="mq"></div></div>
 
@@ -1048,6 +1053,24 @@ function play(n, t0) {
     }
     seen = ms.length;
   });
+})();
+/* "you've got blackmail": Jeffrey chat screenshots pop up after the chaos starts (operator 2026-12-28) */
+(function () {
+  const BM = [['assets/blackmail-hum.png', 240 + Math.random() * 40], ['assets/blackmail-shit.png', 420 + Math.random() * 90]];   // rare: from 4 min into the chaos, the second ~3-4 min later (operator 2026-12-28)
+  const shown = new Set();
+  function pop(src, i) {
+    const w = document.createElement('div'); w.className = 'bmpop';
+    w.style.left = 'calc(50% - min(210px, 46vw) + ' + (i * 40 - 20) + 'px)'; w.style.top = (14 + i * 9) + 'vh';
+    w.innerHTML = '<div class="tb"><span>&#128206; YOU\'VE GOT BLACKMAIL</span><i title="Close">&times;</i></div><img alt="" src="' + src + '">';
+    w.querySelector('i').onclick = () => w.remove(); $('bmpops').appendChild(w);
+    try { const a = ac(), t = a.currentTime, g = a.createGain(); g.gain.value = .09; g.connect(a.destination);
+      [[620, 0], [470, .16]].forEach(f => { const o = a.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f[0], t + f[1]); o.connect(g); o.start(t + f[1]); o.stop(t + f[1] + .13); }); } catch (x) {}
+  }
+  setTimeout(function tick() {
+    setTimeout(tick, 1000);
+    const c = +(localStorage.getItem('bday_chaos') || 0); if (!c || !unlocked || !play.t0 || calmDown.on) return;
+    BM.forEach(([src, s], i) => { if (!shown.has(i) && Date.now() - c >= s * 1000) { shown.add(i); pop(src, i); } });
+  }, 1000);   // not at once: unlocked and play are declared further down this script
 })();
 /* a browser that blocks sound until a tap or key starts the music on the first one */
 (function () {
