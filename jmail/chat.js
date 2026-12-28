@@ -304,8 +304,9 @@ window.Jeffrey = (function () {
     if (away) return comeBack(text, canned);
     stage = { text: text, canned: canned }; pump();
   }
-  function memoSent() {
-    if (!pendingSub) return;
+  function memoSent(resub) {
+    if (resub) { pendingSub = null; return react('[Stage direction: She has just RESUBMITTED the fixed answers to the judges (the one resubmission the panel granted after she begged). You are both waiting for the verdict, which comes by email. Thank her, nervous and hopeful. At most 2 short IMs.]', 'ok its in. im shaking. thank u jade 🙏', 'the resubmission'); }
+    if (!pendingSub) pendingSub = { sec: 'Section 4', msg: '[She submitted the memo to the judges again]', canned: 'ok its sent. fingers crossed' };
     var sub = pendingSub; pendingSub = null;
     react(sub.msg + '\n[Stage direction: ' + (!signedOn ? 'You have just sent her your first message: "' + INTRO + '". Do not greet her again. ' : '') +
       'She has just emailed this memo to the judging panel. You are both waiting for their verdict, which comes by email. React to the memo like a teammate, pointing at something specific, maybe nervous about the judges. At most 2 short IMs.]', sub.canned, sub.sec);
@@ -313,11 +314,11 @@ window.Jeffrey = (function () {
   function judged(pass, crit) {
     var c = String(crit || '').replace(/\s+/g, ' ').slice(0, 500);
     react(pass ? '[Stage direction: The judges just emailed her: the team ADVANCED to the live trading round! Part of their critique: "' + c + '". Be all excited, something like "we made it through! lets go!", maybe one jab at a line of the critique. The link to the live trading round is in her email. At most 2 short IMs.]'
-               : '[Stage direction: The judges just emailed her: the written round FAILED and decisions are final. Part of their critique: "' + c + '". You are CRYING (say so: sobbing, "im literally crying", tears on the keyboard) and BEGGING her: please please email the judges (judges@sws.auckland.ac.nz) and beg them to let us resubmit. It has to be serious grovelling WITH an excuse, any excuse (suggest one or two ridiculous ones). This Cup means everything to you. At most 3 short IMs.]',
-      pass ? 'WE MADE IT THROUGH!! lets goooo. link is in ur email' : 'im literally crying rn. jade PLEASE email the judges and beg them to let us resubmit. like properly beg. make up an excuse. anything. PLEASE');
+               : '[Stage direction: The judges just emailed her: the written round FAILED and decisions are final. Part of their critique: "' + c + '". You are CRYING (say so: sobbing, "im literally crying", tears on the keyboard) and BEGGING her: please please email the judges (judges@sws.auckland.ac.nz) and beg them to let us resubmit (suggest one or two ridiculous excuses). This Cup means everything to you. At most 3 short IMs.]',
+      pass ? 'WE MADE IT THROUGH!! lets goooo. link is in ur email' : 'im literally crying rn. jade PLEASE email the judges (judges@sws.auckland.ac.nz) and beg them to let us resubmit. make up an excuse. anything. PLEASE');
   }
   function blocked() {
-    react('[Stage direction: She just tried to resubmit, but the page says submissions are closed and decisions are final. Still crying, beg her again to email the judges (judges@sws.auckland.ac.nz) and grovel with an excuse. At most 2 short IMs.]',
+    react('[Stage direction: She just tried to resubmit, but the page says submissions are closed and decisions are final. Still crying, beg her again to email the judges (judges@sws.auckland.ac.nz) and ask for another chance. At most 2 short IMs.]',
       'it wont let us!! u have to email the judges and BEG. with an excuse. please jade im on my knees');
   }
   function granted() {

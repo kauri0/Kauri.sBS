@@ -284,11 +284,20 @@ function sendToJudges() {
   }
   sentTs = Date.now();
   try { localStorage.removeItem('cup_verdict'); localStorage.setItem('cup_sub', JSON.stringify({ ts: sentTs, team: team, captain: sessionStorage.getItem('captain') || 'Jade', answers: answers() })); } catch (e) {}
-  if (window.Jeffrey) Jeffrey.memoSent();
-  tx.textContent = 'Thanks for your submission.\n\nThe judges are reviewing all entries and will get back to you shortly.\n\nYou may close this tab.';
+  var resub = false; try { resub = !!localStorage.getItem('cup_resub'); } catch (e) {}
+  if (window.Jeffrey) Jeffrey.memoSent(resub);
+  tx.textContent = 'Thanks for your submission.\n\nThe judges are reviewing all entries and will get back to you by email shortly.';
   v.style.display = 'grid';
 }
-addEventListener('storage', function (e) { if (e.key === 'cup_resub' && e.newValue && window.Jeffrey) Jeffrey.granted(); });
+/* Jeffrey hears about each verdict and each grant exactly once, even if this tab was closed when it arrived (operator 2026-12-28: the loop broke) */
+function jeffreyCatchUp() {
+  if (!window.Jeffrey) return;
+  var r = null, g = null, sub = null; try { r = JSON.parse(localStorage.getItem('cup_verdict') || 'null'); g = JSON.parse(localStorage.getItem('cup_resub') || 'null'); sub = JSON.parse(localStorage.getItem('cup_sub') || 'null'); } catch (e) {}
+  if (r && sub && r.ts === sub.ts && localStorage.getItem('cup_jv') !== String(r.ts)) { localStorage.setItem('cup_jv', String(r.ts)); Jeffrey.judged(r.pass, r.crit); return; }
+  if (g && g.ts && !(sub && sub.ts > g.ts) && localStorage.getItem('cup_jg') !== String(g.ts)) { localStorage.setItem('cup_jg', String(g.ts)); Jeffrey.granted(); }
+}
+addEventListener('storage', function (e) { if ((e.key === 'cup_resub' || e.key === 'cup_verdict') && e.newValue) jeffreyCatchUp(); });
+setTimeout(jeffreyCatchUp, 3000);
 /* the resubmission deadline (operator 2026-12-21): a countdown until she resubmits; late is only nagged, never refused */
 (function () {
   var el = document.createElement('div'); el.id = 'resubdue';
@@ -307,7 +316,6 @@ addEventListener('storage', function (e) {
   if (e.key !== 'cup_verdict' || !e.newValue) return;
   var r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
   if (!r || r.ts !== sentTs) return;
-  if (window.Jeffrey) Jeffrey.judged(r.pass, r.crit);
 });
 function goLive() {
   var r = null; try { r = JSON.parse(localStorage.getItem('cup_verdict') || 'null'); } catch (e) {}
