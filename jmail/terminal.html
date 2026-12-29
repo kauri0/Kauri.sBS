@@ -703,7 +703,6 @@ function netOn(x) { return openPos().reduce(function (a, p) { return p.x === x ?
 function companyStory() {
   var held = openPos().map(function (p) { return p.x; }), x = held.length && Math.random() < .55 ? pick(held) : Math.random() < .35 ? pick(S.slice(0, CORE)) : pick(S);
   var fav = Math.sign(netOn(x)), items = NEWS[x.s].items, pool = items;
-  if (openPos().some(function (p) { return p.x === x && p.loser; })) fav = -fav;   // the first bet's news goes against her
   if (netOn(x) > 0 && x.s === 'JADE') fav = -1; if (netOn(x) > 0 && x.s === 'KAUR') fav = 1;   // the house rig
   if (fav) {
     var good = items.filter(function (it) { return it.imp * fav > 0; }), bad = items.filter(function (it) { return it.imp * fav < 0; });
@@ -770,14 +769,10 @@ setInterval(function () {
     if (d !== x.hdir) { x.hdir = d; x.held = 0; x.luck = Math.random() < .8 ? 1 : -1; } else if (d) x.held++;   // each new position: 80% it goes her way, 20% against (operator 2026-12-22; was always)
     var drift = d * (x.luck || 1) * x.v * .08 * Math.min(1, x.held / 50);
     openPos().forEach(function (p) { if (p.x === x && upnl(p) < -.4 * p.margin) drift += dir(p) * x.v * .5; });   // "support": losses bounce before they get big
-    openPos().forEach(function (p) {                                   // the first bet: slides to about -20% of its margin over ~1 min, then sits there
-      if (p.x !== x || !p.loser) return; var r = upnl(p) / p.margin, ramp = Math.min(1, x.held / 30);
-      drift = r > -.2 ? -dir(p) * Math.max(x.v * .1, .0012 / p.lev) * ramp : r < -.24 ? dir(p) * x.v * .2 : 0;
-    });
     openPos().forEach(function (p) {                                   // the house rig (operator 2026-12-20): long JADE always loses, long KAUR always wins big
       if (p.x !== x || p.side === 'SELL') return; var ramp = Math.min(1, x.held / 30);
       if (x.s === 'JADE') drift = upnl(p) < -.4 * p.margin ? 0 : -x.v * .15 * ramp;     // bleeds to about -40% of margin and hovers
-      if (x.s === 'KAUR') drift = x.v * .3 * ramp;                                       // overrides the first-bet loss too
+      if (x.s === 'KAUR') drift = x.v * .3 * ramp;
     });
     drift += x.s === 'JADE' ? -x.v * .012 : x.s === 'KAUR' ? x.v * .012 : 0;           // their walks lean down / up even when she holds nothing
     if (TIP && TIP.sym === x.s) {
@@ -834,7 +829,7 @@ function placeOrder() {
     var lp = num($('limit').value);
     if (lp > 0) { entry = lp; x.p = lp; rec(x); msg = 'LIMIT FILLED @ ' + px(lp) + ' (THE MARKET CAME TO YOU)'; }
   }
-  var p = { id: nextId++, x: x, side: side, lev: L, margin: m, notional: m * L, entry: entry, open: true, status: 'OPEN', loser: nextId === 2 };
+  var p = { id: nextId++, x: x, side: side, lev: L, margin: m, notional: m * L, entry: entry, open: true, status: 'OPEN' };
   positions.push(p); say(msg); setTimeout(snd.fill, 120);
   if (p.id === 1) hamishFirst(p);
   if (L >= OVER_LEV || exposure() >= OVER_EXPOSURE * Math.max(equity(), 1)) {
@@ -1040,7 +1035,16 @@ function save() {
     localStorage.setItem('cup_term', JSON.stringify(st));
   } catch (e) {}
 }
-setInterval(save, 2000); addEventListener('pagehide', save);
+var saveIv = setInterval(save, 2000); addEventListener('pagehide', save);
+/* hidden one-time reset (operator 2026-12-29): a click on the clock, once per Cup (localStorage cup_reset1), starts a new trading day.
+   Only the terminal is cleared: Jmail, the registration, the account opening and any crash already emailed stay as they are. */
+$('clock').onclick = function () {
+  try { if (localStorage.getItem('cup_reset1')) return; } catch (e) { return; }
+  if (!confirm('RESET TRADING SESSION?\n\nYour account goes back to $100,000 and all positions are cleared. This can be done once only.')) return;
+  clearInterval(saveIv); removeEventListener('pagehide', save);
+  try { ['cup_term', 'cup_rugged', 'cup_actor'].forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('cup_reset1', '1'); } catch (e) {}
+  location.reload();
+};
 if (ST) {
   mode = ST.mode || '5M'; [].forEach.call($('tfs').children, function (a) { a.classList.toggle('on', a.getAttribute('data-tf') === mode); });
   if (defaulted && rugPos) {
