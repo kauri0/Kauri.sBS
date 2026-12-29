@@ -1036,13 +1036,12 @@ function save() {
   } catch (e) {}
 }
 var saveIv = setInterval(save, 2000); addEventListener('pagehide', save);
-/* hidden one-time reset (operator 2026-12-29): a click on the clock, once per Cup (localStorage cup_reset1), starts a new trading day.
+/* hidden reset (operator 2026-12-29): a click on the clock starts a new trading day, as often as she likes.
    Only the terminal is cleared: Jmail, the registration, the account opening and any crash already emailed stay as they are. */
 $('clock').onclick = function () {
-  try { if (localStorage.getItem('cup_reset1')) return; } catch (e) { return; }
-  if (!confirm('RESET TRADING SESSION?\n\nYour account goes back to $100,000 and all positions are cleared. This can be done once only.')) return;
+  if (!confirm('RESET TRADING SESSION?\n\nYour account goes back to $100,000 and all positions are cleared.')) return;
   clearInterval(saveIv); removeEventListener('pagehide', save);
-  try { ['cup_term', 'cup_rugged', 'cup_actor'].forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('cup_reset1', '1'); } catch (e) {}
+  try { ['cup_term', 'cup_rugged', 'cup_actor'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
   location.reload();
 };
 if (ST) {

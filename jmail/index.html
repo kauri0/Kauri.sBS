@@ -168,7 +168,7 @@ window.name = 'jmail';
 var NAME = 'Jade', ME = 'jade@jmail.com', COMMITTEE = 'cup@sws.auckland.ac.nz', PRIYA = 'priya.nair@jmail.com', KAURI = 'kauribmann@jmail.com';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = 86400000;
 if (/[?&]new\b/.test(location.search)) {
-  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog', 'cup_jv', 'cup_jg', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak', 'bday_unlock', 'bday_chaos', 'jeffrey_gone', 'cup_reset1'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['jm', 'cup_reg', 'cup_trade', 'cup_sub', 'cup_verdict', 'cup_resub', 'cup_kyc', 'cup_signup', 'cup_tip', 'cup_prog', 'cup_jv', 'cup_jg', 'hamish_live', 'hamish_in', 'cup_term', 'cup_seed', 'cup_rugged', 'cup_actor', 'cup_equity', 'cup_peak', 'bday_unlock', 'bday_chaos', 'jeffrey_gone'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   try { sessionStorage.clear(); } catch (e) {}
   history.replaceState(null, '', './');
 }
