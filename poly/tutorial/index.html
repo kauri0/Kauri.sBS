@@ -1,0 +1,382 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Olympiad | Tutorial Island</title><style>/* THE board palette, for every board on every page (operator 2026-09-23: "ensure all boards use the same scheme", then "the boards used on boards page should be the default for everything"). These are the /boards values, now the only ones. The board does NOT follow dark mode, which is what Lichess does too: board theme and UI theme are two independent settings there. /boards draws its squares with these; /game/<id> builds its checker from them; --sq-lm-* is the last-move highlight. */
+:root{--sq-light:#ecdcc0;--sq-dark:#b08a63;--sq-lm-light:#f3e27a;--sq-lm-dark:#d4b94a}
+body{font-family:system-ui,Segoe UI,Helvetica,Arial,sans-serif;margin:24px;color:#222;background:#fff}@media (max-width:700px){body{margin:12px}}h1{font-size:20px}h2{font-size:16px;margin-top:28px}
+table.grid{border-collapse:collapse;font-size:13px}table.grid th,table.grid td{border:1px solid #ddd;padding:4px 8px;text-align:right}table.grid td:first-child,table.grid th:first-child{text-align:left}
+.nav{margin:0 0 14px;font-size:13px}.nav a,.nav b{display:inline-block;padding:5px 10px;margin-right:4px;border:1px solid #cfd8e3;border-radius:4px;text-decoration:none}.nav b{background:#1f4e79;color:#fff;border-color:#1f4e79}.meta{color:#555;font-size:12px}.note{color:#b03a2e;font-size:12px}svg{display:block;max-width:100%}a{color:#1f4e79}.pc.white.pawn{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==")}.pc.white.bishop{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==")}.pc.white.knight{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==")}.pc.white.rook{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=")}.pc.white.queen{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=")}.pc.white.king{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==")}.pc.black.pawn{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==")}.pc.black.bishop{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+")}.pc.black.knight{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==")}.pc.black.rook{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=")}.pc.black.queen{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+")}.pc.black.king{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4=")}
+.bd{width:230px}.row{display:flex;gap:4px;align-items:stretch}
+.ev{width:12px;flex:0 0 12px;display:flex;flex-direction:column;border:1px solid #9aa4ae;border-radius:2px;overflow:hidden;background:repeating-linear-gradient(45deg,#f1f3f5,#f1f3f5 3px,#e3e7eb 3px,#e3e7eb 6px)}
+.ev i{display:block}.ev .l{background:#2b2b2b}.ev .d{background:#9aa0a6}.ev .w{background:#fff}
+.ev.ratings{opacity:.55}
+.wdl{font-size:11px;color:#555;padding:1px 1px 0 17px;font-variant-numeric:tabular-nums;white-space:nowrap}.wdl b{color:#222}.wdl .src{color:#1f4e79}.wdl .none{color:#aaa}
+.pl{display:flex;justify-content:space-between;gap:6px;font-size:12px;line-height:1.35;padding:2px 1px;white-space:nowrap;overflow:hidden}
+.pl .nm{overflow:hidden;text-overflow:ellipsis}.pl .fed{color:#1f4e79;font-weight:600;margin-right:4px}
+/* the title reads as a rank, not a warning (operator 2026-09-24): the same blue as the federation, not ochre */
+.pl .ttl{color:#1f4e79;margin-right:3px}
+.pl .rt{color:#777;margin-right:5px;font-variant-numeric:tabular-nums}
+.pl .clk{font-variant-numeric:tabular-nums;color:#555;padding:0 4px;border-radius:3px}.pl .clk.move{background:#222;color:#fff}
+.pl.won .nm{font-weight:700}
+.cap{font-size:11px;color:#777;padding:0 1px 0 17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame{position:relative;border:4px solid #c9d1da;border-radius:3px}
+.frame.finished{border-color:#8a949e}
+.grid8{display:grid;grid-template-columns:repeat(8,26px);grid-template-rows:repeat(8,26px)}
+.sq{width:26px;height:26px;position:relative;user-select:none}
+.sq.l{background:var(--sq-light)}.sq.d{background:var(--sq-dark)}.sq.lm.l{background:var(--sq-lm-light)}.sq.lm.d{background:var(--sq-lm-dark)}
+.pc{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center}
+.frame.finished .grid8{opacity:.55}
+.res{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;background:rgba(20,24,28,.86);color:#fff;padding:7px 4px;font-size:13px}
+.res b{display:block;font-size:19px;letter-spacing:1px}
+a.bd{display:block;color:inherit;text-decoration:none;cursor:pointer}a.bd:hover .frame{border-color:#1f4e79}a.bd:hover .pl .nm{text-decoration:underline}
+html[data-theme="dark"] .pl .fed,html[data-theme="dark"] .pl .ttl{color:#8ab4e8}
+html[data-theme="dark"] .pl .rt,html[data-theme="dark"] .pl .clk,html[data-theme="dark"] .wdl{color:#9aa4ae}
+
+
+#prob{max-width:1000px}
+// min-height holds the bar's height steady whether or not it's carrying a button (e.g. "Jump to latest" appearing/
+// disappearing on the live bar) so the chart below it doesn't jump when the bar's content changes (operator 2026-09-26)
+.pc-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;padding:5px 9px;border-radius:4px;margin:0 0 8px;min-height:30px;box-sizing:border-box}
+.pc-status.live{background:#e9f4ec;color:#1e5c33}
+.pc-status.asof{background:#eef2f8;color:#28415e}
+.pc-status.replay{background:#f6eef8;color:#4a2c57}
+.pc-status.hist{background:#fdf6e6;color:#6b5320}
+.pc-dot{width:8px;height:8px;border-radius:50%;background:#1e7a3c;display:inline-block;animation:pcpulse 2s infinite}
+@keyframes pcpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pc-tools,.pc-presets,.pc-replay,.pc-drawers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.pc-group{display:inline-flex;align-items:center;gap:4px}
+.pc-btn{font:inherit;font-size:12px;padding:3px 9px;border:1px solid #c9d2dc;background:#fff;color:#28415e;border-radius:4px;cursor:pointer}
+.pc-btn:hover{background:#f2f6fb}
+.pc-btn.on{background:#2a78d6;border-color:#2a78d6;color:#fff}
+.pc-rounds{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:4px 0 2px}
+.pc-chip{font:inherit;font-size:11px;padding:2px 7px;border:1px solid #d8dee6;background:#fff;color:#4a5765;border-radius:10px;cursor:pointer}
+.pc-chip:hover{background:#eef3f9;border-color:#9fb4cc}
+.pc-chip.on{background:#28415e;border-color:#28415e;color:#fff}
+.pc-chip.future{color:#9aa4ae;border-style:dashed}
+.pc-chip.wide{margin-left:6px}
+.pc-meta{font-size:11px;color:#666}
+.pc-hint{font-size:12px;background:#eef4fb;border:1px solid #bcd4ee;color:#28415e;padding:4px 9px;border-radius:4px;margin:2px 0 4px}
+.pc-tip{position:absolute;display:none;pointer-events:none;background:#fff;border:1px solid #cfd8e3;border-radius:4px;padding:6px 8px;font-size:12px;color:#222;box-shadow:0 2px 6px rgba(0,0,0,.12);white-space:nowrap;z-index:5}
+.pc-sw{display:inline-block;width:10px;height:3px;vertical-align:middle;margin-right:5px}
+.pc-tipmkt{color:#555;border-top:1px solid #eee;margin-top:3px;padding-top:2px}
+.pc-hist{font-size:12px;background:#fdf6e6;border:1px solid #e8d9a8;color:#6b5320;padding:4px 9px;border-radius:4px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pc-drawerbox{border:1px solid #dde3ea;border-radius:5px;padding:9px;margin:8px 0;background:#fcfdfe}
+.pc-drawerhead{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:7px}
+.pc-drawerhead .pc-odds{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.pc-standingsbox .pc-drawerhead{margin-bottom:3px}
+.pc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pc-cards .bd{width:auto;min-width:0}
+.pc-card.bd{width:auto;min-width:0}
+@media (max-width:900px){.pc-cards{grid-template-columns:repeat(2,1fr)}}
+.pc-card{display:block;border:1px solid #e2e7ec;border-radius:4px;padding:6px 7px;font-size:12px;text-decoration:none;color:inherit;background:#fff}
+.pc-card:hover{border-color:#2a78d6;background:#f7fafd}
+.pc-cardhead{font-weight:700;font-size:11px;color:#666;margin-bottom:3px}
+.pc-wdl{display:flex;height:13px;margin-top:5px;border-radius:2px;overflow:hidden;font-size:9px;line-height:13px;text-align:center}
+.pc-wdl .pc-w{background:#f0f0f0;color:#222}
+.pc-wdl .pc-dr{background:#9aa4ae;color:#fff}
+.pc-wdl .pc-b{background:#333;color:#fff}
+.pc-evals{display:flex;flex-direction:column;gap:3px}
+.pc-evalkey{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 4px 52px}
+.pc-blegend{font:inherit;font-size:11px;padding:1px 7px;border:1px solid #d8dee6;background:#fff;color:#4a5765;border-radius:10px;cursor:pointer}
+.pc-blegend:hover{background:#eef3f9}
+.pc-blegend.on{background:#28415e;border-color:#28415e;color:#fff}
+.pc-blegend.pc-matchchip{font-weight:700}   /* selectable since 2026-09-25 */
+/* the match pair on the eval chart takes the theme's ink, and its chip carries the same swatch */
+.pc-sw.pc-matchline-sw{height:3px}   /* its colour is inline: the followed team's (2026-09-26; was the theme's ink) */
+.pc-evalhit{cursor:crosshair}
+.pc-evalwrap{position:relative}   /* the eval chart, its crosshair and its hover box, both HTML over the svg so a rebuild never blanks them */
+.pc-evalcross{position:absolute;display:none;width:0;border-left:1px solid #555;pointer-events:none}
+html[data-theme="dark"] .pc-evalcross{border-left-color:#9aa4ae}
+.pc-hqtip.pc-hqlinks{pointer-events:auto}.pc-hqtip a{color:#0f6e6b}
+.pc-selval{fill:#0f6e6b;font-weight:600}   /* the selected board's figure beside the match's, in the selection green */
+/* the standings drawer: a compact table, numbers right-aligned, the followed team in bold. Its natural width, not
+   the drawer's (operator 2026-09-26: "Less space between columns, don't need to take the full width. Makes it seem
+   too important"; reversing his 2026-09-25 "we can use more horizontal space") */
+table.pc-standings{border-collapse:collapse;font-size:12.5px;margin-top:2px;width:auto}
+table.pc-standings th{font-weight:600;color:#666;text-align:left;padding:2px 12px 4px 0;border-bottom:1px solid #dde3ea;white-space:nowrap}
+table.pc-standings th .pc-hq{margin-left:3px;vertical-align:0}
+table.pc-standings td{padding:2px 12px 2px 0;white-space:nowrap}
+table.pc-standings th.n,table.pc-standings td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.pc-standings tr.me td{font-weight:700}
+table.pc-standings tr.pc-gap td{color:#9aa4ae;text-align:center}
+.pc-more{margin-top:6px}
+/* the tile buttons (Move tile up, Close) sit at the right end of every tile's head */
+.pc-headspace{flex:1 1 auto}
+.pc-evalline{cursor:pointer}
+.pc-mini{margin:5px 0}
+.pc-key{font-size:10px;color:#666;margin-left:9px;white-space:nowrap}
+.pc-fact{font-size:11px;color:#444;margin-left:10px;white-space:nowrap}
+.pc-evalhead{margin-bottom:5px;font-size:12px}
+/* the "?" help marks (operator 2026-09-24): the game page's .hq/.hqtip, restated for this page's classes */
+.pc-hq{position:relative;display:inline-block;width:15px;height:15px;line-height:13px;text-align:center;font-size:10px;font-weight:700;color:#666;border:1px solid #c9d2dc;border-radius:50%;cursor:help;vertical-align:1px;margin-left:4px;user-select:none}
+.pc-hq:hover,.pc-hq:focus{color:#0f6e6b;border-color:#0f6e6b;outline:none}
+.pc-hqtip{display:none;position:absolute;left:18px;top:-6px;z-index:40;width:280px;padding:8px 10px;background:#fff;color:#222;border:1px solid #cfd8e3;border-radius:4px;box-shadow:0 3px 12px rgba(0,0,0,.18);font:400 12.5px/1.45 system-ui,Segoe UI,sans-serif;text-align:left;white-space:normal;pointer-events:none}
+.pc-hq:hover .pc-hqtip,.pc-hq:focus .pc-hqtip{display:block}
+/* the Stockfish line takes the theme's ink, so it shows on the dark page too */
+.pc-drawseg{fill:#dfe3e8}.pc-sfline{stroke:#222}.pc-sfval{fill:#222}.pc-sw.pc-sfline-sw{background:#222}
+/* No rank numbers or file letters (operator 2026-09-23). They were also the ONLY visible difference between the
+   four boards: chessground flips a board so the followed team is on top, which reverses the files on the two games
+   where that team has Black, so two cards read A-H and two H-A. Hiding them makes all four identical, which is what
+   report/boards_page.mjs already looks like - its grid draws no coordinates either. */
+.pc-card .ev{flex:0 0 12px;display:flex;flex-direction:column;border:1px solid #9aa4ae;border-radius:2px;overflow:hidden;background:repeating-linear-gradient(45deg,#f1f3f5,#f1f3f5 3px,#e3e7eb 3px,#e3e7eb 6px)}
+.pc-card .pc-cardhead{color:#777;font-weight:400}
+.pc-evaldetail::after{content:"";display:block;clear:both}
+.pc-evallabel{font-size:11px;color:#555;padding-left:52px}
+.pc-evaldetail{margin-top:9px;border-top:1px solid #e2e7ec;padding-top:8px;font-size:12px}
+.pc-evalgrid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:5px}
+.pc-evalfacts div{margin:2px 0}
+#pc-tablenote{font-size:11px;color:#666;margin:4px 0}
+html[data-theme="dark"] .pc-btn{background:#1f252c;border-color:#3a434d;color:#9fc4ee}
+html[data-theme="dark"] .pc-btn:hover{background:#28303a}
+html[data-theme="dark"] .pc-btn.on{background:#2a5a8a;border-color:#2a5a8a;color:#fff}
+html[data-theme="dark"] .pc-chip{background:#1f252c;border-color:#3a434d;color:#aab3bc}
+html[data-theme="dark"] .pc-chip.on{background:#3d5f85;border-color:#3d5f85;color:#fff}
+html[data-theme="dark"] .pc-status.live{background:#17301f;color:#7fd39a}
+html[data-theme="dark"] .pc-status.asof{background:#1c2733;color:#9fc4ee}
+html[data-theme="dark"] .pc-status.replay{background:#2a2033;color:#d0a8e0}
+html[data-theme="dark"] .pc-status.hist{background:#3a3220;color:#f0d48a}
+html[data-theme="dark"] .pc-hist{background:#3a3220;border-color:#6b5a2a;color:#f0d48a}
+html[data-theme="dark"] .pc-hint{background:#1c2733;border-color:#2e3d4d;color:#9fc4ee}
+html[data-theme="dark"] .pc-drawerbox,html[data-theme="dark"] .pc-card{background:#1b1f24;border-color:#2e353d}
+html[data-theme="dark"] .pc-tip{background:#1f252c;color:#dde3ea;border-color:#3a434d}
+html[data-theme="dark"] .pc-meta,html[data-theme="dark"] .pc-evallabel{color:#9aa4ae}
+html[data-theme="dark"] .pc-blegend{background:#1f252c;border-color:#3a434d;color:#aab3bc}
+html[data-theme="dark"] .pc-blegend.on{background:#3d5f85;border-color:#3d5f85;color:#fff}
+html[data-theme="dark"] .pc-evalname{fill:#dde3ea}
+html[data-theme="dark"] .pc-drawseg{fill:#f2f4f6}html[data-theme="dark"] .pc-sfline{stroke:#e3e8ec}html[data-theme="dark"] .pc-sfval{fill:#e3e8ec}html[data-theme="dark"] .pc-sw.pc-sfline-sw{background:#e3e8ec}
+html[data-theme="dark"] .pc-hqtip a{color:#4fc2bc}
+html[data-theme="dark"] .pc-selval{fill:#4fc2bc}
+html[data-theme="dark"] table.pc-standings th{color:#9aa4ae;border-color:#2e353d}
+html[data-theme="dark"] .pc-hq{color:#aab3bc;border-color:#3a434d}
+html[data-theme="dark"] .pc-hq:hover,html[data-theme="dark"] .pc-hq:focus{color:#4fc2bc;border-color:#4fc2bc}
+html[data-theme="dark"] .pc-hqtip{background:#1f252c;color:#dde3ea;border-color:#3a434d}
+html[data-theme="dark"] .pc-key,html[data-theme="dark"] .pc-fact{color:#aab3bc}
+html[data-theme="dark"] html[data-theme="dark"] /* ── dark mode for the SVG surfaces (operator 2026-09-23) ────────────────────────────────────────────────────
+   report/theme.mjs remaps a fixed list of colour LITERALS in charts it did not write. These three surfaces are new,
+   so they carry their own rules. A CSS property beats a presentation attribute, which is why classing the element and
+   styling it here is enough and the fill= attributes can stay as the light-mode default. */
+html[data-theme="dark"] .pc-bandlabel,html[data-theme="dark"] .pc-ovlabel{fill:#8a949e}
+html[data-theme="dark"] .pc-ovbg,html[data-theme="dark"] .pc-evalbg{fill:#1b1f24;stroke:#2e353d}
+html[data-theme="dark"] .pc-ovtick{stroke:#2e353d}
+html[data-theme="dark"] .pc-mask{fill:#15181c;fill-opacity:.7}     /* the slider dims what is OUTSIDE the window */
+html[data-theme="dark"] .pc-wdl .pc-w{background:#c9ced4;color:#15181c}
+html[data-theme="dark"] .pc-wdl .pc-b{background:#0c0e10;color:#dde3ea}
+html[data-theme="dark"] .pc-evals .pc-w{fill:#c9ced4}                    /* the eval bars: White stays light on a dark panel */
+html[data-theme="dark"] .pc-evals .pc-b{fill:#0c0e10}
+html[data-theme="dark"] .pc-evals .pc-dr{fill:#6b747d}
+/* THE PHONE (operator 2026-09-27: "visually everything else is pretty bad, so hard to read"; "the boards fall off the
+   screen"). The drawings lay themselves out at the column's width below 700 px (prob_client layout()); here the board
+   diagrams take their card's width instead of a fixed 8 x 26 px (208 px in a 156 px card), and a button keeps its label
+   on one line, the group wrapping instead. The desktop is untouched. */
+@media (max-width:700px){
+.pc-cards .row{min-width:0}
+.pc-cards .frame{flex:1 1 auto;min-width:0}
+.pc-cards .grid8{grid-template-columns:repeat(8,1fr);grid-template-rows:none}
+.pc-cards .sq{width:auto;height:auto;aspect-ratio:1}
+.pc-cards .pl{font-size:11px}
+.pc-group{flex-wrap:wrap}
+.pc-btn{white-space:nowrap}
+}
+
+.st-h{font-size:19px;margin:4px 0 2px}
+.st-wrap{display:grid;grid-template-columns:minmax(0,1000px) 300px;gap:18px;align-items:start}
+.st-main{min-width:0}
+.st-side{position:sticky;top:10px;order:2}
+/* one column: the narration goes ABOVE the chart, not under it (operator 2026-09-25) */
+@media (max-width:1360px){.st-wrap{grid-template-columns:1fr}.st-side{position:static;order:-1}}
+.st-panel{border:1px solid #dde3ea;border-radius:6px;background:#fcfdfe;padding:12px 14px;font-size:14px;line-height:1.5}
+.st-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#666;margin-bottom:6px}
+.st-head b{font-size:15px;color:#222}
+/* the box sizes to the chapter on screen; the other chapters' layers are rendered once and not displayed */
+.st-text{display:block}
+.st-layer.off{display:none}
+.st-layer p{margin:6px 0}
+/* the chapter's question (a line starting ❓), fading in once the tutorial has shown what it shows */
+.st-layer p.st-q{margin:8px 0 2px;padding:4px 9px;border-left:3px solid #c9d2dc;color:#28415e;font-style:italic}
+.st-layer p.st-q .st-team{font-weight:700;font-style:normal}
+.st-asks .st-layer:not(.off){animation:stask .6s ease-in}
+@keyframes stask{from{opacity:0}to{opacity:1}}
+/* a board note beside a card's title, "(why isn't this board moving?)": the card's own text, its answer on hover or tap */
+.st-bnote{position:relative;color:inherit;font:inherit;cursor:help;outline:none}
+.st-bnote:hover,.st-bnote:focus{text-decoration:underline dotted}
+.st-bnote:hover .pc-hqtip,.st-bnote:focus .pc-hqtip{display:block;left:0;top:18px}
+/* a HAND ("you do this"): in its own layer, bobbing; the target is not resized or restyled */
+#st-pointers{position:fixed;inset:0;pointer-events:none;z-index:28}
+.st-ptr{position:fixed;font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.st-ptr.tap{animation:stptrtap .7s ease-in-out infinite alternate}
+@keyframes stptrtap{from{transform:translateY(0)}to{transform:translateY(7px)}}
+/* AUTOCLICK ("the tutorial does the clicking"): an arrow cursor glides to the control, one ring ripples out, the control
+   shows pressed. The arrow's tip is its top-left corner, so the layer is translated to the click point itself. Above
+   the dimming and the note (z 33): a click is never hidden. */
+.st-ghost{position:fixed;left:0;top:0;z-index:33;pointer-events:none;opacity:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:opacity .3s}
+.st-ghost.on{opacity:1}
+.st-ghost svg{display:block}
+.st-ripple{position:fixed;z-index:33;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #0f6e6b;opacity:.9;transform:scale(.15);animation:stripple .6s ease-out forwards}
+@keyframes stripple{to{transform:scale(1);opacity:0}}
+html[data-theme="dark"] .st-ripple{border-color:#4fc2bc}
+/* a right-click (the slider pin): the ripple in the pinned handle's red, and a tag beside the cursor */
+.st-ripple.right,html[data-theme="dark"] .st-ripple.right{border-color:#b03a2e}
+.st-rtag{position:fixed;z-index:33;pointer-events:none;font-size:11px;font-weight:600;color:#fff;background:#b03a2e;border-radius:3px;padding:1px 6px;animation:stask .3s ease-in}
+.st-pressed{transform:scale(.94);filter:brightness(.9);transition:transform .12s,filter .12s}
+/* HIDE ("no clock or stockfish shown for the Tutorial"): the Evaluation tile's plots a story leaves out; with both gone,
+   the panel that holds them goes too */
+body.st-hide-clocks .pc-mini[data-plot="clocks"],body.st-hide-sf .pc-mini[data-plot="sf"],body.st-hide-clocks.st-hide-sf .pc-evaldetail{display:none}
+/* HOVER WITHOUT RESIZING: the page marks the hovered team's end label bold, which widened it and re-sized every
+   spotlight drawn around the labels ("a flicker bug when hovering"); in a story the label does not change at all (the
+   underline that replaced the bold went too, operator 2026-09-27: "we now underline a country's label when we hover");
+   the hovered LINE still thickens */
+.st-wrap .pc-end[font-weight="700"]{font-weight:400}
+/* a locked slider: dimmed, and the pointer says so */
+#pc-ov.st-locked{opacity:.45;cursor:not-allowed}
+#pc-ov.st-locked *{cursor:not-allowed!important}
+/* one row: Back, Pause and Fast forward fit the 300 px box side by side */
+.st-nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px;min-height:30px}
+.st-btn{font:inherit;font-size:12.5px;padding:4px 9px;border:1px solid #c9d2dc;background:#fff;border-radius:4px;cursor:pointer;color:#28415e;white-space:nowrap}
+.st-btn:hover{background:#f2f6fb}
+.st-btn.primary{background:#0f6e6b;border-color:#0f6e6b;color:#fff}
+.st-btn.primary:hover{background:#0c5a58}
+.st-btn:disabled{opacity:.45;cursor:default}
+/* a chapter whose data did not load: Try again, and one line saying so */
+.st-err{font-size:12px;color:#8a4b12}
+html[data-theme="dark"] .st-err{color:#f0b46a}
+/* the speed chips under the controls: the chart's own speeds, no Rewind, no second Play */
+.st-speed{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:6px;min-height:0}
+.st-speedlabel{font-size:11px;color:#8a949e;margin-right:2px}
+.st-chip{font:inherit;font-size:11px;padding:2px 8px;border:1px solid #d8dee6;background:#fff;color:#4a5765;border-radius:10px;cursor:pointer}
+.st-chip:hover{background:#eef3f9}
+.st-chip.on{background:#28415e;border-color:#28415e;color:#fff}
+html[data-theme="dark"] .st-chip{background:#1f252c;border-color:#3a434d;color:#aab3bc}
+html[data-theme="dark"] .st-chip.on{background:#3d5f85;border-color:#3d5f85;color:#fff}
+.st-dots{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.st-dot{width:22px;height:8px;border-radius:4px;border:1px solid #c9d2dc;background:#fff;cursor:pointer;padding:0}
+.st-dot.seen{background:#bcd4d2;border-color:#bcd4d2}
+.st-dot.on{background:#0f6e6b;border-color:#0f6e6b}
+/* the last chapter's links, one per line, the footer under them */
+.st-links{margin-top:8px}
+.st-links a{display:block;margin:4px 0 0;font-size:13px}
+/* the narration box while it is read */
+.st-panel.lit{outline:2px solid #0f6e6b;outline-offset:-1px}
+/* a control the chapter has locked: greyed, no pointer, no hover */
+.pc-btn.st-locked,.pc-btn.st-locked:hover{opacity:.35;cursor:not-allowed;background:#fff;color:#28415e;border-color:#c9d2dc}
+html[data-theme="dark"] .pc-btn.st-locked,html[data-theme="dark"] .pc-btn.st-locked:hover{background:#1f252c;color:#9fc4ee;border-color:#3a434d}
+/* THE SPOTLIGHT: one svg rect through a mask with a hole per lit area; the holes' geometry transitions, so they close in
+   and follow. A fixed element always makes a stacking context, so the layer has a level of its own (30); the note is a
+   body child at 32, above it. The narration box is dimmed with the page. The dimming takes no pointer events; the note does. */
+.st-spot{position:fixed;inset:0;pointer-events:none;z-index:30}
+.st-spot .st-dim{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.st-spot .st-dimrect{fill:#0a0e12;fill-opacity:0;transition:fill-opacity .8s ease-in-out}
+.st-spot.on .st-dimrect{fill-opacity:.55}
+.st-spot.on.lost .st-dimrect,.st-spot.off .st-dimrect{fill-opacity:0}
+.st-spot .st-holerect{transition:x 1s ease-in-out,y 1s ease-in-out,width 1s ease-in-out,height 1s ease-in-out}
+.st-spot .st-hole{position:fixed;pointer-events:none;transition:left 1s ease-in-out,top 1s ease-in-out,width 1s ease-in-out,height 1s ease-in-out}
+.st-bubble{position:fixed;z-index:32;pointer-events:auto;max-width:320px;background:#fff;color:#222;border-radius:6px;padding:10px 14px;font-size:14px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:0;transition:left 1s ease-in-out,top 1s ease-in-out,opacity .6s ease-in-out .4s}
+.st-bubble.on{opacity:1}
+.st-bubble.off{opacity:0;transition:opacity .3s}
+.st-bubble p{margin:0 0 6px}
+.st-bubble .st-nav{margin-top:6px;min-height:0;justify-content:flex-end}   /* the button at the far right */
+/* the narration box is dimmed with the rest of the page while a spotlight is on (operator 2026-09-27: "spotlight no
+   longer needs to highlight the tutorial box"); its buttons still take clicks, the dimming takes none */
+html[data-theme="dark"] .st-bubble{background:#1b1f24;color:#e3e8ec}
+/* the dim in dark mode: #0a0e12 at 55% is barely darker than the dark page itself, so black at a higher opacity */
+html[data-theme="dark"] .st-spot .st-dimrect{fill:#000}
+html[data-theme="dark"] .st-spot.on .st-dimrect{fill-opacity:.72}
+/* the ask before a board card leaves the tutorial for the game page */
+.st-popup{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.st-popup .box{background:#fff;color:#222;border-radius:6px;padding:16px 20px;max-width:440px;font-size:14px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.st-popup .box p{margin:6px 0}
+html[data-theme="dark"] .st-head{color:#9aa4ae}
+html[data-theme="dark"] .st-head b{color:#e3e8ec}
+html[data-theme="dark"] .st-panel{background:#1b1f24;border-color:#2e353d}
+html[data-theme="dark"] .st-btn{background:#1f252c;border-color:#3a434d;color:#9fc4ee}
+html[data-theme="dark"] .st-btn:hover{background:#28303a}
+html[data-theme="dark"] .st-btn.primary{background:#2f8f8a;border-color:#2f8f8a;color:#fff}
+html[data-theme="dark"] .st-dot{background:#1f252c;border-color:#3a434d}
+html[data-theme="dark"] .st-dot.seen{background:#2e4a48;border-color:#2e4a48}
+html[data-theme="dark"] .st-dot.on{background:#4fc2bc;border-color:#4fc2bc}
+html[data-theme="dark"] .st-panel.lit{outline-color:#4fc2bc}
+html[data-theme="dark"] .st-layer p.st-q{border-left-color:#3a434d;color:#9fc4ee}
+html[data-theme="dark"] .st-popup .box{background:#1b1f24;color:#e3e8ec}
+/* THE PHONE (operator 2026-09-27, "do all your follow ups"): the narration box is a strip pinned to the bottom of the
+   screen, so the words and the chart are on screen together instead of a scroll apart. At most 42% of the screen, its
+   own scroll past that; story_client pads the page by its height and keeps spotlight notes above it. */
+@media (max-width:700px){
+.st-side{position:fixed;left:0;right:0;bottom:0;top:auto;order:0;z-index:29;margin:0}
+.st-side .st-panel{max-height:42vh;overflow-y:auto;border-radius:10px 10px 0 0;border-bottom:none;padding:8px 12px 10px;font-size:13.5px;box-shadow:0 -4px 18px rgba(0,0,0,.28)}
+.st-side .st-head{margin-bottom:2px}
+.st-side .st-dots{margin-top:6px}
+.st-bubble{max-width:calc(100vw - 16px);box-sizing:border-box}
+}
+</style><style>
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#15181c;color:#dde3ea}
+html[data-theme="dark"] a{color:#8ab4e8}
+html[data-theme="dark"] .meta{color:#9aa4ae}
+html[data-theme="dark"] .note{color:#f08a7e}
+html[data-theme="dark"] .nav a,html[data-theme="dark"] .nav b{border-color:#3a434d}
+html[data-theme="dark"] .nav b{background:#2a5a8a;border-color:#2a5a8a;color:#fff}
+html[data-theme="dark"] table.grid th,html[data-theme="dark"] table.grid td{border-color:#353c44}
+html[data-theme="dark"] [style*="background:#e8eef5"]{background:#243240 !important}
+html[data-theme="dark"] [style*="background:#fff4d6"]{background:#3a3220 !important;color:#f0d48a !important;border-color:#6b5a2a !important}
+html[data-theme="dark"] [id$="-tip"]{background:#1f252c !important;color:#dde3ea !important;border-color:#3a434d !important;box-shadow:0 2px 8px rgba(0,0,0,.5) !important}
+html[data-theme="dark"] #focus-line{background:#1c2733 !important;border-color:#2e3d4d !important}
+html[data-theme="dark"] svg [fill="#111"],html[data-theme="dark"] svg [fill="#222"],html[data-theme="dark"] svg [fill="#333"],html[data-theme="dark"] svg [fill="#000"]{fill:#dde3ea}
+html[data-theme="dark"] svg [fill="#555"],html[data-theme="dark"] svg [fill="#666"],html[data-theme="dark"] svg [fill="#777"],html[data-theme="dark"] svg [fill="#888"]{fill:#9aa4ae}
+html[data-theme="dark"] svg [stroke="#e6e9ed"],html[data-theme="dark"] svg [stroke="#eee"],html[data-theme="dark"] svg [stroke="#ddd"],html[data-theme="dark"] svg [stroke="#e3e7eb"],html[data-theme="dark"] svg [stroke="#c5ccd3"]{stroke:#2e353d}
+html[data-theme="dark"] svg [stroke="#555"]{stroke:#aab3bc}
+html[data-theme="dark"] svg [stroke="#fff"]{stroke:#15181c}
+html[data-theme="dark"] svg rect[fill="#fff"]{fill:#15181c}
+html[data-theme="dark"] svg rect[fill^="rgb("]{opacity:.85}
+html[data-theme="dark"] path.dim,html[data-theme="dark"] line.dim,html[data-theme="dark"] g.dim line{stroke:#3a414a !important}
+html[data-theme="dark"] g.dim text,html[data-theme="dark"] text.dim{fill:#5b636b !important}
+html[data-theme="dark"] .live-badge{background:#2a3038;color:#aab3bc}
+html[data-theme="dark"] .live-badge.on{background:#17301f;color:#7fd39a}
+html[data-theme="dark"] .live-badge.warn{background:#3a3220;color:#f0d48a}
+html[data-theme="dark"] .match{background:#1b1f24;border-color:#2e353d}
+html[data-theme="dark"] .mhead .pw,html[data-theme="dark"] .pl .rt,html[data-theme="dark"] .cap,html[data-theme="dark"] .wdl{color:#9aa4ae}
+html[data-theme="dark"] .odds{color:#aab3bc}
+html[data-theme="dark"] .ev{border-color:#6b747c}
+html[data-theme="dark"] .ev .w{background:#f4f1ea}
+html[data-theme="dark"] .ev .d{background:#58636a}
+html[data-theme="dark"] .ev .l{background:#050708}
+html[data-theme="dark"] .odds b,html[data-theme="dark"] .wdl b{color:#eef1f4}
+html[data-theme="dark"] .wdl .src,html[data-theme="dark"] .pl .fed{color:#8ab4e8}
+html[data-theme="dark"] .pl .ttl{color:#8ab4e8}
+html[data-theme="dark"] .pl .clk{color:#aab3bc}
+html[data-theme="dark"] .pl .clk.move{background:#dde3ea;color:#111}
+html[data-theme="dark"] .pill.upcoming{background:#243240;color:#8ab4e8}
+html[data-theme="dark"] .pill.finished{background:#2a3038;color:#aab3bc}
+html[data-theme="dark"] .frame{border-color:#3a434d}
+html[data-theme="dark"] .frame.finished{border-color:#5b636b}
+html[data-theme="dark"] .empty{color:#9aa4ae}
+html[data-theme="dark"] [style*="color:#222"]{color:#dde3ea !important}
+html[data-theme="dark"] svg text:not([fill]){fill:#dde3ea}
+html[data-theme="dark"] svg text.cellv[fill="#222"]{fill:#111}
+html[data-theme="dark"] svg text[fill="#b03a2e"]{fill:#f08a7e}
+html[data-theme="dark"] svg [stroke="#b03a2e"]{stroke:#e8786b}
+html[data-theme="dark"] svg [stroke="#1f4e79"]{stroke:#6fa8e0}
+html[data-theme="dark"] svg rect[fill="#1f4e79"]{fill:#4f8fd0}
+html[data-theme="dark"] svg rect[fill="#a9c4de"]{fill:#3d5a78}
+html[data-theme="dark"] [style*="color:#1e7a3c"]{color:#6fd08f !important}
+html[data-theme="dark"] [style*="color:#b03a2e"]{color:#f08a7e !important}
+html[data-theme="dark"] [style*="color:#1f4e79"]{color:#8ab4e8 !important}
+html[data-theme="dark"] [style*="color:#444"],html[data-theme="dark"] [style*="color:#555"],html[data-theme="dark"] [style*="color:#666"],html[data-theme="dark"] [style*="color:#777"]{color:#9aa4ae !important}
+#theme-toggle{display:inline-grid;place-items:center;vertical-align:top;box-sizing:border-box;height:29px;width:32px;margin:0 8px 0 0;padding:0;border:1px solid #cfd8e3;border-radius:4px;background:transparent;color:#1f4e79;cursor:pointer}
+#theme-toggle:hover{background:#eef3f8}
+#theme-toggle:focus-visible{outline:2px solid #1f4e79;outline-offset:2px}
+#theme-toggle svg{width:18px;height:18px;display:block}
+html[data-theme="dark"] #theme-toggle{border-color:#3a434d;color:#8ab4e8}
+html[data-theme="dark"] #theme-toggle:hover{background:#1f252c}
+html[data-theme="dark"] #theme-toggle:focus-visible{outline-color:#8ab4e8}</style><script src="/poly/tutorial/static_api.js"></script><script>
+(function(){
+  var KEY="cmt-theme",root=document.documentElement,mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function os(){return !!(mq&&mq.matches);}
+  function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+  function set(v){try{if(v==null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,v);}catch(e){}}
+  var stored=get(),dark=stored?stored==="dark":os();
+  function apply(){root.setAttribute("data-theme",dark?"dark":"light");var b=document.getElementById("theme-toggle");if(b){var l=dark?"Switch to light mode":"Switch to dark mode";b.title=l;b.setAttribute("aria-label",l);}}
+  apply();
+  document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest("#theme-toggle"):null;if(!t)return;dark=!dark;set(dark?"dark":"light");apply();});
+  document.addEventListener("DOMContentLoaded",apply);
+  window.addEventListener("storage",function(e){if(e.key===KEY){dark=e.newValue?e.newValue==="dark":os();apply();}});
+  if(mq){var follow=function(){if(!get()){dark=os();apply();}};if(mq.addEventListener)mq.addEventListener("change",follow);else if(mq.addListener)mq.addListener(follow);}
+})();
+</script><h1 style="margin:0 0 10px">Olympiad Open 2026</h1><div class="nav"><a href="/poly/">About</a><b>Tutorial</b><button id="theme-toggle" type="button" title="Switch theme" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3.7"/><path d="M12 4.7v2.3M12 17v2.3M4.7 12h2.3M17 12h2.3M6.9 6.9l1.6 1.6M15.5 15.5l1.6 1.6M6.9 17.1l1.6-1.6M15.5 8.5l1.6-1.6"/></svg></button></div><h2 class="st-h">Tutorial Island</h2>
+<div class="st-wrap"><div class="st-main"><div id="prob" data-story="r5" data-api="/api/story/r5" data-until="1789899300000"></div></div><aside id="story" class="st-side"><div class="st-panel"><p class="pc-meta">loading the tutorial…</p></div></aside></div>
+<script type="module" src="/poly/tutorial/story_client.mjs"></script>

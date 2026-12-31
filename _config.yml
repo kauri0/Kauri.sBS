@@ -59,3 +59,10 @@ plugins:
 
 #paginate: 5
 #paginate_path: "/page/:num/"
+
+# the static showcase under /poly is not listed for search engines
+defaults:
+  - scope:
+      path: "poly"
+    values:
+      sitemap: false
